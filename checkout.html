@@ -27,11 +27,6 @@
   --border: var(--kh-color-border, #E5E8DF);
   --white: var(--kh-color-surface, #FFFFFF);
   --danger: var(--kh-color-danger, #A52C2C);
-
-  --header-content-height: 68px;
-  --header-total-height: calc(
-    var(--header-content-height) + env(safe-area-inset-top, 0px)
-  );
 }
 
 * {
@@ -56,62 +51,96 @@ body {
   background: var(--cream);
   color: var(--text);
   font-family: var(--kh-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif);
-  padding-top: var(--header-total-height);
   touch-action: pan-y;
   -webkit-font-smoothing: antialiased;
 }
 
-/* HEADER */
+/* =========================================================
+   GLOBAL HEADER KOPIHUB
+========================================================= */
 
-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+[data-kopihub-header] {
+  position: relative;
   z-index: 1000;
-  height: var(--header-total-height);
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-left: 20px;
-  padding-right: 20px;
-  background: var(--green);
-  color: #fff;
-  box-shadow: 0 3px 15px rgba(0,0,0,.12);
-}
-
-.header-inner {
   width: 100%;
-  height: var(--header-content-height);
-  max-width: 1150px;
-  margin: auto;
+}
+
+/* Toolbar global wajib putih dan seluruh sudut 90 derajat */
+
+.kh-global-toolbar {
+  width: 100%;
+  min-height: 48px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
+  padding: 0 20px;
+  background: #FFFFFF !important;
+  border-radius: 0 !important;
+  box-shadow: none;
 }
 
-.logo {
-  color: #fff;
-  text-decoration: none;
-  font-size: 25px;
-  font-weight: 900;
-  letter-spacing: -1.3px;
-  white-space: nowrap;
+.kh-toolbar-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #123B2C;
+  font: inherit;
+  cursor: pointer;
 }
 
-.logo span {
-  color: var(--orange);
+.kh-toolbar-back-icon {
+  width: 18px;
+  height: 18px;
+  color: #123B2C;
 }
 
-.back-link {
-  color: #fff;
-  text-decoration: none;
+.kh-toolbar-back-label {
+  color: #123B2C;
   font-size: 13px;
-  font-weight: 650;
-  opacity: .92;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-/* KONTEN */
+.kh-toolbar-title {
+  min-width: 0;
+  margin-left: auto;
+  color: #123B2C;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kh-toolbar-back[hidden] {
+  display: none !important;
+}
+
+@media(max-width:480px) {
+  .kh-global-toolbar {
+    min-height: 46px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .kh-toolbar-back-label,
+  .kh-toolbar-title {
+    font-size: 13px;
+  }
+}
+
+/* =========================================================
+   KONTEN CHECKOUT
+========================================================= */
 
 main {
   width: 100%;
@@ -680,33 +709,12 @@ body.dark-mode .receipt-status strong {
 /* RESPONSIVE */
 
 @media(max-width:760px) {
-  :root {
-    --header-content-height: 60px;
-  }
-
-  header {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
-  .logo {
-    font-size: 23px;
-  }
-
-  .back-link {
-    font-size: 12px;
-  }
-
   main {
     padding-top: 21px;
   }
 }
 
 @media(max-width:539px) {
-  .header-inner {
-    padding: 0;
-  }
-
   main {
     padding-top: 21px;
   }
@@ -731,13 +739,9 @@ body.dark-mode .receipt-status strong {
 }
 
 @media(max-width:390px) {
-  header {
+  .kh-global-toolbar {
     padding-left: 15px;
     padding-right: 15px;
-  }
-
-  .back-link {
-    font-size: 11px;
   }
 }
 
@@ -750,13 +754,11 @@ body.dark-mode .receipt-status strong {
 
   body {
     background: #fff;
-    padding-top: 0;
     touch-action: auto;
   }
 
-  header,
+  [data-kopihub-header],
   #checkoutForm,
-  #backTop,
   #backBottom,
   [data-kopihub-footer],
   .page-heading,
@@ -801,16 +803,11 @@ body.dark-mode .receipt-status strong {
 
 <body>
 
-<header>
-  <div class="header-inner">
-    <a class="logo" href="index.html">
-      Kopi<span>Hub</span>
-    </a>
-    <a id="backTop" class="back-link" href="menu.html">
-      ← Kembali ke menu
-    </a>
-  </div>
-</header>
+<!-- =====================================================
+     GLOBAL HEADER KOPIHUB
+===================================================== -->
+
+<div data-kopihub-header data-role="customer"></div>
 
 <main>
 
@@ -1129,6 +1126,11 @@ body.dark-mode .receipt-status strong {
 
 <script src="js/footer.js"></script>
 
+<!-- Sistem navigasi harus dimuat sebelum header -->
+
+<script src="js/navigation.js"></script>
+<script src="js/header.js"></script>
+
 <script>
 "use strict";
 
@@ -1249,43 +1251,7 @@ function formatDate(value) {
 }
 
 /* =========================================
-   PANGGIL CREATE ORDER
-========================================= */
-
-async function callCreateOrder(payload) {
-  const response = await fetch(FUNCTION_URL, {
-    method: "POST",
-
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_PUBLISHABLE_KEY,
-      "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
-    },
-
-    body: JSON.stringify(payload)
-  });
-
-  let result = {};
-
-  try {
-    result = await response.json();
-  } catch (_) {
-    throw new Error(
-      "Respons server tidak dapat dibaca. Silakan coba kembali."
-    );
-  }
-
-  if (!response.ok || !result.success) {
-    throw new Error(
-      result.error || "Permintaan belum berhasil diproses."
-    );
-  }
-
-  return result;
-}
-
-/* =========================================
-   AMBIL DATA KERANJANG
+   IDENTITAS KEDAI
 ========================================= */
 
 const params = new URLSearchParams(location.search);
@@ -1368,7 +1334,7 @@ try {
 }
 
 /* =========================================
-   IDENTITAS KEDAI
+   IDENTITAS DAN URL KEDAI
 ========================================= */
 
 const shopSlug = (
@@ -1381,7 +1347,6 @@ const shopSlug = (
 const menuUrl =
   "menu.html?kedai=" + encodeURIComponent(shopSlug);
 
-document.getElementById("backTop").href = menuUrl;
 document.getElementById("backBottom").href = menuUrl;
 
 const shopName = shopSlug === "aroma-coffee"
@@ -1389,6 +1354,101 @@ const shopName = shopSlug === "aroma-coffee"
   : shopSlug
       .replace(/-/g, " ")
       .replace(/\b\w/g, character => character.toUpperCase());
+
+/* =========================================
+   NAVIGASI CHECKOUT
+========================================= */
+
+function initializeCheckoutNavigation() {
+  if (!window.KopiHubNavigation) {
+    console.warn(
+      "[KopiHub Checkout] Sistem navigasi global belum tersedia."
+    );
+    return;
+  }
+
+  const navigation = window.KopiHubNavigation;
+  const state = navigation.getState("customer");
+
+  if (!state || !state.currentPage) {
+    navigation.init("customer", "menu");
+  }
+
+  const currentState = navigation.getState("customer");
+
+  if (
+    currentState &&
+    currentState.currentPage !== "checkout"
+  ) {
+    navigation.navigate("customer", "checkout");
+  }
+
+  if (window.KopiHubHeader) {
+    window.KopiHubHeader.setToolbar(
+      "Checkout",
+      navigation.canGoBackPage("customer"),
+      "customer"
+    );
+  }
+}
+
+function updateCheckoutToolbar() {
+  if (!window.KopiHubHeader) return;
+
+  const canGoBack =
+    window.KopiHubNavigation &&
+    window.KopiHubNavigation.canGoBackPage("customer");
+
+  window.KopiHubHeader.setToolbar(
+    "Checkout",
+    Boolean(canGoBack),
+    "customer"
+  );
+}
+
+document.addEventListener("kopihub:header-ready", event => {
+  if (event.detail?.role !== "customer") return;
+
+  initializeCheckoutNavigation();
+
+  if (window.KopiHubHeader) {
+    window.KopiHubHeader.setShopName(shopName, "customer");
+  }
+});
+
+document.addEventListener("kopihub:back", event => {
+  if (event.detail?.role !== "customer") return;
+
+  let previousPage = null;
+
+  if (window.KopiHubNavigation) {
+    previousPage =
+      window.KopiHubNavigation.backPage("customer");
+  }
+
+  /*
+    Checkout berasal dari Menu Pelanggan.
+    Jika halaman sebelumnya tidak tercatat,
+    gunakan halaman menu kedai sebagai tujuan aman.
+  */
+
+  if (previousPage === "menu" || !previousPage) {
+    location.href = menuUrl;
+    return;
+  }
+
+  if (previousPage === "checkout") {
+    location.href = menuUrl;
+    return;
+  }
+
+  location.href = menuUrl;
+});
+
+document.addEventListener("kopihub:toolbar-update", event => {
+  if (event.detail?.role !== "customer") return;
+  updateCheckoutToolbar();
+});
 
 /* =========================================
    PILIHAN MEJA
@@ -1527,6 +1587,42 @@ function getIdempotencyKey(payloadFingerprint) {
   );
 
   return newKey;
+}
+
+/* =========================================
+   PANGGIL CREATE ORDER
+========================================= */
+
+async function callCreateOrder(payload) {
+  const response = await fetch(FUNCTION_URL, {
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
+    },
+
+    body: JSON.stringify(payload)
+  });
+
+  let result = {};
+
+  try {
+    result = await response.json();
+  } catch (_) {
+    throw new Error(
+      "Respons server tidak dapat dibaca. Silakan coba kembali."
+    );
+  }
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.error || "Permintaan belum berhasil diproses."
+    );
+  }
+
+  return result;
 }
 
 /* =========================================
@@ -1707,16 +1803,13 @@ function showReceipt(data) {
   document.getElementById("pageHeading").style.display =
     "none";
 
-  document.getElementById("backTop").style.display =
-    "none";
-
-  document.getElementById("backBottom").style.display =
-    "none";
-
   statusBox.style.display = "none";
 
   document.getElementById("receiptSection").style.display =
     "block";
+
+  document.getElementById("backBottom").style.display =
+    "none";
 
   window.scrollTo({
     top: 0,

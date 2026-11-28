@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -16,652 +15,1048 @@
 
 <style>
 :root {
-  --green: var(--kh-color-primary, #123B2C);
-  --green2: var(--kh-color-primary-light, #24543E);
-  --green-dark: var(--kh-color-primary-dark, #0D2E22);
-  --green-light: var(--kh-color-surface-muted, #EDF2E9);
-  --cream: var(--kh-color-background, #FAF9F5);
-  --orange: var(--kh-color-accent, #E99A48);
-  --text: var(--kh-color-text, #26372D);
-  --muted: var(--kh-color-text-muted, #788278);
-  --border: var(--kh-color-border, #E5E8DF);
-  --white: var(--kh-color-surface, #FFFFFF);
-  --danger: var(--kh-color-danger, #A52C2C);
+  --green:#123b2c;
+  --green2:#24543e;
+  --green-dark:#0d2e22;
+  --green-light:#edf3ed;
+  --cream:#faf9f5;
+  --orange:#e99a48;
+  --text:#24352c;
+  --muted:#7b857d;
+  --white:#fff;
+  --border:#e5e8df;
+  --shadow:0 8px 28px rgba(18,59,44,.055);
+
+  --safe-top:env(safe-area-inset-top,0px);
+  --global-header-height:60px;
+  --global-toolbar-height:44px;
+  --global-stack-height:calc(
+    var(--safe-top) +
+    var(--global-header-height) +
+    var(--global-toolbar-height)
+  );
+  --danger:#a52c2c;
 }
 
 * {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  width: 100%;
-  max-width: 100%;
-  min-height: 100%;
-  margin: 0;
-  overflow-x: clip;
+  box-sizing:border-box;
+  min-width:0;
 }
 
 html {
-  background: var(--green);
-  overscroll-behavior-x: none;
+  width:100%;
+  max-width:100%;
+  min-height:100%;
+  overflow-x:clip;
+  overscroll-behavior-x:none;
+  background:var(--green);
+  -webkit-text-size-adjust:100%;
 }
 
 body {
-  background: var(--cream);
-  color: var(--text);
-  font-family: var(--kh-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif);
-  touch-action: pan-y;
-  -webkit-font-smoothing: antialiased;
+  position:relative;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:100vh;
+  margin:0;
+  padding-top:var(--global-stack-height);
+  overflow-x:clip;
+  overscroll-behavior-x:none;
+  background:var(--cream);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  touch-action:pan-y;
 }
 
-/* =========================================================
-   GLOBAL HEADER KOPIHUB
-========================================================= */
+button,input,textarea {
+  font:inherit;
+}
+
+button {
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+
+a {
+  color:inherit;
+  text-decoration:none;
+  touch-action:manipulation;
+}
+
+/* =====================================================
+   HEADER GLOBAL — MENGIKUTI MENU PELANGGAN
+===================================================== */
 
 [data-kopihub-header] {
-  position: relative;
-  z-index: 1000;
-  width: 100%;
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:1000;
+  width:100%;
+  padding-top:var(--safe-top);
+  background:var(--green);
 }
 
-/* Toolbar global wajib putih dan seluruh sudut 90 derajat */
+.kh-global-header {
+  position:relative;
+  width:100%;
+  color:#fff;
+  background:var(--green);
+  font-family:inherit;
+}
+
+.kh-header-bar {
+  height:var(--global-header-height);
+  min-height:var(--global-header-height);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:0 18px;
+  background:var(--green);
+  color:#fff;
+}
+
+.kh-header-identity {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  flex:1;
+}
+
+.kh-header-logo,
+.kh-header-logo-fallback {
+  display:none!important;
+}
+
+.kh-header-brand {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:0!important;
+  min-width:0;
+}
+
+.kh-header-identity-line {
+  display:flex;
+  align-items:center;
+  gap:0!important;
+  min-width:0;
+  white-space:nowrap;
+}
+
+.kh-header-wordmark {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  font-size:24px!important;
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-1px;
+  white-space:nowrap;
+}
+
+.kh-header-kopi {
+  color:#fff;
+}
+
+.kh-header-hub {
+  color:var(--orange);
+}
+
+.kh-header-separator {
+  flex:0 0 auto;
+  color:#fff;
+  font-size:16px;
+  line-height:1;
+}
+
+.kh-header-identity-name {
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  color:#fff;
+  font-size:24px!important;
+  font-weight:650;
+  line-height:1.05;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.kh-header-tagline {
+  display:block;
+  overflow:hidden;
+  color:#fff;
+  font-size:8px;
+  font-weight:500;
+  line-height:1.25;
+  letter-spacing:.3px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.kh-header-actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:0 0 auto;
+}
+
+.kh-header-menu-button,
+.kh-header-close-button {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  padding:0;
+  border:0;
+  border-radius:11px;
+  color:#fff;
+  background:rgba(255,255,255,.10);
+  cursor:pointer;
+}
+
+.kh-header-menu-button svg,
+.kh-header-close-button svg {
+  width:22px;
+  height:22px;
+}
+
+/* =====================================================
+   TOOLBAR GLOBAL — PUTIH, SUDUT 90 DERAJAT
+===================================================== */
 
 .kh-global-toolbar {
-  width: 100%;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 20px;
-  background: #FFFFFF !important;
-  border-radius: 0 !important;
-  box-shadow: none;
+  width:100%;
+  height:var(--global-toolbar-height);
+  min-height:var(--global-toolbar-height);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:0 16px;
+  background:#fff!important;
+  color:var(--green)!important;
+  border-radius:0!important;
+  box-shadow:none!important;
 }
 
 .kh-toolbar-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex: 0 0 auto;
-  gap: 7px;
-  min-height: 42px;
-  padding: 0;
-  border: 0;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: #123B2C;
-  font: inherit;
-  cursor: pointer;
-}
-
-.kh-toolbar-back-icon {
-  width: 18px;
-  height: 18px;
-  color: #123B2C;
-}
-
-.kh-toolbar-back-label {
-  color: #123B2C;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.kh-toolbar-title {
-  min-width: 0;
-  margin-left: auto;
-  color: #123B2C;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: right;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex:0 0 auto;
+  gap:6px;
+  min-height:40px;
+  padding:0;
+  border:0;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--green)!important;
+  font:inherit;
+  cursor:pointer;
 }
 
 .kh-toolbar-back[hidden] {
-  display: none !important;
+  display:none!important;
 }
 
-@media(max-width:480px) {
-  .kh-global-toolbar {
-    min-height: 46px;
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  .kh-toolbar-back-label,
-  .kh-toolbar-title {
-    font-size: 13px;
-  }
+.kh-toolbar-back svg,
+.kh-toolbar-back-icon {
+  width:17px;
+  height:17px;
+  color:var(--green);
 }
 
-/* =========================================================
+.kh-toolbar-back-label {
+  color:var(--green);
+  font-size:12px;
+  font-weight:650;
+  white-space:nowrap;
+}
+
+.kh-toolbar-title {
+  flex:1;
+  min-width:0;
+  margin-left:auto;
+  color:var(--green)!important;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.4;
+  text-align:right;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* MENU HAMBURGER */
+
+.kh-header-overlay {
+  position:fixed;
+  inset:0;
+  z-index:1100;
+  background:rgba(10,25,17,.56);
+  opacity:0;
+  transition:opacity .25s ease;
+}
+
+.kh-header-overlay[hidden] {
+  display:none;
+}
+
+.kh-header-overlay.kh-visible {
+  opacity:1;
+}
+
+.kh-header-menu {
+  position:fixed;
+  top:0;
+  right:0;
+  bottom:0;
+  z-index:1101;
+  width:min(390px,88vw);
+  padding:calc(var(--safe-top) + 15px) 18px 22px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  background:var(--cream);
+  color:var(--text);
+  box-shadow:-10px 0 35px rgba(0,0,0,.16);
+  transform:translateX(105%);
+  transition:transform .28s ease;
+  overflow-y:auto;
+}
+
+.kh-header-menu.kh-open {
+  transform:translateX(0);
+}
+
+.kh-header-menu-handle {
+  display:none;
+}
+
+.kh-header-menu-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.kh-header-menu-eyebrow {
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:1.8px;
+  color:var(--green2);
+}
+
+.kh-header-menu-heading h2 {
+  margin:5px 0 0;
+  color:var(--green);
+  font-size:22px;
+  font-weight:850;
+}
+
+.kh-header-close-button {
+  background:var(--green);
+  flex:0 0 40px;
+}
+
+.kh-header-menu-list {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.kh-header-menu-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:68px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:#fff;
+  color:var(--text);
+  text-align:left;
+  cursor:pointer;
+}
+
+.kh-header-menu-item-icon {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  flex:0 0 40px;
+  border-radius:12px;
+  background:var(--green-light);
+  color:var(--green);
+}
+
+.kh-header-menu-item-icon svg {
+  width:20px;
+  height:20px;
+}
+
+.kh-header-menu-item-content {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+
+.kh-header-menu-item-label {
+  font-size:14px;
+  font-weight:800;
+  color:var(--green);
+}
+
+.kh-header-menu-item-description {
+  font-size:11px;
+  line-height:1.4;
+  color:var(--muted);
+}
+
+.kh-header-menu-item-arrow {
+  width:17px;
+  height:17px;
+  color:#9aa69b;
+  flex:0 0 17px;
+}
+
+.kh-header-menu-footer {
+  margin-top:auto;
+  padding-top:12px;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.4px;
+  text-align:center;
+}
+
+body.kh-header-menu-open {
+  overflow:hidden;
+}
+
+/* =====================================================
    KONTEN CHECKOUT
-========================================================= */
+===================================================== */
 
 main {
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 23px 15px 38px;
+  width:100%;
+  max-width:720px;
+  min-width:0;
+  margin:0 auto;
+  padding:25px 18px 38px;
 }
 
 .page-heading {
-  margin-bottom: 20px;
+  margin:0 0 21px;
+}
+
+.eyebrow {
+  margin-bottom:8px;
+  color:var(--green2);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
 }
 
 h1 {
-  color: var(--green);
-  font-size: 27px;
-  letter-spacing: -.7px;
-  margin: 0 0 8px;
+  margin:0 0 9px;
+  color:var(--green);
+  font-size:27px;
+  line-height:1.15;
+  letter-spacing:-.8px;
+  font-weight:900;
+  overflow-wrap:anywhere;
 }
 
 .intro {
-  color: var(--muted);
-  line-height: 1.6;
-  font-size: 13px;
-  margin: 0;
-}
-
-.card {
-  width: 100%;
-  min-width: 0;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  padding: 18px;
-  margin: 14px 0;
-  box-shadow: var(--kh-shadow-md, 0 5px 18px rgba(18,59,44,.08));
-}
-
-.section-heading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 17px;
-}
-
-.section-number {
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  background: var(--green-light);
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 900;
-  flex-shrink: 0;
-}
-
-h2 {
-  color: var(--green);
-  font-size: 16px;
-  margin: 0;
-}
-
-.field {
-  margin: 15px 0;
-}
-
-.field:last-child {
-  margin-bottom: 0;
-}
-
-.field label {
-  display: block;
-  font-weight: 750;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-
-input[type="text"],
-input[type="tel"],
-textarea {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  font: inherit;
-  font-size: 16px;
-  color: var(--text);
-  background: var(--white);
-  outline: none;
-  transition: border .2s, box-shadow .2s;
-}
-
-input:focus,
-textarea:focus {
-  border-color: var(--green2);
-  box-shadow: 0 0 0 3px rgba(36,84,62,.10);
-}
-
-textarea {
-  min-height: 78px;
-  resize: vertical;
-}
-
-.table-help {
-  color: var(--muted);
-  font-size: 12px;
-  margin: -8px 0 15px;
-}
-
-.table-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0,1fr));
-  gap: 9px;
-}
-
-.table-option {
-  position: relative;
-  min-width: 0;
-}
-
-.table-option input,
-.payment-option input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-
-.table-option label {
-  display: block;
-  text-align: center;
-  padding: 13px 2px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-  background: var(--white);
-  transition: .15s;
-}
-
-.table-option input:checked + label {
-  background: var(--green);
-  color: #fff;
-  border-color: var(--green);
-  box-shadow: 0 4px 12px rgba(18,59,44,.16);
-}
-
-.table-option input:focus-visible + label,
-.payment-option input:focus-visible + .payment-box {
-  outline: 3px solid rgba(233,154,72,.55);
-  outline-offset: 2px;
-}
-
-/* ITEM PESANAN */
-
-.order-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  min-width: 0;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.order-item:first-child {
-  padding-top: 0;
-}
-
-.item-name {
-  font-weight: 800;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.item-sub {
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 5px;
-}
-
-.item-price {
-  font-weight: 800;
-  font-size: 13px;
-  white-space: nowrap;
-  text-align: right;
-}
-
-/* RINGKASAN TOTAL */
-
-.total-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 10px 0;
-  font-size: 13px;
-}
-
-.total-row strong {
-  white-space: nowrap;
-  text-align: right;
-}
-
-.total-row.muted {
-  color: var(--muted);
-}
-
-.total-row.final {
-  border-top: 1px solid var(--border);
-  margin-top: 5px;
-  padding-top: 16px;
-  font-size: 18px;
-  font-weight: 900;
-  color: var(--green);
-}
-
-.tax-note {
-  background: var(--green-light);
-  color: var(--muted);
-  border-radius: 9px;
-  padding: 10px 12px;
-  font-size: 11px;
-  line-height: 1.5;
-  margin-top: 8px;
-}
-
-/* PEMBAYARAN */
-
-.payment-option {
-  display: block;
-  margin: 10px 0;
-  cursor: pointer;
-  position: relative;
-}
-
-.payment-box {
-  display: block;
-  padding: 15px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  transition: .15s;
-  background: var(--white);
-}
-
-.payment-option input:checked + .payment-box {
-  border: 2px solid var(--green2);
-  background: var(--green-light);
-  padding: 14px;
-}
-
-.payment-option input:disabled + .payment-box {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-.payment-title {
-  display: block;
-  font-weight: 850;
-  font-size: 13px;
-}
-
-.payment-desc {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
-  margin-top: 5px;
-}
-
-.notice {
-  background: #fff5e9;
-  color: #80521f;
-  border: 1px solid #f6e3ca;
-  padding: 13px;
-  border-radius: 11px;
-  margin-top: 15px;
-  font-size: 11px;
-  line-height: 1.6;
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
 }
 
 /* STATUS */
 
 .status {
-  display: none;
-  padding: 14px;
-  border-radius: 12px;
-  margin: 0 0 15px;
-  font-size: 13px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
+  display:none;
+  width:100%;
+  padding:13px 15px;
+  margin:0 0 17px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:#fff;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
 }
 
 .status.success {
-  display: block;
-  background: var(--green-light);
-  color: var(--green);
-  border: 1px solid var(--border);
+  display:block;
+  background:var(--green-light);
+  color:var(--green);
+  border-color:var(--border);
 }
 
 .status.error {
-  display: block;
-  background: #fff0ed;
-  color: var(--danger);
-  border: 1px solid #f2d6d1;
+  display:block;
+  background:#fff0ed;
+  color:#a02b20;
+  border-color:#f2d6d1;
+}
+
+/* KARTU */
+
+.card {
+  width:100%;
+  min-width:0;
+  margin:0 0 15px;
+  padding:18px;
+  border:1px solid var(--border);
+  border-radius:17px;
+  background:#fff;
+  box-shadow:0 3px 12px rgba(18,59,44,.035);
+}
+
+.section-heading {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 17px;
+}
+
+.section-number {
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+  border-radius:9px;
+  background:var(--green-light);
+  color:var(--green);
+  font-size:12px;
+  font-weight:900;
+}
+
+h2 {
+  margin:0;
+  color:var(--green);
+  font-size:16px;
+  line-height:1.3;
+  font-weight:850;
+}
+
+/* FORM */
+
+.field {
+  margin:15px 0;
+}
+
+.field:last-child {
+  margin-bottom:0;
+}
+
+.field label {
+  display:block;
+  margin-bottom:8px;
+  color:var(--text);
+  font-size:13px;
+  font-weight:750;
+}
+
+input[type="text"],
+input[type="tel"],
+textarea {
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:46px;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  outline:none;
+  background:#fff;
+  color:var(--text);
+  font-size:16px;
+  line-height:1.4;
+  transition:border .2s,box-shadow .2s;
+}
+
+input:focus,
+textarea:focus {
+  border-color:var(--green2);
+  box-shadow:0 0 0 3px rgba(36,84,62,.08);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color:#9aa39c;
+  font-weight:450;
+}
+
+textarea {
+  min-height:78px;
+  resize:vertical;
+}
+
+/* PILIH MEJA */
+
+.table-help {
+  margin:-7px 0 15px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+}
+
+.table-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+}
+
+.table-option {
+  position:relative;
+  min-width:0;
+}
+
+.table-option input,
+.payment-option input {
+  position:absolute;
+  width:1px;
+  height:1px;
+  opacity:0;
+}
+
+.table-option label {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:43px;
+  padding:10px 3px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:#fff;
+  color:var(--text);
+  font-size:11px;
+  font-weight:800;
+  text-align:center;
+  cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;
+}
+
+.table-option input:checked + label {
+  border-color:var(--green);
+  background:var(--green);
+  color:#fff;
+}
+
+.table-option input:focus-visible + label,
+.payment-option input:focus-visible + .payment-box {
+  outline:3px solid rgba(233,154,72,.55);
+  outline-offset:2px;
+}
+
+/* ITEM PESANAN */
+
+.order-item {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.order-item:first-child {
+  padding-top:0;
+}
+
+.item-name {
+  color:var(--text);
+  font-size:13px;
+  font-weight:800;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+
+.item-sub {
+  margin-top:5px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.4;
+}
+
+.item-price {
+  flex:0 0 auto;
+  color:var(--text);
+  font-size:13px;
+  font-weight:800;
+  text-align:right;
+  white-space:nowrap;
+}
+
+/* TOTAL */
+
+.total-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  padding:10px 0;
+  color:var(--text);
+  font-size:13px;
+  line-height:1.4;
+}
+
+.total-row strong {
+  flex:0 0 auto;
+  font-weight:800;
+  text-align:right;
+  white-space:nowrap;
+}
+
+.total-row.muted {
+  color:var(--muted);
+}
+
+.total-row.final {
+  margin-top:5px;
+  padding-top:15px;
+  border-top:1px solid var(--border);
+  color:var(--green);
+  font-size:18px;
+  font-weight:900;
+}
+
+.tax-note {
+  margin-top:8px;
+  padding:10px 12px;
+  border-radius:9px;
+  background:var(--green-light);
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
+
+/* PEMBAYARAN */
+
+.payment-option {
+  position:relative;
+  display:block;
+  margin:10px 0;
+  cursor:pointer;
+}
+
+.payment-box {
+  display:block;
+  width:100%;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#fff;
+  transition:background .15s,border-color .15s;
+}
+
+.payment-option input:checked + .payment-box {
+  padding:14px;
+  border:2px solid var(--green2);
+  background:var(--green-light);
+}
+
+.payment-option input:disabled + .payment-box {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.payment-title {
+  display:block;
+  color:var(--text);
+  font-size:13px;
+  font-weight:850;
+}
+
+.payment-desc {
+  display:block;
+  margin-top:5px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
+
+.notice {
+  margin-top:15px;
+  padding:13px;
+  border:1px solid #f6e3ca;
+  border-radius:11px;
+  background:#fff5e9;
+  color:#80521f;
+  font-size:11px;
+  line-height:1.6;
 }
 
 /* TOMBOL */
 
 .submit-btn,
 .action-btn {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  border: 0;
-  border-radius: 13px;
-  padding: 16px;
-  background: var(--green);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 850;
-  cursor: pointer;
-  box-shadow: 0 7px 18px rgba(18,59,44,.17);
-  transition: opacity .2s, transform .2s;
-  text-align: center;
-  text-decoration: none;
-  display: block;
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:48px;
+  padding:14px 16px;
+  border:0;
+  border-radius:12px;
+  background:var(--green);
+  color:#fff;
+  font-size:14px;
+  font-weight:850;
+  line-height:1.4;
+  text-align:center;
+  text-decoration:none;
+  cursor:pointer;
+  transition:opacity .2s,transform .2s;
+}
+
+.submit-btn {
+  margin-top:18px;
 }
 
 .submit-btn:active,
 .action-btn:active {
-  transform: scale(.99);
+  transform:scale(.99);
 }
 
 .submit-btn:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-  box-shadow: none;
+  opacity:.5;
+  cursor:not-allowed;
 }
 
 .action-btn.secondary {
-  background: var(--white);
-  color: var(--green);
-  border: 1px solid var(--green);
-  box-shadow: none;
+  border:1px solid var(--green);
+  background:#fff;
+  color:var(--green);
 }
 
 .action-btn:disabled {
-  opacity: .55;
-  cursor: wait;
+  opacity:.55;
+  cursor:wait;
 }
 
 .action-group {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  margin-top: 17px;
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+  margin-top:17px;
 }
 
 .back-menu {
-  display: block;
-  text-align: center;
-  margin: 19px 0;
-  color: var(--green);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 800;
+  display:block;
+  margin:19px 0 5px;
+  color:var(--green);
+  font-size:13px;
+  font-weight:800;
+  line-height:1.5;
+  text-align:center;
 }
 
-/* BUKTI PESANAN */
+/* =====================================================
+   BUKTI PESANAN
+===================================================== */
 
 #receiptSection {
-  display: none;
+  display:none;
 }
 
 .receipt-top {
-  text-align: center;
-  padding: 8px 0 18px;
-  border-bottom: 1px dashed var(--border);
-  margin-bottom: 15px;
+  padding:8px 0 18px;
+  margin-bottom:15px;
+  border-bottom:1px dashed var(--border);
+  text-align:center;
 }
 
 .receipt-mark {
-  display: inline-block;
-  background: var(--green-light);
-  color: var(--green);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  padding: 7px 12px;
-  border-radius: 20px;
-  margin-bottom: 12px;
+  display:inline-block;
+  padding:7px 12px;
+  margin-bottom:12px;
+  border-radius:20px;
+  background:var(--green-light);
+  color:var(--green);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1px;
 }
 
 .receipt-top h2 {
-  font-size: 21px;
-  margin-bottom: 7px;
+  margin-bottom:7px;
+  font-size:21px;
 }
 
 .receipt-top p {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 0;
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
 }
 
 .receipt-code {
-  background: var(--green-light);
-  border-radius: 11px;
-  padding: 13px;
-  margin: 15px 0;
-  text-align: center;
+  padding:13px;
+  margin:15px 0;
+  border-radius:11px;
+  background:var(--green-light);
+  text-align:center;
 }
 
 .receipt-code small {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  margin-bottom: 5px;
+  display:block;
+  margin-bottom:5px;
+  color:var(--muted);
+  font-size:10px;
 }
 
 .receipt-code strong {
-  display: block;
-  color: var(--green);
-  font-size: 17px;
-  overflow-wrap: anywhere;
+  display:block;
+  color:var(--green);
+  font-size:17px;
+  overflow-wrap:anywhere;
 }
 
 .receipt-info {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 13px;
-  margin: 15px 0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+  margin:15px 0;
 }
 
 .receipt-info div {
-  min-width: 0;
+  min-width:0;
 }
 
 .receipt-info small {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  margin-bottom: 4px;
+  display:block;
+  margin-bottom:4px;
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.4;
 }
 
 .receipt-info strong {
-  display: block;
-  font-size: 12px;
-  overflow-wrap: anywhere;
+  display:block;
+  color:var(--text);
+  font-size:12px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
 }
 
 .receipt-divider {
-  border: 0;
-  border-top: 1px dashed var(--border);
-  margin: 16px 0;
+  margin:16px 0;
+  border:0;
+  border-top:1px dashed var(--border);
 }
 
 .receipt-status {
-  background: var(--green-light);
-  border-radius: 11px;
-  padding: 13px;
-  margin-top: 15px;
+  padding:13px;
+  margin-top:15px;
+  border-radius:11px;
+  background:var(--green-light);
 }
 
 .receipt-status small {
-  color: var(--muted);
-  font-size: 10px;
-  display: block;
-  margin-bottom: 5px;
+  display:block;
+  margin-bottom:5px;
+  color:var(--muted);
+  font-size:10px;
 }
 
 .receipt-status strong {
-  color: var(--green);
-  font-size: 13px;
+  color:var(--green);
+  font-size:13px;
 }
 
 .receipt-note {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.6;
-  text-align: center;
-  margin-top: 17px;
+  margin-top:17px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  text-align:center;
 }
 
 .receipt-tax-note {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
-  margin-top: 3px;
+  margin-top:3px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
 }
 
-/* DARK MODE */
+/* =====================================================
+   FOOTER — SELEBAR LAYAR
+===================================================== */
+
+[data-kopihub-footer] {
+  width:100%;
+  max-width:100%;
+}
+
+/* =====================================================
+   DARK MODE
+===================================================== */
 
 html[data-theme="dark"],
 html[data-theme="dark"] body,
 body.dark-mode {
-  background: #101914;
-  color: #e8eee9;
+  background:#101914;
+  color:#e8eee9;
+}
+
+html[data-theme="dark"] main,
+body.dark-mode main {
+  color:#e8eee9;
+}
+
+html[data-theme="dark"] .page-heading h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] .total-row.final,
+html[data-theme="dark"] .back-menu,
+body.dark-mode .page-heading h1,
+body.dark-mode h2,
+body.dark-mode .total-row.final,
+body.dark-mode .back-menu {
+  color:#e8eee9;
+}
+
+html[data-theme="dark"] .intro,
+body.dark-mode .intro {
+  color:#aab8ae;
 }
 
 html[data-theme="dark"] .card,
 body.dark-mode .card {
-  background: #18251d;
-  border-color: #304137;
+  background:#18251d;
+  border-color:#304137;
 }
 
-html[data-theme="dark"] h1,
-html[data-theme="dark"] h2,
-html[data-theme="dark"] .total-row.final,
-html[data-theme="dark"] .back-menu,
-body.dark-mode h1,
-body.dark-mode h2,
-body.dark-mode .total-row.final,
-body.dark-mode .back-menu {
-  color: #e8eee9;
+html[data-theme="dark"] .field label,
+html[data-theme="dark"] .item-name,
+html[data-theme="dark"] .item-price,
+html[data-theme="dark"] .receipt-info strong,
+body.dark-mode .field label,
+body.dark-mode .item-name,
+body.dark-mode .item-price,
+body.dark-mode .receipt-info strong {
+  color:#e8eee9;
 }
 
 html[data-theme="dark"] input,
@@ -674,15 +1069,15 @@ body.dark-mode textarea,
 body.dark-mode .table-option label,
 body.dark-mode .payment-box,
 body.dark-mode .action-btn.secondary {
-  background: #18251d;
-  color: #e8eee9;
-  border-color: #304137;
+  background:#18251d;
+  color:#e8eee9;
+  border-color:#304137;
 }
 
 html[data-theme="dark"] .payment-option input:checked + .payment-box,
 body.dark-mode .payment-option input:checked + .payment-box {
-  background: #203c2b;
-  border-color: #6caa80;
+  background:#203c2b;
+  border-color:#6caa80;
 }
 
 html[data-theme="dark"] .section-number,
@@ -695,66 +1090,144 @@ body.dark-mode .tax-note,
 body.dark-mode .receipt-code,
 body.dark-mode .receipt-mark,
 body.dark-mode .receipt-status {
-  background: #203c2b;
-  color: #dcebe0;
+  background:#203c2b;
+  color:#dcebe0;
 }
 
 html[data-theme="dark"] .receipt-code strong,
 html[data-theme="dark"] .receipt-status strong,
 body.dark-mode .receipt-code strong,
 body.dark-mode .receipt-status strong {
-  color: #e8eee9;
+  color:#e8eee9;
 }
 
-/* RESPONSIVE */
+/* =====================================================
+   RESPONSIVE
+===================================================== */
 
 @media(max-width:760px) {
+  :root {
+    --global-header-height:60px;
+  }
+
   main {
-    padding-top: 21px;
+    padding:23px 18px 35px;
+  }
+
+  .page-heading {
+    margin-bottom:19px;
+  }
+
+  .card {
+    padding:17px;
+    margin-bottom:14px;
+  }
+
+  .table-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
   }
 }
 
-@media(max-width:539px) {
+@media(max-width:480px) {
+  .kh-header-bar {
+    padding-left:18px;
+    padding-right:18px;
+  }
+
+  .kh-header-wordmark,
+  .kh-header-identity-name {
+    font-size:24px!important;
+  }
+
+  .kh-header-separator {
+    font-size:16px;
+  }
+
+  .kh-header-tagline {
+    font-size:8px;
+  }
+
+  .kh-global-toolbar {
+    padding-left:16px;
+    padding-right:16px;
+  }
+
+  .kh-toolbar-back-label,
+  .kh-toolbar-title {
+    font-size:13px;
+  }
+
   main {
-    padding-top: 21px;
+    padding-left:16px;
+    padding-right:16px;
+  }
+}
+
+@media(max-width:390px) {
+  .kh-header-bar {
+    padding-left:14px;
+    padding-right:14px;
+  }
+
+  main {
+    padding-left:14px;
+    padding-right:14px;
+  }
+
+  .card {
+    padding:15px;
+  }
+
+  .table-grid {
+    gap:7px;
+  }
+
+  .table-option label {
+    min-height:41px;
+    font-size:10px;
   }
 }
 
 @media(min-width:540px) {
   main {
-    padding-top: 28px;
+    padding-top:28px;
   }
 
   .table-grid {
-    grid-template-columns: repeat(5, minmax(0,1fr));
+    grid-template-columns:repeat(5,minmax(0,1fr));
   }
 
   .card {
-    padding: 21px;
+    padding:21px;
   }
 
   .action-group {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns:1fr 1fr;
   }
 }
 
-@media(max-width:390px) {
-  .kh-global-toolbar {
-    padding-left: 15px;
-    padding-right: 15px;
+@media(prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
   }
 }
 
-/* CETAK PDF */
+/* =====================================================
+   CETAK PDF
+===================================================== */
 
 @media print {
   html {
-    background: #fff;
+    background:#fff;
   }
 
   body {
-    background: #fff;
-    touch-action: auto;
+    padding-top:0;
+    background:#fff;
+    touch-action:auto;
   }
 
   [data-kopihub-header],
@@ -764,38 +1237,39 @@ body.dark-mode .receipt-status strong {
   .page-heading,
   #statusBox,
   .no-print {
-    display: none !important;
+    display:none!important;
   }
 
   main {
-    max-width: 100%;
-    padding: 0;
+    width:100%;
+    max-width:100%;
+    padding:0;
   }
 
   #receiptSection {
-    display: block !important;
+    display:block!important;
   }
 
   #receiptSection .card {
-    box-shadow: none;
-    border: 0;
-    padding: 0;
-    margin: 0;
+    padding:0;
+    margin:0;
+    border:0;
+    box-shadow:none;
   }
 
   .receipt-card {
-    border: 0 !important;
+    border:0!important;
   }
 
   .action-group {
-    display: none !important;
+    display:none!important;
   }
 
   .receipt-top,
   .receipt-code,
   .receipt-status {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
+    print-color-adjust:exact;
+    -webkit-print-color-adjust:exact;
   }
 }
 </style>
@@ -803,15 +1277,12 @@ body.dark-mode .receipt-status strong {
 
 <body>
 
-<!-- =====================================================
-     GLOBAL HEADER KOPIHUB
-===================================================== -->
-
 <div data-kopihub-header data-role="customer"></div>
 
 <main>
 
   <div class="page-heading" id="pageHeading">
+    <div class="eyebrow">KOPIHUB · MENU PELANGGAN</div>
     <h1>Selesaikan Pesanan</h1>
     <p class="intro">
       Periksa pesananmu, lengkapi data pelanggan,
@@ -971,7 +1442,6 @@ body.dark-mode .receipt-status strong {
   <!-- BUKTI PESANAN -->
 
   <section id="receiptSection">
-
     <div class="card receipt-card" id="receiptCard">
 
       <div class="receipt-top">
@@ -989,7 +1459,6 @@ body.dark-mode .receipt-status strong {
       </div>
 
       <div class="receipt-info">
-
         <div>
           <small>Tanggal dan waktu</small>
           <strong id="receiptDate">-</strong>
@@ -1019,14 +1488,11 @@ body.dark-mode .receipt-status strong {
           <small>Nomor meja</small>
           <strong id="receiptTable">-</strong>
         </div>
-
       </div>
 
       <hr class="receipt-divider">
 
-      <h2 style="margin-bottom:8px">
-        Rincian Pesanan
-      </h2>
+      <h2 style="margin-bottom:8px">Rincian Pesanan</h2>
 
       <div id="receiptItems"></div>
 
@@ -1055,7 +1521,6 @@ body.dark-mode .receipt-status strong {
       <hr class="receipt-divider">
 
       <div class="receipt-info">
-
         <div>
           <small>Metode pembayaran</small>
           <strong>Bayar di Kasir</strong>
@@ -1067,7 +1532,6 @@ body.dark-mode .receipt-status strong {
             Menunggu konfirmasi kasir
           </strong>
         </div>
-
       </div>
 
       <div class="receipt-status">
@@ -1083,7 +1547,6 @@ body.dark-mode .receipt-status strong {
       </p>
 
       <div class="action-group no-print">
-
         <button
           id="printReceiptBtn"
           class="action-btn secondary"
@@ -1104,20 +1567,20 @@ body.dark-mode .receipt-status strong {
           href="#">
           Lacak Pesanan
         </a>
-
       </div>
 
     </div>
-
   </section>
 
   <a id="backBottom" class="back-menu" href="menu.html">
     ← Kembali memilih menu
   </a>
 
-  <div data-kopihub-footer></div>
-
 </main>
+
+<!-- FOOTER DILETAKKAN DI LUAR MAIN AGAR SELEBAR LAYAR -->
+
+<div data-kopihub-footer></div>
 
 <script
   src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
@@ -1126,7 +1589,7 @@ body.dark-mode .receipt-status strong {
 
 <script src="js/footer.js"></script>
 
-<!-- Sistem navigasi harus dimuat sebelum header -->
+<!-- NAVIGASI DIMUAT SEBELUM HEADER -->
 
 <script src="js/navigation.js"></script>
 <script src="js/header.js"></script>
@@ -1149,9 +1612,9 @@ const submitBtn = document.getElementById("submitBtn");
 const statusBox = document.getElementById("statusBox");
 
 const rupiah = value => new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0
+  style:"currency",
+  currency:"IDR",
+  maximumFractionDigits:0
 }).format(value);
 
 function showStatus(message, type = "error") {
@@ -1160,18 +1623,18 @@ function showStatus(message, type = "error") {
   statusBox.textContent = message;
 
   statusBox.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
+    behavior:"smooth",
+    block:"center"
   });
 }
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[character]);
 }
 
@@ -1245,8 +1708,8 @@ function formatDate(value) {
   }
 
   return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "long",
-    timeStyle: "short"
+    dateStyle:"long",
+    timeStyle:"short"
   }).format(date);
 }
 
@@ -1281,7 +1744,7 @@ try {
     const id = String(item.id || "").trim();
 
     const name = typeof item.name === "string"
-      ? item.name.trim().slice(0, 100)
+      ? item.name.trim().slice(0,100)
       : "";
 
     const price = Number(item.price);
@@ -1352,7 +1815,7 @@ document.getElementById("backBottom").href = menuUrl;
 const shopName = shopSlug === "aroma-coffee"
   ? "Aroma Coffee"
   : shopSlug
-      .replace(/-/g, " ")
+      .replace(/-/g," ")
       .replace(/\b\w/g, character => character.toUpperCase());
 
 /* =========================================
@@ -1371,7 +1834,7 @@ function initializeCheckoutNavigation() {
   const state = navigation.getState("customer");
 
   if (!state || !state.currentPage) {
-    navigation.init("customer", "menu");
+    navigation.init("customer","menu");
   }
 
   const currentState = navigation.getState("customer");
@@ -1380,7 +1843,7 @@ function initializeCheckoutNavigation() {
     currentState &&
     currentState.currentPage !== "checkout"
   ) {
-    navigation.navigate("customer", "checkout");
+    navigation.navigate("customer","checkout");
   }
 
   if (window.KopiHubHeader) {
@@ -1412,7 +1875,7 @@ document.addEventListener("kopihub:header-ready", event => {
   initializeCheckoutNavigation();
 
   if (window.KopiHubHeader) {
-    window.KopiHubHeader.setShopName(shopName, "customer");
+    window.KopiHubHeader.setShopName(shopName,"customer");
   }
 });
 
@@ -1426,18 +1889,11 @@ document.addEventListener("kopihub:back", event => {
       window.KopiHubNavigation.backPage("customer");
   }
 
-  /*
-    Checkout berasal dari Menu Pelanggan.
-    Jika halaman sebelumnya tidak tercatat,
-    gunakan halaman menu kedai sebagai tujuan aman.
-  */
-
-  if (previousPage === "menu" || !previousPage) {
-    location.href = menuUrl;
-    return;
-  }
-
-  if (previousPage === "checkout") {
+  if (
+    previousPage === "menu" ||
+    !previousPage ||
+    previousPage === "checkout"
+  ) {
     location.href = menuUrl;
     return;
   }
@@ -1457,9 +1913,9 @@ document.addEventListener("kopihub:toolbar-update", event => {
 const tableGrid = document.getElementById("tableGrid");
 
 tableGrid.innerHTML = Array.from(
-  { length: 20 },
-  (_, index) => {
-    const number = String(index + 1).padStart(2, "0");
+  {length:20},
+  (_,index) => {
+    const number = String(index + 1).padStart(2,"0");
 
     return `
       <div class="table-option">
@@ -1510,7 +1966,7 @@ function renderOrder() {
   }
 
   subtotal = items.reduce(
-    (sum, item) => sum + item.price * item.qty,
+    (sum,item) => sum + item.price * item.qty,
     0
   );
 
@@ -1581,8 +2037,8 @@ function getIdempotencyKey(payloadFingerprint) {
   sessionStorage.setItem(
     IDEMPOTENCY_STORAGE_KEY,
     JSON.stringify({
-      key: newKey,
-      fingerprint: payloadFingerprint
+      key:newKey,
+      fingerprint:payloadFingerprint
     })
   );
 
@@ -1594,16 +2050,16 @@ function getIdempotencyKey(payloadFingerprint) {
 ========================================= */
 
 async function callCreateOrder(payload) {
-  const response = await fetch(FUNCTION_URL, {
-    method: "POST",
+  const response = await fetch(FUNCTION_URL,{
+    method:"POST",
 
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_PUBLISHABLE_KEY,
-      "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":SUPABASE_PUBLISHABLE_KEY,
+      "Authorization":"Bearer " + SUPABASE_PUBLISHABLE_KEY
     },
 
-    body: JSON.stringify(payload)
+    body:JSON.stringify(payload)
   });
 
   let result = {};
@@ -1640,30 +2096,30 @@ async function loadQuote() {
 
   try {
     const result = await callCreateOrder({
-      action: "quote",
+      action:"quote",
       shopSlug,
-      orderType: "dine_in",
+      orderType:"dine_in",
 
-      items: items.map(item => ({
-        id: item.id,
-        qty: item.qty
+      items:items.map(item => ({
+        id:item.id,
+        qty:item.qty
       }))
     });
 
     const serverSubtotal = validMoney(
-      getResponseValue(result, ["subtotal"])
+      getResponseValue(result,["subtotal"])
     );
 
     const serverTax = validMoney(
-      getResponseValue(result, ["tax_amount", "taxAmount"])
+      getResponseValue(result,["tax_amount","taxAmount"])
     );
 
     const serverTotal = validMoney(
-      getResponseValue(result, ["total_amount", "totalAmount"])
+      getResponseValue(result,["total_amount","totalAmount"])
     );
 
     const serverPercent = validPercent(
-      getResponseValue(result, [
+      getResponseValue(result,[
         "pbjt_percent",
         "pbjtPercent",
         "tax_percent",
@@ -1692,10 +2148,10 @@ async function loadQuote() {
     }
 
     quoteData = {
-      subtotal: serverSubtotal,
-      tax: serverTax,
-      percent: serverPercent,
-      total: serverTotal
+      subtotal:serverSubtotal,
+      tax:serverTax,
+      percent:serverPercent,
+      total:serverTotal
     };
 
     document.getElementById("subtotal").textContent =
@@ -1716,7 +2172,7 @@ async function loadQuote() {
     submitBtn.textContent = "Kirim Pesanan";
 
   } catch (error) {
-    console.error("Quote error:", error);
+    console.error("Quote error:",error);
 
     document.getElementById("tax").textContent = "-";
     document.getElementById("grandTotal").textContent = "-";
@@ -1812,8 +2268,8 @@ function showReceipt(data) {
     "none";
 
   window.scrollTo({
-    top: 0,
-    behavior: "smooth"
+    top:0,
+    behavior:"smooth"
   });
 }
 
@@ -1821,7 +2277,7 @@ function showReceipt(data) {
    KIRIM PESANAN
 ========================================= */
 
-form.addEventListener("submit", async event => {
+form.addEventListener("submit",async event => {
   event.preventDefault();
 
   if (submitBtn.disabled) {
@@ -1874,19 +2330,19 @@ form.addEventListener("submit", async event => {
   }
 
   const normalizedItems = items.map(item => ({
-    id: item.id,
-    qty: item.qty
+    id:item.id,
+    qty:item.qty
   }));
 
   const payload = {
     shopSlug,
-    orderType: "dine_in",
+    orderType:"dine_in",
     customerName,
     customerPhone,
-    tableNumber: table.value,
-    tableLabel: table.value,
+    tableNumber:table.value,
+    tableLabel:table.value,
     orderNote,
-    items: normalizedItems
+    items:normalizedItems
   };
 
   const payloadFingerprint = JSON.stringify(payload);
@@ -1909,13 +2365,13 @@ form.addEventListener("submit", async event => {
 
   try {
     const result = await callCreateOrder({
-      orderSource: "qr",
+      orderSource:"qr",
       ...payload,
-      paymentMethod: "cashier",
+      paymentMethod:"cashier",
       idempotencyKey
     });
 
-    const orderCode = getResponseValue(result, [
+    const orderCode = getResponseValue(result,[
       "orderCode",
       "order_code"
     ]);
@@ -1927,25 +2383,25 @@ form.addEventListener("submit", async event => {
     }
 
     const serverSubtotal = validMoney(
-      getResponseValue(result, ["subtotal"])
+      getResponseValue(result,["subtotal"])
     );
 
     const serverTotal = validMoney(
-      getResponseValue(result, [
+      getResponseValue(result,[
         "total_amount",
         "totalAmount"
       ])
     );
 
     const serverTax = validMoney(
-      getResponseValue(result, [
+      getResponseValue(result,[
         "tax_amount",
         "taxAmount"
       ])
     );
 
     const serverTaxPercent = validPercent(
-      getResponseValue(result, [
+      getResponseValue(result,[
         "pbjt_percent",
         "pbjtPercent",
         "tax_percent",
@@ -1964,23 +2420,23 @@ form.addEventListener("submit", async event => {
       );
     }
 
-    const serverDate = getResponseValue(result, [
+    const serverDate = getResponseValue(result,[
       "created_at",
       "createdAt"
     ]);
 
     const receiptData = {
-      orderCode: String(orderCode),
+      orderCode:String(orderCode),
       shopName,
-      date: formatDate(serverDate),
+      date:formatDate(serverDate),
       customerName,
       customerPhone,
-      tableNumber: table.value,
+      tableNumber:table.value,
       items,
-      subtotal: serverSubtotal,
-      tax: serverTax,
-      taxPercent: serverTaxPercent,
-      total: serverTotal
+      subtotal:serverSubtotal,
+      tax:serverTax,
+      taxPercent:serverTaxPercent,
+      total:serverTotal
     };
 
     sessionStorage.setItem(
@@ -1994,7 +2450,7 @@ form.addEventListener("submit", async event => {
     showReceipt(receiptData);
 
   } catch (error) {
-    console.error("Checkout error:", error);
+    console.error("Checkout error:",error);
 
     showStatus(
       (error.message ||
@@ -2013,7 +2469,7 @@ form.addEventListener("submit", async event => {
 
 document
   .getElementById("printReceiptBtn")
-  .addEventListener("click", () => {
+  .addEventListener("click",() => {
     window.print();
   });
 
@@ -2024,8 +2480,8 @@ document
 const savePhotoBtn =
   document.getElementById("savePhotoBtn");
 
-function canvasToBlob(canvas, type, quality) {
-  return new Promise((resolve, reject) => {
+function canvasToBlob(canvas,type,quality) {
+  return new Promise((resolve,reject) => {
     canvas.toBlob(blob => {
       if (blob) {
         resolve(blob);
@@ -2034,18 +2490,18 @@ function canvasToBlob(canvas, type, quality) {
           new Error("Gagal membuat file gambar.")
         );
       }
-    }, type, quality);
+    },type,quality);
   });
 }
 
 function safeFileName(value) {
   return String(value || "bukti-pesanan")
-    .replace(/[^a-z0-9_-]/gi, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 70);
+    .replace(/[^a-z0-9_-]/gi,"-")
+    .replace(/-+/g,"-")
+    .slice(0,70);
 }
 
-savePhotoBtn.addEventListener("click", async () => {
+savePhotoBtn.addEventListener("click",async () => {
   if (typeof window.html2canvas !== "function") {
     showStatus(
       "Fitur gambar belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman."
@@ -2064,25 +2520,25 @@ savePhotoBtn.addEventListener("click", async () => {
   try {
     const receiptWidth = Math.min(
       360,
-      Math.max(280, window.innerWidth - 32)
+      Math.max(280,window.innerWidth - 32)
     );
 
     const canvas = await window.html2canvas(
       receiptCard,
       {
-        scale: 2,
-        backgroundColor: "#ffffff",
-        useCORS: true,
-        logging: false,
-        scrollX: 0,
-        scrollY: 0,
+        scale:2,
+        backgroundColor:"#ffffff",
+        useCORS:true,
+        logging:false,
+        scrollX:0,
+        scrollY:0,
 
-        windowWidth: Math.max(
+        windowWidth:Math.max(
           document.documentElement.clientWidth,
           receiptCard.scrollWidth
         ),
 
-        onclone: clonedDocument => {
+        onclone:clonedDocument => {
           const clonedCard =
             clonedDocument.getElementById("receiptCard");
 
@@ -2101,128 +2557,128 @@ savePhotoBtn.addEventListener("click", async () => {
 
           compactStyle.textContent = `
             #receiptCard {
-              width: ${receiptWidth}px !important;
-              max-width: ${receiptWidth}px !important;
-              min-width: 0 !important;
-              margin: 0 !important;
-              padding: 17px 15px !important;
-              box-sizing: border-box !important;
-              border: 1px solid #e5e8df !important;
-              border-radius: 9px !important;
-              box-shadow: none !important;
-              background: #ffffff !important;
-              color: #24352c !important;
-              font-family: Arial, sans-serif !important;
+              width:${receiptWidth}px!important;
+              max-width:${receiptWidth}px!important;
+              min-width:0!important;
+              margin:0!important;
+              padding:17px 15px!important;
+              box-sizing:border-box!important;
+              border:1px solid #e5e8df!important;
+              border-radius:9px!important;
+              box-shadow:none!important;
+              background:#ffffff!important;
+              color:#24352c!important;
+              font-family:Arial,sans-serif!important;
             }
 
             #receiptCard .receipt-top {
-              padding: 0 0 10px !important;
-              margin: 0 0 10px !important;
+              padding:0 0 10px!important;
+              margin:0 0 10px!important;
             }
 
             #receiptCard .receipt-mark {
-              font-size: 9px !important;
-              padding: 5px 9px !important;
-              margin-bottom: 7px !important;
+              font-size:9px!important;
+              padding:5px 9px!important;
+              margin-bottom:7px!important;
             }
 
             #receiptCard .receipt-top h2 {
-              font-size: 17px !important;
-              margin: 0 0 4px !important;
+              font-size:17px!important;
+              margin:0 0 4px!important;
             }
 
             #receiptCard .receipt-top p {
-              font-size: 10px !important;
+              font-size:10px!important;
             }
 
             #receiptCard .receipt-code {
-              padding: 9px !important;
-              margin: 9px 0 !important;
-              border-radius: 7px !important;
+              padding:9px!important;
+              margin:9px 0!important;
+              border-radius:7px!important;
             }
 
             #receiptCard .receipt-code small {
-              font-size: 9px !important;
-              margin-bottom: 3px !important;
+              font-size:9px!important;
+              margin-bottom:3px!important;
             }
 
             #receiptCard .receipt-code strong {
-              font-size: 14px !important;
+              font-size:14px!important;
             }
 
             #receiptCard .receipt-info {
-              gap: 8px 12px !important;
-              margin: 10px 0 !important;
+              gap:8px 12px!important;
+              margin:10px 0!important;
             }
 
             #receiptCard .receipt-info small {
-              font-size: 9px !important;
-              margin-bottom: 3px !important;
+              font-size:9px!important;
+              margin-bottom:3px!important;
             }
 
             #receiptCard .receipt-info strong {
-              font-size: 10px !important;
-              line-height: 1.35 !important;
+              font-size:10px!important;
+              line-height:1.35!important;
             }
 
             #receiptCard .receipt-divider {
-              margin: 10px 0 !important;
+              margin:10px 0!important;
             }
 
             #receiptCard h2 {
-              font-size: 14px !important;
+              font-size:14px!important;
             }
 
             #receiptCard .order-item {
-              padding: 7px 0 !important;
-              gap: 8px !important;
+              padding:7px 0!important;
+              gap:8px!important;
             }
 
             #receiptCard .item-name,
             #receiptCard .item-price {
-              font-size: 11px !important;
+              font-size:11px!important;
             }
 
             #receiptCard .item-sub {
-              font-size: 9px !important;
-              margin-top: 3px !important;
+              font-size:9px!important;
+              margin-top:3px!important;
             }
 
             #receiptCard .total-row {
-              padding: 6px 0 !important;
-              font-size: 11px !important;
+              padding:6px 0!important;
+              font-size:11px!important;
             }
 
             #receiptCard .total-row.final {
-              padding-top: 10px !important;
-              margin-top: 3px !important;
-              font-size: 14px !important;
+              padding-top:10px!important;
+              margin-top:3px!important;
+              font-size:14px!important;
             }
 
             #receiptCard .receipt-tax-note {
-              font-size: 9px !important;
-              line-height: 1.4 !important;
+              font-size:9px!important;
+              line-height:1.4!important;
             }
 
             #receiptCard .receipt-status {
-              padding: 9px !important;
-              margin-top: 9px !important;
-              border-radius: 7px !important;
+              padding:9px!important;
+              margin-top:9px!important;
+              border-radius:7px!important;
             }
 
             #receiptCard .receipt-status small {
-              font-size: 9px !important;
-              margin-bottom: 3px !important;
+              font-size:9px!important;
+              margin-bottom:3px!important;
             }
 
             #receiptCard .receipt-status strong {
-              font-size: 11px !important;
+              font-size:11px!important;
             }
 
             #receiptCard .receipt-note {
-              font-size: 9px !important;
-              line-height: 1.4 !important;
-              margin-top: 10px !important;
+              font-size:9px!important;
+              line-height:1.4!important;
+              margin-top:10px!important;
             }
           `;
 
@@ -2246,23 +2702,23 @@ savePhotoBtn.addEventListener("click", async () => {
     const photoFile = new File(
       [blob],
       fileName,
-      { type: "image/jpeg" }
+      {type:"image/jpeg"}
     );
 
     if (
       navigator.share &&
       navigator.canShare &&
-      navigator.canShare({ files: [photoFile] })
+      navigator.canShare({files:[photoFile]})
     ) {
       await navigator.share({
-        files: [photoFile],
-        title: "Bukti Pesanan KopiHub",
-        text: "Bukti pesanan " + orderCode
+        files:[photoFile],
+        title:"Bukti Pesanan KopiHub",
+        text:"Bukti pesanan " + orderCode
       });
 
     } else {
       const imageUrl = URL.createObjectURL(blob);
-      const newWindow = window.open(imageUrl, "_blank");
+      const newWindow = window.open(imageUrl,"_blank");
 
       if (!newWindow) {
         const link = document.createElement("a");
@@ -2277,12 +2733,12 @@ savePhotoBtn.addEventListener("click", async () => {
 
       setTimeout(() => {
         URL.revokeObjectURL(imageUrl);
-      }, 60000);
+      },60000);
     }
 
   } catch (error) {
     if (error && error.name !== "AbortError") {
-      console.error("Save photo error:", error);
+      console.error("Save photo error:",error);
 
       showStatus(
         "Foto belum berhasil dibuat. Silakan coba kembali atau gunakan Simpan sebagai PDF."

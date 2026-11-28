@@ -864,16 +864,6 @@ textarea {
   margin-top:17px;
 }
 
-.back-menu {
-  display:block;
-  margin:19px 0 5px;
-  color:var(--green);
-  font-size:13px;
-  font-weight:800;
-  line-height:1.5;
-  text-align:center;
-}
-
 /* =====================================================
    BUKTI PESANAN
 ===================================================== */
@@ -1029,11 +1019,9 @@ body.dark-mode main {
 html[data-theme="dark"] .page-heading h1,
 html[data-theme="dark"] h2,
 html[data-theme="dark"] .total-row.final,
-html[data-theme="dark"] .back-menu,
 body.dark-mode .page-heading h1,
 body.dark-mode h2,
-body.dark-mode .total-row.final,
-body.dark-mode .back-menu {
+body.dark-mode .total-row.final {
   color:#e8eee9;
 }
 
@@ -1232,7 +1220,6 @@ body.dark-mode .receipt-status strong {
 
   [data-kopihub-header],
   #checkoutForm,
-  #backBottom,
   [data-kopihub-footer],
   .page-heading,
   #statusBox,
@@ -1572,10 +1559,6 @@ body.dark-mode .receipt-status strong {
     </div>
   </section>
 
-  <a id="backBottom" class="back-menu" href="menu.html">
-    ← Kembali memilih menu
-  </a>
-
 </main>
 
 <!-- FOOTER DILETAKKAN DI LUAR MAIN AGAR SELEBAR LAYAR -->
@@ -1809,8 +1792,6 @@ const shopSlug = (
 
 const menuUrl =
   "menu.html?kedai=" + encodeURIComponent(shopSlug);
-
-document.getElementById("backBottom").href = menuUrl;
 
 const shopName = shopSlug === "aroma-coffee"
   ? "Aroma Coffee"
@@ -2263,9 +2244,6 @@ function showReceipt(data) {
 
   document.getElementById("receiptSection").style.display =
     "block";
-
-  document.getElementById("backBottom").style.display =
-    "none";
 
   window.scrollTo({
     top:0,

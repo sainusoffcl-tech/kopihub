@@ -1401,6 +1401,81 @@ body,
 }
 
 /* =========================================================
+   KOPIHUB — GLOBAL LAYOUT STANDARD
+   Version 2.0.0
+   Berlaku untuk seluruh halaman dan seluruh kedai
+   ========================================================= */
+
+:root {
+  /* Jarak antarkartu */
+  --kh-card-gap: 16px;
+
+  /* Jarak konten dari Header */
+  --kh-page-content-top-gap: 20px;
+
+  /* Standar kartu desktop */
+  --kh-card-padding: 20px;
+}
+
+/* Judul halaman */
+.kh-page-heading {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+}
+
+/* Tombol kembali tepat di bawah judul */
+.kh-page-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 20px;
+  position: static;
+}
+
+/* Jarak antarkartu global */
+.kh-ui-card-list,
+.kh-ui-card-grid {
+  gap: var(--kh-card-gap);
+}
+
+/* Jarak konten utama dari Header */
+#app-scroll > main {
+  padding-top: var(--kh-page-content-top-gap) !important;
+}
+
+#app-scroll > .kh-page-content,
+#app-scroll > [data-kh-page-content] {
+  padding-top: var(--kh-page-content-top-gap);
+}
+
+/* Hindari margin tambahan pada konten pertama */
+#app-scroll > main > .page:first-child,
+#app-scroll > main > .kh-page-content:first-child {
+  margin-top: 0;
+}
+
+/* Standar mobile */
+@media (max-width: 600px) {
+  :root {
+    --kh-card-gap: 12px;
+    --kh-card-padding: 16px;
+    --kh-page-content-top-gap: 20px;
+  }
+
+  .kh-page-heading {
+    margin-bottom: 10px;
+  }
+
+  .kh-page-back {
+    margin-bottom: 20px;
+  }
+}
+
+/* =========================================================
+   AKHIR GLOBAL LAYOUT STANDARD
+   ========================================================= */
+/* =========================================================
    SELESAI
    KOPIHUB GLOBAL DESIGN SYSTEM v1.8.0
 

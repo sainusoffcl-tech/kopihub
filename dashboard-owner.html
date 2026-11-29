@@ -3302,9 +3302,11 @@ function updateGlobalBackButton() {
 }
 
 
+
 /* =========================================
    PINDAH HALAMAN UTAMA
    MENGGUNAKAN NAVIGASI GLOBAL
+   TANPA DUPLIKASI RIWAYAT
 ========================================= */
 
 function navigateToPage(pageName, options = {}) {
@@ -3313,7 +3315,11 @@ function navigateToPage(pageName, options = {}) {
   const previousPage = currentPage;
 
   // CATAT NAVIGASI HALAMAN.
-  if (pageName !== previousPage) {
+  // Lewati jika sudah dicatat oleh Global Header.
+  if (
+    pageName !== previousPage &&
+    options.skipNavigation !== true
+  ) {
     ownerNavigation.navigate(
       "owner",
       pageName,
@@ -3335,6 +3341,7 @@ function navigateToPage(pageName, options = {}) {
   // ATUR PANEL AWAL SAAT MEMASUKI HALAMAN BARU.
   if (pageName !== previousPage) {
     switch (pageName) {
+
       case "menu":
         ownerNavigation.replacePanel(
           "owner",
@@ -3393,9 +3400,11 @@ function navigateToPage(pageName, options = {}) {
     }
   }
 
+  // PERBARUI JUDUL DAN TOMBOL KEMBALI.
   updateOwnerStickyTitle();
   updateGlobalBackButton();
 
+  // KEMBALI KE BAGIAN ATAS KONTEN.
   if (appScroll) {
     appScroll.scrollTo({
       top: 0,

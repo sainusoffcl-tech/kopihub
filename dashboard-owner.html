@@ -4477,33 +4477,40 @@ function renderSelectedShop() {
         : "Bayar di Awal: pelanggan membayar terlebih dahulu sebelum pesanan diproses kasir.";
   }
 
-  /* NAMA KEDAI UNTUK GLOBAL HEADER */
+ 
+/* NAMA KEDAI UNTUK GLOBAL HEADER */
 
-  const shopName = shop?.name || "";
+const shopName = shop?.name || "";
 
-  window.KopiHubOwnerShopName = shopName;
+window.KopiHubOwnerShopName = shopName;
+window.KopiHubShopName = shopName;
 
-  if (window.KopiHubHeader?.setShopName) {
-    window.KopiHubHeader.setShopName(shopName);
-  }
-
-  document.dispatchEvent(
-    new CustomEvent("kopihub:shop-name", {
-      detail: {
-        name: shopName
-      }
-    })
+if (window.KopiHubHeader?.setShopName) {
+  window.KopiHubHeader.setShopName(
+    shopName,
+    "owner"
   );
+}
 
-  /* DETAIL KEDAI */
+document.dispatchEvent(
+  new CustomEvent("kopihub:shop-name", {
+    detail: {
+      name: shopName,
+      role: "owner"
+    }
+  })
+);
 
-  const shopDetails = $("shop-details");
+/* DETAIL KEDAI */
 
-  if (shopDetails) {
-    shopDetails.textContent = shop
-      ? "Kedai: " + shop.name + " · Slug: " + shop.slug
-      : "Belum ada kedai yang dipilih.";
-  }
+const shopDetails = $("shop-details");
+
+if (shopDetails) {
+  shopDetails.textContent = shop
+    ? "Kedai: " + shop.name + " · Slug: " + shop.slug
+    : "Belum ada kedai yang dipilih.";
+}
+
 
   /* QR MENU */
 

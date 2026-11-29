@@ -1,7 +1,13 @@
 
 /* =========================================================
-   KOPIHUB GLOBAL HEADER — IDENTITY STANDARD
-   Versi: 1.5.1
+   KOPIHUB GLOBAL HEADER & TOOLBAR
+   Versi: 1.6.0
+   Standar Identitas dan Toolbar Global
+========================================================= */
+
+
+/* =========================================================
+   1. IDENTITAS HEADER
 ========================================================= */
 
 .kh-header-brand {
@@ -79,7 +85,178 @@
   display: none !important;
 }
 
-/* Identitas tetap satu baris pada layar iPhone */
+
+/* =========================================================
+   2. TOMBOL HAMBURGER HEADER
+========================================================= */
+
+.kh-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.kh-header-menu-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #FFFFFF;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kh-header-menu-button svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+
+/* =========================================================
+   3. GLOBAL TOOLBAR
+========================================================= */
+
+.kh-global-toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--kh-toolbar-min-height, 44px);
+  padding: var(--kh-toolbar-padding-y, 8px)
+           var(--kh-toolbar-padding-x, 16px);
+  gap: var(--kh-toolbar-icon-gap, 8px);
+  background: #FFFFFF;
+  color: #123B2C;
+  border-radius: 0;
+}
+
+/* Tombol kembali */
+
+.kh-toolbar-back {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #123B2C;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kh-toolbar-back:not([hidden]) {
+  display: inline-flex;
+}
+
+.kh-toolbar-back[hidden] {
+  display: none !important;
+}
+
+.kh-toolbar-back-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  stroke: currentColor;
+}
+
+/* Judul toolbar */
+
+.kh-toolbar-title {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #123B2C;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   4. TOMBOL KERANJANG — MENU PELANGGAN
+   Ukuran dan area sentuh sama dengan hamburger
+========================================================= */
+
+.kh-cart-toolbar-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #123B2C;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kh-cart-toolbar-button[hidden] {
+  display: none !important;
+}
+
+.kh-cart-toolbar-button svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* Jumlah item keranjang */
+
+.kh-cart-toolbar-count {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border: 1.5px solid #FFFFFF;
+  border-radius: 99px;
+  background: #E99A48;
+  color: #123B2C;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+
+/* =========================================================
+   5. RESPONSIVE — IPHONE
+========================================================= */
 
 @media (max-width: 480px) {
   .kh-header-identity-line {

@@ -20,7 +20,8 @@
   <link rel="stylesheet" href="/kopihub/css/footer.css">
 
   <!-- CSS KHUSUS DASHBOARD ADMIN -->
-  <style>
+
+<style>
 
 :root {
   --green: #123B2C;
@@ -34,6 +35,11 @@
   --orange: #E99A48;
   --red: #a52c2c;
   --shadow: 0 5px 20px rgba(25,55,37,.07);
+
+  /* STANDAR KARTU GLOBAL KOPIHUB */
+  --kh-card-gap: 16px;
+  --kh-card-padding: 20px;
+  --kh-card-radius: 16px;
 }
 
 /* =====================================
@@ -58,17 +64,14 @@ body {
 body {
   position: fixed;
   inset: 0;
-
   font-family:
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     Arial,
     sans-serif;
-
   background: var(--cream);
   color: var(--text);
-
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -94,6 +97,7 @@ video,
 canvas {
   max-width: 100%;
 }
+
 /* =====================================
    LOADING DAN AKSES DITOLAK
 ===================================== */
@@ -159,17 +163,13 @@ canvas {
 
 #app {
   display: none;
-
   position: fixed;
   inset: 0;
-
   width: 100%;
   height: 100%;
   height: 100dvh;
-
   min-width: 0;
   min-height: 0;
-
   overflow: hidden;
   background: var(--cream);
 }
@@ -177,10 +177,8 @@ canvas {
 #app.layout {
   display: none;
   flex-direction: column;
-
   margin: 0;
   padding: 0;
-
   min-width: 0;
   min-height: 0;
 }
@@ -188,10 +186,8 @@ canvas {
 .layout {
   display: flex;
   flex-direction: column;
-
   width: 100%;
   height: 100%;
-
   min-width: 0;
   min-height: 0;
 }
@@ -211,97 +207,42 @@ main,
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-
   width: 100%;
   height: 100%;
   max-width: 100%;
-
   min-width: 0;
   min-height: 0;
-
   margin: 0;
   padding: 0;
-
   overflow: hidden;
   border-radius: 0;
-
   background: var(--cream);
 }
 
 /* =====================================
-   HEADER GLOBAL KOPIHUB ADMIN
-   DIKELOLA OLEH KOMPONEN GLOBAL
-===================================== */
-
-/* Tombol Kembali Admin */
-
-.admin-back-button {
-  width: 32px;
-  height: 32px;
-
-  flex: 0 0 32px;
-
-  display: grid;
-  place-items: center;
-
-  padding: 0;
-  box-sizing: border-box;
-
-  border: 0;
-  border-radius: 9px;
-
-  color: #123B2C;
-  background: #EDF2E9;
-
-  cursor: pointer;
-}
-
-.admin-back-button svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 2;
-}
-
-.admin-back-button:active {
-  background: #DCE7DC;
-}
-
-.admin-back-button[hidden] {
-  display: none !important;
-}
-
-
-/* =========================================
    AREA KONTEN ADMIN
-   HEADER DI LUAR AREA SCROLL
-========================================= */
+   HEADER GLOBAL BERADA DI LUAR SCROLL
+===================================== */
 
 .admin-content-scroll {
   display: block;
   flex: 1 1 0;
-
   width: 100%;
   max-width: 100%;
   height: 0;
-
   min-width: 0;
   min-height: 0;
-
   box-sizing: border-box;
 
-  padding: 0 16px
+  padding: 20px 16px
     calc(30px + env(safe-area-inset-bottom, 0px));
 
   overflow-x: hidden;
   overflow-y: auto;
-
   -webkit-overflow-scrolling: touch;
-
   overscroll-behavior-y: contain;
   overscroll-behavior-x: none;
-
   touch-action: pan-y;
-
   background: var(--cream);
 
   scrollbar-width: thin;
@@ -324,53 +265,73 @@ main,
   border-radius: 10px;
 }
 
-    /* =========================================
-   TOOLBAR GLOBAL ADMIN
-   PUTIH — JUDUL RATA KANAN
-========================================= */
+/* =====================================
+   JUDUL HALAMAN ADMIN
+   TANPA TOOLBAR PUTIH
+   JUDUL DI ATAS, KEMBALI DI BAWAH
+===================================== */
 
 .admin-page-heading {
-  position: sticky;
-  top: 0;
-  z-index: 40;
+  position: static;
+  z-index: auto;
 
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
 
-  gap: 12px;
+  gap: 9px;
 
   width: 100%;
   max-width: 1000px;
   min-width: 0;
-  min-height: 56px;
+  min-height: 0;
 
-  margin: 0 auto 16px;
-  padding: 10px 16px;
+  margin: 0 auto 20px;
+  padding: 0;
 
-  box-sizing: border-box;
-
-  background: #FFFFFF;
-  border-bottom: 1px solid #E5E8DF;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
-/* TOMBOL KEMBALI DI KIRI */
+/* JUDUL HALAMAN */
+
+.admin-page-heading h1 {
+  order: 1;
+  flex: 0 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+
+  color: var(--green);
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 800;
+  text-align: left;
+
+  overflow-wrap: anywhere;
+}
+
+/* TOMBOL KEMBALI */
 
 .admin-back-button {
-  width: 34px;
-  height: 34px;
+  order: 2;
 
-  flex: 0 0 34px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
 
   display: grid;
   place-items: center;
 
   padding: 0;
+  margin: 0;
 
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
 
-  color: #123B2C;
+  color: var(--green);
   background: #EDF2E9;
 
   cursor: pointer;
@@ -390,27 +351,8 @@ main,
   display: none !important;
 }
 
-/* JUDUL DI KANAN */
-
-.admin-page-heading h1 {
-  flex: 1 1 auto;
-
-  min-width: 0;
-  margin: 0;
-
-  color: #123B2C;
-
-  font-size: 16px;
-  line-height: 1.35;
-  font-weight: 750;
-
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-    
 /* =====================================
-   KOMISI & PENDAPATAN — REDESAIN
-   Tampilan mobile-first KopiHub
+   KOMISI & PENDAPATAN
 ===================================== */
 
 #commission-section {
@@ -424,14 +366,13 @@ main,
 
 #commission-section > .panel {
   margin: 0 0 16px;
-  padding: 19px;
+  padding: 20px;
   border: 1px solid #e8e9e1;
-  border-radius: 18px;
+  border-radius: 16px;
   background: #ffffff;
   box-shadow: 0 4px 16px rgba(18, 59, 44, .055);
 }
 
-/* Judul setiap panel */
 #commission-section > .panel > strong {
   display: block;
   margin: 0 0 7px;
@@ -448,7 +389,6 @@ main,
   line-height: 1.6;
 }
 
-/* Header ringkasan */
 #commission-section .settings-heading {
   display: flex;
   align-items: center;
@@ -469,11 +409,12 @@ main,
   margin: 5px 0 0;
 }
 
-/* Kartu ringkasan */
+/* KARTU RINGKASAN KOMISI */
+
 #commission-section .summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
+  gap: 12px;
   margin: 0;
 }
 
@@ -484,9 +425,9 @@ main,
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
-  padding: 15px;
+  padding: 16px;
   border: 1px solid #e8ece5;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #fafbf8;
 }
 
@@ -508,7 +449,7 @@ main,
 #commission-section .summary-card:first-child {
   grid-column: 1 / -1;
   min-height: 125px;
-  padding: 19px;
+  padding: 18px;
   border-color: #dce8dc;
   background: #edf3eb;
 }
@@ -523,7 +464,8 @@ main,
   font-size: 11px;
 }
 
-/* Filter */
+/* FILTER KOMISI */
+
 #commission-section .settings-form {
   display: grid;
   grid-template-columns: 1fr;
@@ -560,7 +502,8 @@ main,
   font-size: 13px;
 }
 
-/* Pesan status */
+/* PESAN STATUS */
+
 #commission-section #commission-ledger-message,
 #commission-section #commission-invoice-message,
 #commission-section #commission-payment-message {
@@ -568,7 +511,8 @@ main,
   font-size: 11px;
 }
 
-/* Riwayat ledger dan invoice */
+/* RIWAYAT LEDGER DAN INVOICE */
+
 #commission-section .commission-record {
   display: flex;
   align-items: flex-start;
@@ -639,7 +583,8 @@ main,
   line-height: 1.5;
 }
 
-/* Pembayaran menunggu verifikasi */
+/* PEMBAYARAN MENUNGGU VERIFIKASI */
+
 #commission-section .commission-payment-record {
   flex-direction: column;
   gap: 14px;
@@ -680,7 +625,8 @@ main,
   opacity: .55;
 }
 
-/* Kondisi kosong */
+/* KONDISI KOSONG */
+
 #commission-section .empty-state {
   margin: 8px 0 0;
   padding: 22px 12px;
@@ -692,7 +638,8 @@ main,
   line-height: 1.6;
 }
 
-/* Tombol muat ulang */
+/* TOMBOL MUAT ULANG */
+
 #commission-section #reload-commission {
   flex: 0 0 auto;
   min-height: 40px;
@@ -700,37 +647,6 @@ main,
   padding: 9px 11px;
   border-radius: 10px;
   font-size: 11px;
-}
-
-/* Penyesuaian layar kecil */
-@media (max-width: 380px) {
-  #commission-section > .panel {
-    padding: 15px;
-  }
-
-  #commission-section .summary-card {
-    padding: 12px;
-  }
-
-  #commission-section .summary-card strong {
-    font-size: 17px;
-  }
-
-  #commission-section .summary-card:first-child strong {
-    font-size: 24px;
-  }
-
-  #commission-section .settings-heading {
-    align-items: flex-start;
-  }
-
-  #commission-section #reload-commission {
-    padding: 8px;
-  }
-
-  #commission-section .commission-record {
-    gap: 8px;
-  }
 }
 
 /* =====================================
@@ -754,18 +670,22 @@ main,
   font-weight: 800;
 }
 
+/* GRID STATISTIK */
+
 .stats {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--kh-card-gap);
 }
+
+/* STANDAR KARTU GLOBAL ADMIN */
 
 .card,
 .panel {
   min-width: 0;
-  padding: 18px;
+  padding: var(--kh-card-padding);
   border: 1px solid var(--line);
-  border-radius: 17px;
+  border-radius: var(--kh-card-radius);
   background: white;
   box-shadow: var(--shadow);
 }
@@ -850,7 +770,7 @@ main,
 ===================================== */
 
 .dashboard-shop-panel {
-  padding: 18px;
+  padding: var(--kh-card-padding);
 }
 
 .dashboard-shop-heading {
@@ -952,9 +872,9 @@ main,
 
 .dashboard-detail-card {
   margin-top: 16px;
-  padding: 18px;
+  padding: var(--kh-card-padding);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--kh-card-radius);
   background: white;
   box-shadow: var(--shadow);
 }
@@ -1107,9 +1027,9 @@ main,
 ===================================== */
 
 .settings-card {
-  padding: 20px;
+  padding: var(--kh-card-padding);
   border: 1px solid var(--line);
-  border-radius: 17px;
+  border-radius: var(--kh-card-radius);
   background: white;
   box-shadow: var(--shadow);
 }
@@ -1220,7 +1140,7 @@ main,
 }
 
 /* =====================================
-   KARTU RINGKASAN
+   BATAS KONTEN DASHBOARD
 ===================================== */
 
 .stats,
@@ -1231,61 +1151,8 @@ main,
   max-width: 100%;
 }
 
-
-/* =====================================
-   RESPONSIVE GLOBAL ADMIN
-===================================== */
-
-@media (max-width: 600px) {
-
-  /* AREA KONTEN */
-  .admin-content-scroll {
-    padding: 0 15px 25px;
-  }
-
-  /* KARTU STATISTIK */
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .stats .card {
-    min-width: 0;
-    padding: 16px 14px;
-    border-radius: 17px;
-  }
-
-  .stats .card:nth-child(3) {
-    grid-column: 1 / -1;
-  }
-
-  .stat-label {
-    font-size: 11px;
-  }
-
-  .stat-value {
-    font-size: 23px;
-  }
-
-  .stat-note {
-    font-size: 10px;
-  }
-
-  .section-title {
-    margin-top: 22px;
-  }
-}
-
-@media (min-width: 601px) {
-
-  .admin-content-scroll {
-    padding: 0 28px 35px;
-  }
-
-
 /* =====================================
    KOPIHUB ADMIN — TRANSAKSI PLATFORM
-   REDESAIN MOBILE-FIRST
 ===================================== */
 
 #platform-transactions-section:not([hidden]) {
@@ -1299,6 +1166,7 @@ main,
 }
 
 /* HEADER TRANSAKSI PLATFORM */
+
 #platform-transactions-section .pt-page-heading {
   display: flex;
   align-items: center;
@@ -1344,10 +1212,11 @@ main,
 }
 
 /* RINGKASAN KEUANGAN */
+
 #platform-transactions-section .pt-summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
+  gap: 12px;
   width: 100%;
   min-width: 0;
 }
@@ -1360,9 +1229,9 @@ main,
   gap: 9px;
   min-width: 0;
   min-height: 132px;
-  padding: 15px;
+  padding: 16px;
   border: 1px solid #E8ECE5;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #FFFFFF;
   box-shadow: 0 4px 14px rgba(18, 59, 44, .045);
 }
@@ -1437,13 +1306,14 @@ main,
 }
 
 /* KARTU AKSI PENCATATAN */
+
 #platform-transactions-section .pt-action-card {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 14px;
   min-width: 0;
-  padding: 18px;
+  padding: 20px;
   border: 1px solid #DCE8DC;
   border-radius: 16px;
   background: #FFFFFF;
@@ -1469,6 +1339,7 @@ main,
 }
 
 /* TOMBOL UTAMA DAN SEKUNDER */
+
 #platform-transactions-section .pt-primary-button,
 #platform-transactions-section .pt-secondary-button {
   display: inline-flex;
@@ -1512,12 +1383,13 @@ main,
 }
 
 /* FORM UANG KELUAR */
+
 #platform-transactions-section #pt-outflow-form {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  padding: 18px;
+  padding: 20px;
   border: 1px solid #DCE8DC;
   border-radius: 16px;
   background: #FFFFFF;
@@ -1653,12 +1525,13 @@ main,
 }
 
 /* FILTER RIWAYAT TRANSAKSI */
+
 #platform-transactions-section .pt-filter-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  padding: 18px;
+  padding: 20px;
   border: 1px solid #E8E9E1;
   border-radius: 16px;
   background: #FFFFFF;
@@ -1736,6 +1609,7 @@ main,
 }
 
 /* JUDUL DAFTAR TRANSAKSI */
+
 #platform-transactions-section .pt-list-heading {
   display: flex;
   align-items: center;
@@ -1760,6 +1634,7 @@ main,
 }
 
 /* PESAN DAN DAFTAR TRANSAKSI */
+
 #platform-transactions-section #pt-transactions-message {
   margin: 0;
   color: #788278;
@@ -1770,7 +1645,7 @@ main,
 #platform-transactions-section .pt-transactions-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   min-width: 0;
 }
@@ -1781,9 +1656,9 @@ main,
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
-  padding: 15px;
+  padding: 16px;
   border: 1px solid #E8ECE5;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #FFFFFF;
   box-shadow: 0 3px 12px rgba(18, 59, 44, .035);
 }
@@ -1872,7 +1747,10 @@ main,
   line-height: 1.6;
 }
 
-/* RESPONSIVE TABLET DAN DESKTOP */
+/* =====================================
+   RESPONSIVE TABLET DAN DESKTOP
+===================================== */
+
 @media (min-width: 761px) {
   #platform-transactions-section .pt-action-card {
     flex-direction: row;
@@ -1911,8 +1789,156 @@ main,
   }
 }
 
-/* PENYESUAIAN IPHONE DAN LAYAR KECIL */
+/* =====================================
+   RESPONSIVE ADMIN
+===================================== */
+
+@media (max-width: 600px) {
+  :root {
+    --kh-card-gap: 12px;
+    --kh-card-padding: 16px;
+    --kh-card-radius: 12px;
+  }
+
+  .admin-content-scroll {
+    padding: 16px 15px
+      calc(25px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .admin-page-heading {
+    margin-bottom: 18px;
+  }
+
+  .admin-page-heading h1 {
+    font-size: 19px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stats .card {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .stats .card:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+  }
+
+  .stat-value {
+    font-size: 23px;
+  }
+
+  .stat-note {
+    font-size: 10px;
+  }
+
+  .section-title {
+    margin-top: 22px;
+  }
+
+  .dashboard-shop-panel,
+  .dashboard-detail-card,
+  .settings-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  #commission-section > .panel {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  #commission-section .summary-grid {
+    gap: 12px;
+  }
+
+  #commission-section .summary-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  #commission-section .summary-card:first-child {
+    padding: 16px;
+  }
+
+  #platform-transactions-section {
+    gap: 12px;
+  }
+
+  #platform-transactions-section .pt-summary-grid {
+    gap: 12px;
+  }
+
+  #platform-transactions-section .pt-summary-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  #platform-transactions-section .pt-action-card,
+  #platform-transactions-section #pt-outflow-form,
+  #platform-transactions-section .pt-filter-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  #platform-transactions-section .pt-transaction-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+}
+
+/* =====================================
+   RESPONSIVE DESKTOP
+===================================== */
+
+@media (min-width: 601px) {
+  .admin-content-scroll {
+    padding: 20px 28px
+      calc(35px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* =====================================
+   PENYESUAIAN LAYAR KECIL
+===================================== */
+
 @media (max-width: 380px) {
+  #commission-section > .panel {
+    padding: 15px;
+  }
+
+  #commission-section .summary-card {
+    padding: 12px;
+  }
+
+  #commission-section .summary-card strong {
+    font-size: 17px;
+  }
+
+  #commission-section .summary-card:first-child strong {
+    font-size: 24px;
+  }
+
+  #commission-section .settings-heading {
+    align-items: flex-start;
+  }
+
+  #commission-section #reload-commission {
+    padding: 8px;
+  }
+
+  #commission-section .commission-record {
+    gap: 8px;
+  }
+
   #platform-transactions-section .pt-page-heading {
     align-items: flex-start;
   }
@@ -1965,8 +1991,7 @@ main,
   }
 }
 
-  </style>
-
+</style>
 </head>
 
 <body>
@@ -1994,14 +2019,17 @@ main,
 
     <main>
 
-      <!-- GLOBAL HEADER KOPIHUB -->
+      <!-- HEADER GLOBAL KOPIHUB -->
       <div data-kopihub-header data-role="admin"></div>
 
-      <!-- AREA KONTEN ADMIN -->
+      <!-- KONTEN ADMIN -->
       <div class="admin-content-scroll" id="admin-content-scroll">
 
-        <!-- JUDUL HALAMAN -->
+        <!-- JUDUL HALAMAN DAN TOMBOL KEMBALI -->
         <div class="admin-page-heading">
+
+          <h1 id="page-title"></h1>
+
           <button
             type="button"
             class="admin-back-button"
@@ -2009,9 +2037,9 @@ main,
             aria-label="Kembali ke Dashboard"
             hidden>
             <i data-lucide="arrow-left"></i>
+            <span>Kembali</span>
           </button>
 
-          <h1 id="page-title"></h1>
         </div>
 
         <!-- DASHBOARD / RINGKASAN KEDAI -->
@@ -2049,12 +2077,9 @@ main,
             </div>
           </div>
 
-        
           <!-- DETAIL KEDAI -->
           <div id="dashboard-shop-detail-view" hidden>
-
             <div id="dashboard-shop-detail"></div>
-
           </div>
 
         </section>
@@ -2131,7 +2156,7 @@ main,
           </div>
         </section>
 
-        <!-- KOMISI & PENDAPATAN -->
+        <!-- KOMISI DAN BIAYA LAYANAN -->
         <section id="commission-section" hidden>
 
           <div class="panel">
@@ -2181,7 +2206,7 @@ main,
             </p>
           </div>
 
-          <!-- FILTER PENDAPATAN -->
+          <!-- FILTER BIAYA LAYANAN -->
           <div class="panel">
             <strong>Filter Pendapatan</strong>
 
@@ -2313,7 +2338,7 @@ main,
 
           </div>
 
-          <!-- AKSI PENCATATAN -->
+          <!-- PENCATATAN KEUANGAN -->
           <div class="pt-action-card">
             <div>
               <strong>Pencatatan Keuangan</strong>
@@ -2609,207 +2634,207 @@ main,
             </div>
           </div>
 
-          
-<!-- LOGO RESMI KOPIHUB -->
-<div class="settings-card platform-logo-card">
+          <!-- LOGO RESMI KOPIHUB -->
+          <div class="settings-card platform-logo-card">
 
-  <div class="settings-heading">
-    <div class="settings-icon">
-      <i data-lucide="image"></i>
-    </div>
+            <div class="settings-heading">
+              <div class="settings-icon">
+                <i data-lucide="image"></i>
+              </div>
 
-    <div>
-      <h3>Identitas Platform</h3>
-      <p>
-        Kelola logo resmi yang digunakan di seluruh
-        halaman KopiHub.
-      </p>
-    </div>
-  </div>
+              <div>
+                <h3>Identitas Platform</h3>
+                <p>
+                  Kelola logo resmi yang digunakan di seluruh
+                  halaman KopiHub.
+                </p>
+              </div>
+            </div>
 
-  <div class="platform-logo-preview-area">
+            <div class="platform-logo-preview-area">
 
-    <span class="settings-rate-label">
-      Logo Resmi Saat Ini
-    </span>
+              <span class="settings-rate-label">
+                Logo Resmi Saat Ini
+              </span>
 
-    <div class="platform-logo-preview">
+              <div class="platform-logo-preview">
 
-      <img
-        id="platform-logo-preview"
-        src=""
-        alt="Logo Resmi KopiHub"
-        hidden>
+                <img
+                  id="platform-logo-preview"
+                  src=""
+                  alt="Logo Resmi KopiHub"
+                  hidden>
 
-      <div
-        id="platform-logo-placeholder"
-        class="platform-logo-placeholder">
-        <i data-lucide="image"></i>
-        <span>Logo belum tersedia</span>
-      </div>
+                <div
+                  id="platform-logo-placeholder"
+                  class="platform-logo-placeholder">
+                  <i data-lucide="image"></i>
+                  <span>Logo belum tersedia</span>
+                </div>
 
-    </div>
+              </div>
 
-    <p class="muted" id="platform-logo-status">
-      Memuat logo resmi KopiHub...
-    </p>
+              <p class="muted" id="platform-logo-status">
+                Memuat logo resmi KopiHub...
+              </p>
 
-  </div>
+            </div>
 
-  <div class="settings-form">
+            <div class="settings-form">
 
-    <label for="platform-logo-file">Pilih Logo Baru</label>
+              <label for="platform-logo-file">Pilih Logo Baru</label>
 
-    <input
-      type="file"
-      id="platform-logo-file"
-      accept="image/png,image/jpeg,image/webp">
+              <input
+                type="file"
+                id="platform-logo-file"
+                accept="image/png,image/jpeg,image/webp">
 
-    <p class="muted">
-      Format PNG, JPG/JPEG, atau WebP.
-      Maksimal ukuran file 5 MB.
-    </p>
+              <p class="muted">
+                Format PNG, JPG/JPEG, atau WebP.
+                Maksimal ukuran file 5 MB.
+              </p>
 
-    <div
-      class="platform-logo-new-preview-area"
-      id="platform-logo-new-preview-area"
-      hidden>
+              <div
+                class="platform-logo-new-preview-area"
+                id="platform-logo-new-preview-area"
+                hidden>
 
-      <span class="settings-rate-label">
-        Pratinjau Logo Baru
-      </span>
+                <span class="settings-rate-label">
+                  Pratinjau Logo Baru
+                </span>
 
-      <img
-        id="platform-logo-new-preview"
-        alt="Pratinjau Logo Baru">
+                <img
+                  id="platform-logo-new-preview"
+                  alt="Pratinjau Logo Baru">
 
-    </div>
+              </div>
 
-    <button
-      type="button"
-      class="action-button"
-      id="save-platform-logo">
-      <i data-lucide="upload"></i>
-      Unggah dan Simpan Logo
-    </button>
+              <button
+                type="button"
+                class="action-button"
+                id="save-platform-logo">
+                <i data-lucide="upload"></i>
+                Unggah dan Simpan Logo
+              </button>
 
-    <p
-      class="settings-message"
-      id="platform-logo-message"
-      aria-live="polite"></p>
+              <p
+                class="settings-message"
+                id="platform-logo-message"
+                aria-live="polite"></p>
 
-  </div>
+            </div>
 
-  <div class="settings-note">
-    Penggantian logo resmi hanya dapat dilakukan
-    oleh Admin KopiHub. Logo ini digunakan bersama
-    oleh Dashboard Admin, Dashboard Owner,
-    Dashboard Kasir, dan Menu Pelanggan.
-  </div>
+            <div class="settings-note">
+              Penggantian logo resmi hanya dapat dilakukan
+              oleh Admin KopiHub. Logo ini digunakan bersama
+              oleh Dashboard Admin, Dashboard Owner,
+              Dashboard Kasir, dan Menu Pelanggan.
+            </div>
 
-</div>
+          </div>
 
-<!-- INFORMASI RESMI PLATFORM -->
-<div class="settings-card platform-identity-card">
+          <!-- INFORMASI RESMI PLATFORM -->
+          <div class="settings-card platform-identity-card">
 
-  <div class="settings-heading">
-    <div class="settings-icon">
-      <i data-lucide="info"></i>
-    </div>
+            <div class="settings-heading">
+              <div class="settings-icon">
+                <i data-lucide="info"></i>
+              </div>
 
-    <div>
-      <h3>Informasi Resmi Platform</h3>
-      <p>
-        Kelola informasi resmi KopiHub yang ditampilkan
-        pada footer seluruh halaman platform.
-      </p>
-    </div>
-  </div>
+              <div>
+                <h3>Informasi Resmi Platform</h3>
+                <p>
+                  Kelola informasi resmi KopiHub yang ditampilkan
+                  pada footer seluruh halaman platform.
+                </p>
+              </div>
+            </div>
 
-  <div class="settings-form">
+            <div class="settings-form">
 
-    <label for="platformEmail">
-      Email Resmi KopiHub
-    </label>
+              <label for="platformEmail">
+                Email Resmi KopiHub
+              </label>
 
-    <input
-      type="email"
-      id="platformEmail"
-      placeholder="Email resmi KopiHub">
+              <input
+                type="email"
+                id="platformEmail"
+                placeholder="Email resmi KopiHub">
 
-    <label for="platformInstagram">
-      Instagram Resmi
-    </label>
+              <label for="platformInstagram">
+                Instagram Resmi
+              </label>
 
-    <input
-      type="url"
-      id="platformInstagram"
-      placeholder="https://www.instagram.com/...">
+              <input
+                type="url"
+                id="platformInstagram"
+                placeholder="https://www.instagram.com/...">
 
-    <label for="platformCreator">
-      Nama Pencipta dan Pengembang
-    </label>
+              <label for="platformCreator">
+                Nama Pencipta dan Pengembang
+              </label>
 
-    <input
-      type="text"
-      id="platformCreator"
-      placeholder="Nama pencipta dan pengembang">
+              <input
+                type="text"
+                id="platformCreator"
+                placeholder="Nama pencipta dan pengembang">
 
-    <label for="platformVersion">
-      Versi Platform
-    </label>
+              <label for="platformVersion">
+                Versi Platform
+              </label>
 
-    <input
-      type="text"
-      id="platformVersion"
-      placeholder="Diatur menjelang launching">
+              <input
+                type="text"
+                id="platformVersion"
+                placeholder="Diatur menjelang launching">
 
-    <p class="muted">
-      Kosongkan versi sampai nomor resmi ditetapkan.
-    </p>
+              <p class="muted">
+                Kosongkan versi sampai nomor resmi ditetapkan.
+              </p>
 
-    <label for="platformTagline">
-      Tagline Platform
-    </label>
+              <label for="platformTagline">
+                Tagline Platform
+              </label>
 
-    <input
-      type="text"
-      id="platformTagline"
-      value="SATU PLATFORM, BANYAK CERITA">
+              <input
+                type="text"
+                id="platformTagline"
+                value="SATU PLATFORM, BANYAK CERITA">
 
-    <label for="platformDescription">
-      Deskripsi Platform
-    </label>
+              <label for="platformDescription">
+                Deskripsi Platform
+              </label>
 
-    <textarea
-      id="platformDescription"
-      rows="3">Platform digital untuk membantu kedai kopi mengelola operasional dan mengembangkan bisnis.</textarea>
+              <textarea
+                id="platformDescription"
+                rows="3">Platform digital untuk membantu kedai kopi mengelola operasional dan mengembangkan bisnis.</textarea>
 
-    <button
-      type="button"
-      class="action-button"
-      id="save-platform-identity">
-      <i data-lucide="save"></i>
-      Simpan Informasi Platform
-    </button>
+              <button
+                type="button"
+                class="action-button"
+                id="save-platform-identity">
+                <i data-lucide="save"></i>
+                Simpan Informasi Platform
+              </button>
 
-    <p
-      class="settings-message"
-      id="platform-identity-message"
-      aria-live="polite"></p>
+              <p
+                class="settings-message"
+                id="platform-identity-message"
+                aria-live="polite"></p>
 
-  </div>
+            </div>
 
-  <div class="settings-note">
-    Informasi ini dikelola oleh Admin KopiHub
-    dan digunakan bersama pada seluruh halaman
-    platform.
-  </div>
+            <div class="settings-note">
+              Informasi ini dikelola oleh Admin KopiHub
+              dan digunakan bersama pada seluruh halaman
+              platform.
+            </div>
 
-</div>
-</section>
+          </div>
 
-        <!-- PENGGUNA & AKSES -->
+        </section>
+
+        <!-- PENGGUNA DAN AKSES -->
         <section id="users-section" hidden>
 
           <div class="panel">
@@ -2873,6 +2898,7 @@ main,
     </main>
 
   </div>
+</body>
 
 <script>
 /* =========================================

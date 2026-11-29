@@ -3670,6 +3670,7 @@ $("open-report-download")?.addEventListener("click", () => {
 });
 
 
+
 /* =========================================
    NAVIGASI PANEL PENGATURAN KEDAI
 ========================================= */
@@ -3706,6 +3707,7 @@ function showSettingsPanel(
 
   panels.forEach(id => {
     const element = $(id);
+
     if (element) {
       element.hidden = id !== panelId;
     }
@@ -3725,7 +3727,10 @@ function showSettingsPanel(
     loadCashierStaff();
   }
 
-  if (panelId === "pengaturan-jam-operasional" && selectedShop()) {
+  if (
+    panelId === "pengaturan-jam-operasional" &&
+    selectedShop()
+  ) {
     loadOperatingHours();
   }
 
@@ -3734,7 +3739,6 @@ function showSettingsPanel(
   }
 
   if (panelId === "pengaturan-akun") {
-    loadOwnerAccountSettings();
     loadOwnerThemeSetting();
   }
 
@@ -3747,6 +3751,7 @@ function showSettingsPanel(
     });
   }
 }
+
 
   
 /* TAB IDENTITAS KEDAI */

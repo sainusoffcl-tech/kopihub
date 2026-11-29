@@ -1,10 +1,7 @@
-
 /* =========================================================
    KOPIHUB — GLOBAL DESIGN SYSTEM
-   Versi: 1.8.0
-
+   Versi: 1.9.0
    SUMBER STANDAR VISUAL SELURUH PLATFORM KOPIHUB
-
    Digunakan oleh:
    - Dashboard Admin
    - Dashboard Owner
@@ -12,76 +9,73 @@
    - Menu Pelanggan
    - Checkout
    - Halaman Publik KopiHub
-
    PRINSIP:
    - Satu sumber token desain
    - Satu standar warna dan tipografi
    - Satu standar ukuran dan jarak
-   - Satu standar dimensi Header dan Toolbar
+   - Satu standar dimensi Header
    - Konsisten di seluruh halaman dan kedai
    - Mendukung Mode Terang dan Mode Gelap
    - Responsif untuk HP, tablet, dan desktop
    - Kompatibel dengan iPhone dan iOS
    - Tidak mengubah fungsi JavaScript
    - Tidak mengambil alih CSS Header dan Footer
+   - Tidak menggunakan Toolbar global
+   STANDAR NAVIGASI:
+   - Header sticky
+   - Toolbar putih global dihapus
+   - Judul halaman dipertahankan
+   - Tombol Kembali dipertahankan
+   - Tombol Kembali tepat di bawah judul
+   - Tombol Kembali berada di area konten
+   - Tombol Kembali bukan bagian Header
+   - Tombol Kembali tidak sticky
+   STANDAR KARTU:
+   - Desktop: padding 20px, gap 16px, radius 16px
+   - Mobile: padding 16px, gap 12px, radius 12px
+   - Border 1px #E5E8DF
 ========================================================= */
-
-
 /* =========================================================
    1. BRAND COLORS — IDENTITAS KOPIHUB
 ========================================================= */
-
 :root {
   color-scheme: light;
-
   /* BRAND */
   --kh-color-primary: #123B2C;
   --kh-color-primary-light: #24543E;
   --kh-color-primary-dark: #0D2E22;
   --kh-color-secondary: #174C38;
-
   --kh-color-accent: #E99A48;
   --kh-color-accent-light: #F5B66F;
   --kh-color-accent-dark: #CC7D2D;
-
   /* BACKGROUND */
   --kh-color-background: #FAF9F5;
   --kh-color-surface: #FFFFFF;
   --kh-color-surface-soft: #F3F4EF;
   --kh-color-surface-muted: #EDF2E9;
   --kh-color-surface-hover: #F5F6F2;
-
   /* TEXT */
   --kh-color-text: #26372D;
   --kh-color-text-secondary: #64756C;
   --kh-color-text-muted: #788278;
   --kh-color-text-inverse: #FAF9F5;
-
   /* BORDER */
   --kh-color-border: #E5E8DF;
   --kh-color-border-strong: #D5DCD1;
-
   /* STATUS */
   --kh-color-success: #247A4A;
   --kh-color-success-bg: #EAF5ED;
-
   --kh-color-warning: #A96818;
   --kh-color-warning-bg: #FFF4E3;
-
   --kh-color-danger: #A52C2C;
   --kh-color-danger-bg: #FCE8E6;
-
   --kh-color-info: #28658A;
   --kh-color-info-bg: #EAF3F9;
-
   /* OVERLAY */
   --kh-color-overlay: rgba(10, 25, 17, 0.56);
-
-
   /* =======================================================
      2. TYPOGRAPHY
   ======================================================= */
-
   --kh-font-family:
     -apple-system,
     BlinkMacSystemFont,
@@ -90,12 +84,10 @@
     Helvetica,
     Arial,
     sans-serif;
-
   --kh-font-family-mono:
     "SFMono-Regular",
     Consolas,
     monospace;
-
   --kh-font-size-xs: 11px;
   --kh-font-size-sm: 13px;
   --kh-font-size-md: 14px;
@@ -105,22 +97,17 @@
   --kh-font-size-2xl: 24px;
   --kh-font-size-3xl: 30px;
   --kh-font-size-4xl: 36px;
-
   --kh-font-weight-normal: 400;
   --kh-font-weight-medium: 500;
   --kh-font-weight-semibold: 600;
   --kh-font-weight-bold: 700;
   --kh-font-weight-extra-bold: 800;
-
   --kh-line-height-tight: 1.2;
   --kh-line-height-normal: 1.5;
   --kh-line-height-relaxed: 1.7;
-
-
   /* =======================================================
      3. SPACING
   ======================================================= */
-
   --kh-space-1: 4px;
   --kh-space-2: 8px;
   --kh-space-3: 12px;
@@ -135,12 +122,9 @@
   --kh-space-14: 56px;
   --kh-space-16: 64px;
   --kh-space-20: 80px;
-
-
   /* =======================================================
      4. RADIUS
   ======================================================= */
-
   --kh-radius-xs: 4px;
   --kh-radius-sm: 8px;
   --kh-radius-md: 12px;
@@ -149,143 +133,77 @@
   --kh-radius-2xl: 24px;
   --kh-radius-pill: 999px;
   --kh-radius-full: 9999px;
-
-
   /* =======================================================
      5. SHADOW
   ======================================================= */
-
   --kh-shadow-xs: 0 1px 3px rgba(18, 59, 44, 0.04);
   --kh-shadow-sm: 0 2px 8px rgba(18, 59, 44, 0.05);
   --kh-shadow-md: 0 5px 18px rgba(18, 59, 44, 0.08);
   --kh-shadow-lg: 0 12px 32px rgba(18, 59, 44, 0.12);
   --kh-shadow-xl: 0 16px 40px rgba(18, 59, 44, 0.14);
-
-
   /* =======================================================
      6. BORDER SYSTEM
   ======================================================= */
-
   --kh-border-width: 1px;
   --kh-border-style: solid;
   --kh-border: 1px solid var(--kh-color-border);
   --kh-border-strong: 1px solid var(--kh-color-border-strong);
-
-
   /* =======================================================
      7. CONTROL SIZES
   ======================================================= */
-
   --kh-control-height-sm: 38px;
   --kh-control-height-md: 46px;
   --kh-control-height-lg: 52px;
-
   --kh-button-padding-x: 18px;
   --kh-button-padding-y: 12px;
-
   --kh-input-padding-x: 14px;
   --kh-input-padding-y: 12px;
-
-
   /* =======================================================
      8. LAYOUT
   ======================================================= */
-
   --kh-content-max-width: 1000px;
   --kh-content-wide-width: 1200px;
   --kh-content-narrow-width: 720px;
-
   --kh-page-padding-mobile: 18px;
   --kh-page-padding-tablet: 24px;
   --kh-page-padding-desktop: 32px;
-
   --kh-page-gutter: 18px;
   --kh-page-gutter-tablet: 24px;
   --kh-page-gutter-desktop: 32px;
-
   --kh-section-spacing: 24px;
-
   --kh-card-padding: 20px;
   --kh-card-padding-mobile: 16px;
-
-
+  --kh-card-gap: 16px;
   /* =======================================================
      8A. GLOBAL DASHBOARD SUMMARY CARD
   ======================================================= */
-
   --kh-stat-card-width: 90%;
   --kh-stat-card-min-height: 116px;
   --kh-stat-card-padding: 18px;
-  --kh-stat-card-gap: 14px;
-
+  --kh-stat-card-gap: 12px;
   --kh-stat-icon-size: 42px;
   --kh-stat-value-size: 27px;
   --kh-stat-label-size: 12px;
   --kh-stat-description-size: 11px;
-
-
   /* =======================================================
      8B. GLOBAL NAVIGATION CARD
   ======================================================= */
-
   --kh-nav-card-background: var(--kh-color-surface);
   --kh-nav-card-border: var(--kh-color-border);
   --kh-nav-card-hover: var(--kh-color-surface-hover);
   --kh-nav-card-active: var(--kh-color-surface-muted);
-
   --kh-nav-card-radius: var(--kh-radius-lg);
   --kh-nav-card-padding: 14px;
   --kh-nav-card-min-height: 70px;
-
   --kh-nav-icon-size: 42px;
   --kh-nav-icon-radius: 12px;
-
   --kh-nav-title-color: var(--kh-color-primary);
   --kh-nav-description-color: var(--kh-color-text-muted);
   --kh-nav-arrow-color: #9AA69B;
-
   --kh-nav-card-gap: 13px;
   --kh-nav-list-gap: 10px;
-
-
   /* =======================================================
-     8C. GLOBAL TOOLBAR
-     
-     STANDAR GLOBAL:
-     - Toolbar berwarna putih pada mode terang
-     - Tinggi 44px
-     - Tombol kembali di sebelah kiri
-     - Judul halaman rata kanan
-     - Tepat di bawah Header
-  ======================================================= */
-
-  --kh-toolbar-background: #FFFFFF;
-  --kh-toolbar-text: #123B2C;
-
-  --kh-toolbar-height: 44px;
-  --kh-toolbar-min-height: var(--kh-toolbar-height);
-
-  --kh-toolbar-padding-x: 16px;
-  --kh-toolbar-padding-y: 8px;
-
-  --kh-toolbar-font-size: 13px;
-  --kh-toolbar-font-weight: 500;
-  --kh-toolbar-line-height: 1.4;
-
-  --kh-toolbar-radius-top-left: 0px;
-  --kh-toolbar-radius-top-right: 0px;
-  --kh-toolbar-radius-bottom-left: 10px;
-  --kh-toolbar-radius-bottom-right: 10px;
-
-  --kh-toolbar-icon-size: 16px;
-  --kh-toolbar-icon-gap: 8px;
-
-  --kh-toolbar-transition: 0.2s ease;
-
-
-  /* =======================================================
-     8D. GLOBAL HEADER
-
+     8C. GLOBAL HEADER
      STANDAR GLOBAL:
      - Tinggi visual Header: 88px
      - Safe area iPhone dihitung terpisah
@@ -293,117 +211,75 @@
      - Identitas teks KopiHub
      - Kopi berwarna putih
      - Hub berwarna oranye #E99A48
-     - Identitas peran atau nama kedai berwarna putih
+     - Identitas teks peran atau nama kedai
      - Hamburger di sebelah kanan
-     - Tidak menggunakan logo foto pada Header
-     - Toolbar tepat di bawah Header
-
-     Total stack:
-     Safe area atas + Header 88px + Toolbar 44px
+     - Tidak menggunakan logo foto kedai
+     - Tidak menggunakan Toolbar
+     Total Header:
+     Safe area atas + Header 88px
   ======================================================= */
-
   --kh-header-height: 88px;
   --kh-header-bar-height: var(--kh-header-height);
-
   --kh-header-background: var(--kh-color-primary);
   --kh-header-text-color: #FFFFFF;
-
   --kh-header-brand-font-size: 20px;
   --kh-header-brand-font-weight: 700;
-
   --kh-header-menu-button-size: 36px;
   --kh-header-menu-icon-size: 20px;
-
-  --kh-header-toolbar-gap: 0px;
-
   --kh-global-header-only-height:
     calc(
       var(--kh-safe-area-top) +
       var(--kh-header-height)
     );
-
-  --kh-global-header-stack-height:
-    calc(
-      var(--kh-safe-area-top) +
-      var(--kh-header-height) +
-      var(--kh-toolbar-height)
-    );
-
-
   /* =======================================================
-     8E. GLOBAL HEADER MENU
-
+     8D. GLOBAL HEADER MENU
      Token pendukung komponen menu Header.
      Penerapan visual tetap menjadi tanggung jawab
      css/header.css.
   ======================================================= */
-
   --kh-header-menu-width: 320px;
   --kh-header-menu-max-width: 88vw;
-
   --kh-header-menu-background: var(--kh-color-surface);
   --kh-header-menu-text: var(--kh-color-text);
   --kh-header-menu-muted: var(--kh-color-text-muted);
   --kh-header-menu-border: var(--kh-color-border);
-
   --kh-header-menu-item-background: var(--kh-color-surface);
   --kh-header-menu-item-hover: var(--kh-color-surface-hover);
   --kh-header-menu-item-active: var(--kh-color-surface-muted);
-
   --kh-header-menu-item-radius: var(--kh-radius-md);
   --kh-header-menu-item-padding: 12px;
-
   --kh-header-menu-icon-size: 40px;
   --kh-header-menu-icon-radius: 12px;
-
   --kh-header-menu-item-gap: 12px;
   --kh-header-menu-list-gap: 8px;
-
   --kh-header-menu-title-size: var(--kh-font-size-lg);
   --kh-header-menu-description-size: var(--kh-font-size-xs);
-
   --kh-header-menu-overlay: var(--kh-color-overlay);
-
-
   /* =======================================================
-     8F. GLOBAL PAGE LAYOUT
+     8E. GLOBAL PAGE LAYOUT
   ======================================================= */
-
   --kh-page-background: var(--kh-color-background);
   --kh-page-content-background: var(--kh-color-background);
-
   --kh-page-content-top-gap: 20px;
-
   --kh-page-content-horizontal-padding:
     var(--kh-page-gutter);
-
   --kh-page-content-max-width:
     var(--kh-content-max-width);
-
-
   /* =======================================================
      9. TRANSITIONS
   ======================================================= */
-
   --kh-transition-fast: 0.15s ease;
   --kh-transition-normal: 0.2s ease;
   --kh-transition-slow: 0.3s ease;
-
-
   /* =======================================================
      10. FOCUS
   ======================================================= */
-
   --kh-focus-color: #E99A48;
-
   --kh-focus-ring:
     0 0 0 3px rgba(233, 154, 72, 0.28);
-
-
   /* =======================================================
      11. Z-INDEX
   ======================================================= */
-
   --kh-z-content: 1;
   --kh-z-dropdown: 100;
   --kh-z-sticky: 200;
@@ -412,12 +288,9 @@
   --kh-z-modal: 1200;
   --kh-z-toast: 1300;
   --kh-z-tooltip: 1400;
-
-
   /* =======================================================
      12. KOMPATIBILITAS GLOBAL HEADER LAMA
   ======================================================= */
-
   --kh-header-green: var(--kh-color-primary);
   --kh-header-green-light: var(--kh-color-primary-light);
   --kh-header-cream: var(--kh-color-background);
@@ -426,836 +299,581 @@
   --kh-header-muted: var(--kh-color-text-muted);
   --kh-header-line: var(--kh-color-border);
   --kh-header-danger: var(--kh-color-danger);
-
-
   /* =======================================================
      13. KOMPATIBILITAS iOS / IPHONE
   ======================================================= */
-
   --kh-ios-header-background: var(--kh-color-primary);
-
   --kh-safe-area-top: env(safe-area-inset-top, 0px);
   --kh-safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --kh-safe-area-left: env(safe-area-inset-left, 0px);
   --kh-safe-area-right: env(safe-area-inset-right, 0px);
-
   --kh-safe-area-padding-top: var(--kh-safe-area-top);
   --kh-safe-area-padding-bottom: var(--kh-safe-area-bottom);
   --kh-safe-area-padding-left: var(--kh-safe-area-left);
   --kh-safe-area-padding-right: var(--kh-safe-area-right);
-
-
   /* =======================================================
      14. MISCELLANEOUS
   ======================================================= */
-
   --kh-opacity-disabled: 0.55;
-
   --kh-content-transition:
     color var(--kh-transition-normal),
     background-color var(--kh-transition-normal),
     border-color var(--kh-transition-normal);
 }
-
-
 /* =========================================================
    15. DARK MODE TOKENS
    Sinkron dengan js/theme.js versi 1.1.0
 ========================================================= */
-
 html[data-theme="dark"],
 body.dark-mode {
   color-scheme: dark;
-
   /* BACKGROUND */
   --kh-color-background: #101A15;
   --kh-color-surface: #17231C;
   --kh-color-surface-soft: #1E2D24;
   --kh-color-surface-muted: #26372C;
   --kh-color-surface-hover: #2B3D31;
-
   /* TEXT */
   --kh-color-text: #F1F4EF;
   --kh-color-text-secondary: #B5C0B7;
   --kh-color-text-muted: #89968D;
   --kh-color-text-inverse: #FFFFFF;
-
   /* BORDER */
   --kh-color-border: #304238;
   --kh-color-border-strong: #43594A;
-
   /* STATUS */
   --kh-color-success: #79D49A;
   --kh-color-success-bg: #183B2A;
-
   --kh-color-warning: #F3C477;
   --kh-color-warning-bg: #42341E;
-
   --kh-color-danger: #F09A94;
   --kh-color-danger-bg: #402525;
-
   --kh-color-info: #8BC8ED;
   --kh-color-info-bg: #1D3547;
-
   /* OVERLAY */
   --kh-color-overlay: rgba(0, 0, 0, 0.72);
-
   /* SHADOW */
   --kh-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.15);
   --kh-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.18);
   --kh-shadow-md: 0 5px 18px rgba(0, 0, 0, 0.22);
   --kh-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.28);
   --kh-shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.32);
-
   /* FOCUS */
   --kh-focus-ring:
     0 0 0 3px rgba(233, 154, 72, 0.35);
-
   /* NAVIGATION */
   --kh-nav-card-background: var(--kh-color-surface);
   --kh-nav-card-border: var(--kh-color-border);
   --kh-nav-card-hover: var(--kh-color-surface-hover);
   --kh-nav-card-active: var(--kh-color-surface-muted);
-
   --kh-nav-title-color: var(--kh-color-text);
   --kh-nav-description-color: var(--kh-color-text-muted);
   --kh-nav-arrow-color: #89968D;
-
-  /* TOOLBAR */
-  --kh-toolbar-background: #17231C;
-  --kh-toolbar-text: #F1F4EF;
-
   /* HEADER MENU */
   --kh-header-menu-background: var(--kh-color-surface);
   --kh-header-menu-text: var(--kh-color-text);
   --kh-header-menu-muted: var(--kh-color-text-muted);
   --kh-header-menu-border: var(--kh-color-border);
-
   --kh-header-menu-item-background: var(--kh-color-surface);
   --kh-header-menu-item-hover: var(--kh-color-surface-hover);
   --kh-header-menu-item-active: var(--kh-color-surface-muted);
-
   /* PAGE */
   --kh-page-background: var(--kh-color-background);
   --kh-page-content-background: var(--kh-color-background);
 }
-
-
 /* =========================================================
    16. GLOBAL BASE
 ========================================================= */
-
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
-
 html {
   width: 100%;
   min-height: 100%;
-
   margin: 0;
   padding: 0;
-
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-
   background-color: var(--kh-color-background);
   color: var(--kh-color-text);
-
   transition: var(--kh-content-transition);
 }
-
 body {
   width: 100%;
   min-width: 0;
   min-height: 100vh;
   min-height: 100dvh;
-
   margin: 0;
   padding: 0;
-
   font-family: var(--kh-font-family);
-
   color: var(--kh-color-text);
   background-color: var(--kh-color-background);
-
   transition: var(--kh-content-transition);
 }
-
 /* MEDIA PROTECTION */
-
 img,
 video,
 canvas,
 svg {
   max-width: 100%;
 }
-
 img,
 video {
   height: auto;
 }
-
 /* FORM ELEMENT FONT CONSISTENCY */
-
 button,
 input,
 select,
 textarea {
   font: inherit;
 }
-
 button,
 [role="button"],
 a {
   -webkit-tap-highlight-color: transparent;
 }
-
 /* PREVENT HORIZONTAL OVERFLOW */
-
 body,
 #app,
 #app-scroll {
   min-width: 0;
 }
-
-
 /* =========================================================
    17. GLOBAL COMPONENTS — KH-UI
 ========================================================= */
-
 /* AREA KONTEN */
-
 .kh-ui-container {
   width: min(
     var(--kh-content-max-width),
     calc(100% - (var(--kh-page-gutter) * 2))
   );
-
   margin-left: auto;
   margin-right: auto;
-
   min-width: 0;
 }
-
 .kh-ui-section {
   min-width: 0;
   margin-bottom: var(--kh-space-6);
 }
-
-
 /* TYPOGRAPHY */
-
 .kh-ui-title {
   margin: 0;
-
   color: var(--kh-color-text);
-
   font-family: var(--kh-font-family);
   font-size: var(--kh-font-size-2xl);
   font-weight: var(--kh-font-weight-extra-bold);
-
   line-height: var(--kh-line-height-tight);
-
   overflow-wrap: anywhere;
 }
-
 .kh-ui-subtitle {
   margin: var(--kh-space-2) 0 0;
-
   color: var(--kh-color-text-secondary);
-
   font-size: var(--kh-font-size-sm);
   line-height: var(--kh-line-height-relaxed);
 }
-
 .kh-ui-label {
   color: var(--kh-color-text);
-
   font-size: var(--kh-font-size-sm);
   font-weight: var(--kh-font-weight-semibold);
 }
-
-
 /* CARD */
-
 .kh-ui-card {
   min-width: 0;
-
   padding: var(--kh-card-padding);
-
   border: var(--kh-border);
   border-radius: var(--kh-radius-lg);
-
   color: var(--kh-color-text);
   background: var(--kh-color-surface);
-
   box-shadow: var(--kh-shadow-sm);
-
   transition:
     var(--kh-content-transition),
     box-shadow var(--kh-transition-normal);
 }
-
 .kh-ui-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: var(--kh-space-3);
   margin-bottom: var(--kh-space-4);
-
   min-width: 0;
 }
-
-
 /* BUTTON */
-
 .kh-ui-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   gap: var(--kh-space-2);
-
   min-height: var(--kh-control-height-md);
   padding: 0 var(--kh-button-padding-x);
-
   border: 1px solid transparent;
   border-radius: var(--kh-radius-md);
-
   font-family: var(--kh-font-family);
   font-size: var(--kh-font-size-sm);
   font-weight: var(--kh-font-weight-bold);
-
   text-align: center;
   text-decoration: none;
   white-space: normal;
-
   cursor: pointer;
-
   transition:
     background-color var(--kh-transition-normal),
     border-color var(--kh-transition-normal),
     color var(--kh-transition-normal),
     box-shadow var(--kh-transition-normal),
     opacity var(--kh-transition-normal);
-
   -webkit-tap-highlight-color: transparent;
 }
-
 .kh-ui-button-primary {
   color: #FFFFFF;
   background: var(--kh-color-primary);
 }
-
 .kh-ui-button-primary:hover {
   background: var(--kh-color-primary-light);
 }
-
 .kh-ui-button-secondary {
   color: var(--kh-color-text);
-
   border-color: var(--kh-color-border);
   background: var(--kh-color-surface);
 }
-
 .kh-ui-button-secondary:hover {
   background: var(--kh-color-surface-hover);
 }
-
 .kh-ui-button-accent {
   color: #FFFFFF;
   background: var(--kh-color-accent-dark);
 }
-
 .kh-ui-button-accent:hover {
   background: var(--kh-color-accent-dark);
 }
-
 .kh-ui-button-danger {
   color: #FFFFFF;
   background: var(--kh-color-danger);
 }
-
 .kh-ui-button-danger:hover {
   opacity: 0.9;
 }
-
 .kh-ui-button:disabled,
 .kh-ui-button[aria-disabled="true"] {
   opacity: var(--kh-opacity-disabled);
   cursor: not-allowed;
   pointer-events: none;
 }
-
-
 /* INPUT / SELECT / TEXTAREA */
-
 .kh-ui-input,
 .kh-ui-select,
 .kh-ui-textarea {
   display: block;
-
   width: 100%;
   min-width: 0;
-
   border: 1px solid var(--kh-color-border-strong);
   border-radius: var(--kh-radius-md);
-
   outline: none;
-
   color: var(--kh-color-text);
   background: var(--kh-color-surface);
-
   font-family: var(--kh-font-family);
   font-size: 16px;
-
   transition:
     border-color var(--kh-transition-normal),
     box-shadow var(--kh-transition-normal),
     color var(--kh-transition-normal),
     background-color var(--kh-transition-normal);
 }
-
 .kh-ui-input,
 .kh-ui-select {
   min-height: var(--kh-control-height-md);
   padding: 0 var(--kh-input-padding-x);
 }
-
 .kh-ui-textarea {
   min-height: 100px;
-
   padding:
     var(--kh-input-padding-y)
     var(--kh-input-padding-x);
-
   resize: vertical;
 }
-
 .kh-ui-input::placeholder,
 .kh-ui-textarea::placeholder {
   color: var(--kh-color-text-muted);
   opacity: 1;
 }
-
 .kh-ui-input:focus,
 .kh-ui-select:focus,
 .kh-ui-textarea:focus {
   border-color: var(--kh-color-primary-light);
   box-shadow: var(--kh-focus-ring);
 }
-
 .kh-ui-input:disabled,
 .kh-ui-select:disabled,
 .kh-ui-textarea:disabled {
   opacity: var(--kh-opacity-disabled);
   cursor: not-allowed;
 }
-
-
 /* BADGE / STATUS */
-
 .kh-ui-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   min-height: 25px;
   padding: 4px 10px;
-
   border-radius: var(--kh-radius-pill);
-
   font-size: var(--kh-font-size-xs);
   font-weight: var(--kh-font-weight-bold);
-
   line-height: var(--kh-line-height-normal);
 }
-
 .kh-ui-badge-success {
   color: var(--kh-color-success);
   background: var(--kh-color-success-bg);
 }
-
 .kh-ui-badge-warning {
   color: var(--kh-color-warning);
   background: var(--kh-color-warning-bg);
 }
-
 .kh-ui-badge-danger {
   color: var(--kh-color-danger);
   background: var(--kh-color-danger-bg);
 }
-
 .kh-ui-badge-info {
   color: var(--kh-color-info);
   background: var(--kh-color-info-bg);
 }
-
-
 /* DIVIDER */
-
 .kh-ui-divider {
   width: 100%;
   height: 1px;
-
   border: 0;
-
   background: var(--kh-color-border);
 }
-
-
 /* =========================================================
    18. GLOBAL NAVIGATION COMPONENT
 ========================================================= */
-
 .kh-ui-nav-list {
   display: flex;
   flex-direction: column;
-
   gap: var(--kh-nav-list-gap);
-
   width: 100%;
   min-width: 0;
 }
-
 .kh-ui-nav-card {
   display: flex;
   align-items: center;
-
   gap: var(--kh-nav-card-gap);
-
   width: 100%;
   min-width: 0;
   min-height: var(--kh-nav-card-min-height);
-
   padding: var(--kh-nav-card-padding);
-
   border: 1px solid var(--kh-nav-card-border);
   border-radius: var(--kh-nav-card-radius);
-
   color: var(--kh-nav-title-color);
   background: var(--kh-nav-card-background);
-
   text-align: left;
   font-family: var(--kh-font-family);
-
   text-decoration: none;
-
   cursor: pointer;
-
   -webkit-tap-highlight-color: transparent;
-
   transition:
     background-color var(--kh-transition-fast),
     border-color var(--kh-transition-fast),
     color var(--kh-transition-fast),
     box-shadow var(--kh-transition-fast);
 }
-
 .kh-ui-nav-card:hover {
   background: var(--kh-nav-card-hover);
 }
-
 .kh-ui-nav-card:active,
 .kh-ui-nav-card.kh-active,
 .kh-ui-nav-card[aria-current="page"] {
   border-color: var(--kh-color-primary-light);
   background: var(--kh-nav-card-active);
 }
-
-
 /* IKON KIRI */
-
 .kh-ui-nav-icon {
   display: grid;
   place-items: center;
-
   width: var(--kh-nav-icon-size);
   height: var(--kh-nav-icon-size);
-
   flex: 0 0 var(--kh-nav-icon-size);
-
   border-radius: var(--kh-nav-icon-radius);
-
   color: var(--kh-color-primary-light);
   background: var(--kh-color-surface-muted);
 }
-
 .kh-ui-nav-icon svg {
   display: block;
-
   width: 20px;
   height: 20px;
 }
-
-
 /* AREA JUDUL DAN DESKRIPSI */
-
 .kh-ui-nav-content {
   display: flex;
   flex: 1 1 auto;
-
   flex-direction: column;
   justify-content: center;
-
   gap: 4px;
-
   min-width: 0;
 }
-
 .kh-ui-nav-title {
   display: block;
-
   min-width: 0;
-
   color: var(--kh-nav-title-color);
-
   font-size: var(--kh-font-size-md);
   font-weight: var(--kh-font-weight-bold);
-
   line-height: var(--kh-line-height-tight);
-
   overflow-wrap: anywhere;
 }
-
 .kh-ui-nav-description {
   display: block;
-
   min-width: 0;
-
   color: var(--kh-nav-description-color);
-
   font-size: var(--kh-font-size-xs);
   font-weight: var(--kh-font-weight-normal);
-
   line-height: var(--kh-line-height-normal);
-
   overflow-wrap: anywhere;
 }
-
-
 /* PANAH KANAN */
-
 .kh-ui-nav-arrow {
   display: grid;
   place-items: center;
-
   width: 18px;
   height: 18px;
-
   flex: 0 0 18px;
-
   color: var(--kh-nav-arrow-color);
 }
-
 .kh-ui-nav-arrow svg {
   display: block;
-
   width: 18px;
   height: 18px;
 }
-
-
 /* VARIAN KARTU BERBAHAYA */
-
 .kh-ui-nav-card.kh-danger {
   border-color: var(--kh-color-danger-bg);
   color: var(--kh-color-danger);
 }
-
 .kh-ui-nav-card.kh-danger .kh-ui-nav-icon {
   color: var(--kh-color-danger);
   background: var(--kh-color-danger-bg);
 }
-
 .kh-ui-nav-card.kh-danger .kh-ui-nav-title {
   color: var(--kh-color-danger);
 }
-
-
 /* AKSESIBILITAS NAVIGASI */
-
 .kh-ui-nav-card:focus-visible {
   outline: 3px solid var(--kh-focus-color);
   outline-offset: 3px;
 }
-
 .kh-ui-nav-card:disabled,
 .kh-ui-nav-card[aria-disabled="true"] {
   opacity: var(--kh-opacity-disabled);
   cursor: not-allowed;
   pointer-events: none;
 }
-
-
 /* =========================================================
    19. GLOBAL DASHBOARD SUMMARY CARDS
 ========================================================= */
-
 .kh-ui-stats {
   display: flex;
   flex-direction: column;
   align-items: center;
-
   gap: var(--kh-stat-card-gap);
-
   width: 100%;
   min-width: 0;
 }
-
 .kh-ui-stat-card {
   display: flex;
   flex-direction: column;
-
   width: var(--kh-stat-card-width);
   min-width: 0;
   min-height: var(--kh-stat-card-min-height);
-
   margin-left: auto;
   margin-right: auto;
-
   padding: var(--kh-stat-card-padding);
-
   border: var(--kh-border);
   border-radius: var(--kh-radius-lg);
-
   color: var(--kh-color-text);
   background: var(--kh-color-surface);
-
   box-shadow: var(--kh-shadow-sm);
-
   text-decoration: none;
-
   transition:
     background-color var(--kh-transition-normal),
     border-color var(--kh-transition-normal),
     box-shadow var(--kh-transition-normal),
     transform var(--kh-transition-fast);
 }
-
-
 /* JUDUL DAN IKON */
-
 .kh-ui-stat-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: var(--kh-space-3);
   min-width: 0;
 }
-
 .kh-ui-stat-label {
   min-width: 0;
-
   color: var(--kh-color-text-secondary);
-
   font-size: var(--kh-stat-label-size);
   font-weight: var(--kh-font-weight-semibold);
-
   line-height: var(--kh-line-height-normal);
-
   overflow-wrap: anywhere;
 }
-
 .kh-ui-stat-icon {
   display: grid;
   place-items: center;
-
   width: var(--kh-stat-icon-size);
   height: var(--kh-stat-icon-size);
-
   flex: 0 0 var(--kh-stat-icon-size);
-
   border-radius: var(--kh-radius-md);
-
   color: var(--kh-color-primary);
   background: var(--kh-color-surface-muted);
 }
-
 .kh-ui-stat-icon svg {
   display: block;
-
   width: 20px;
   height: 20px;
 }
-
-
 /* ANGKA RINGKASAN */
-
 .kh-ui-stat-value {
   margin-top: var(--kh-space-2);
-
   color: var(--kh-color-primary);
-
   font-size: var(--kh-stat-value-size);
   font-weight: var(--kh-font-weight-extra-bold);
-
   line-height: var(--kh-line-height-tight);
   letter-spacing: -0.7px;
-
   overflow-wrap: anywhere;
-
   font-variant-numeric: tabular-nums;
 }
-
-
 /* KETERANGAN */
-
 .kh-ui-stat-description {
   margin-top: var(--kh-space-2);
-
   color: var(--kh-color-text-muted);
-
   font-size: var(--kh-stat-description-size);
   line-height: var(--kh-line-height-normal);
 }
-
-
 /* TAUTAN KARTU */
-
 .kh-ui-stat-link {
   display: inline-flex;
   align-items: center;
-
   margin-top: var(--kh-space-3);
-
   color: var(--kh-color-primary-light);
-
   font-size: var(--kh-font-size-xs);
   font-weight: var(--kh-font-weight-bold);
-
   text-decoration: none;
 }
-
-
 /* INTERAKSI */
-
 .kh-ui-stat-card:active {
   transform: scale(0.99);
 }
-
 .kh-ui-stat-card:focus-visible {
   outline: 3px solid var(--kh-focus-color);
   outline-offset: 3px;
 }
-
 .kh-ui-stat-card:disabled,
 .kh-ui-stat-card[aria-disabled="true"] {
   opacity: var(--kh-opacity-disabled);
   cursor: not-allowed;
   pointer-events: none;
 }
-
-
 /* =========================================================
    20. FOCUS ACCESSIBILITY
 ========================================================= */
-
 .kh-ui-button:focus-visible,
 .kh-ui-input:focus-visible,
 .kh-ui-select:focus-visible,
@@ -1263,17 +881,13 @@ body,
   outline: 3px solid var(--kh-focus-color);
   outline-offset: 2px;
 }
-
-
 /* =========================================================
    21. RESPONSIVE — TABLET DAN DESKTOP
 ========================================================= */
-
 @media (min-width: 761px) {
   :root {
     --kh-page-gutter: var(--kh-page-gutter-tablet);
   }
-
   .kh-ui-container {
     width: min(
       var(--kh-content-max-width),
@@ -1281,80 +895,62 @@ body,
     );
   }
 }
-
 @media (min-width: 1200px) {
   :root {
     --kh-page-gutter: var(--kh-page-gutter-desktop);
   }
 }
-
-
 /* =========================================================
    22. RESPONSIVE — MOBILE
 ========================================================= */
-
 @media (max-width: 600px) {
   :root {
     --kh-page-gutter: 18px;
+    --kh-card-gap: 12px;
+    --kh-card-padding: 16px;
+    --kh-page-content-top-gap: 20px;
   }
-
   .kh-ui-card {
     padding: var(--kh-card-padding-mobile);
     border-radius: var(--kh-radius-md);
   }
-
   .kh-ui-title {
     font-size: var(--kh-font-size-xl);
   }
-
   .kh-ui-container {
     width: calc(100% - (var(--kh-page-gutter) * 2));
   }
-
   .kh-ui-nav-card {
     gap: 11px;
     padding: 12px;
   }
-
   .kh-ui-nav-icon {
     width: 40px;
     height: 40px;
     flex-basis: 40px;
   }
-
   .kh-ui-nav-title {
     font-size: 13px;
   }
-
   .kh-ui-nav-description {
     font-size: 10px;
   }
-
   .kh-ui-stat-card {
     border-radius: var(--kh-radius-md);
   }
 }
-
-
 /* =========================================================
    23. iOS / IPHONE COMPATIBILITY
-
    Safe area dikelola oleh komponen yang membutuhkan.
    Input minimal 16px untuk membantu mencegah auto-zoom
    Safari iOS ketika pengguna mengetik.
-
    Header:
-   Safe area atas + tinggi visual 88px.
-
-   Toolbar:
-   Tinggi visual 44px dan berada tepat di bawah Header.
+   Safe area atas + tinggi visual Header 88px.
+   Tidak ada Toolbar global.
 ========================================================= */
-
-
 /* =========================================================
    24. REDUCED MOTION — AKSESIBILITAS
 ========================================================= */
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1365,65 +961,42 @@ body,
     animation-iteration-count: 1 !important;
   }
 }
-
-
 /* =========================================================
    25. GLOBAL CONTENT TOP SPACING
-   Versi: 1.9.0
-
-   STANDAR:
-   - Jarak konten dari Header: 20px
-   - Berlaku untuk Dashboard dan submenu
-   - Tidak mengubah dimensi Header
-   - Tidak mengubah fungsi JavaScript
-   - Tidak menambahkan jarak pada elemen sticky search
 ========================================================= */
-
 :root {
   --kh-page-content-top-gap: 20px;
 }
-
 /* Area konten utama setelah Header */
 #app-scroll > main {
   padding-top: var(--kh-page-content-top-gap) !important;
 }
-
 /* Kontainer konten global alternatif */
 #app-scroll > .kh-page-content,
 #app-scroll > [data-kh-page-content] {
   padding-top: var(--kh-page-content-top-gap);
 }
-
 /* Jaga agar submenu tetap memiliki jarak awal */
 #app-scroll > main > .page:first-child,
 #app-scroll > main > .kh-page-content:first-child {
   margin-top: 0;
 }
-
 /* =========================================================
-   KOPIHUB — GLOBAL LAYOUT STANDARD
-   Version 2.0.0
+   26. GLOBAL LAYOUT STANDARD
    Berlaku untuk seluruh halaman dan seluruh kedai
-   ========================================================= */
-
+========================================================= */
+/* Jarak antarkartu */
 :root {
-  /* Jarak antarkartu */
   --kh-card-gap: 16px;
-
-  /* Jarak konten dari Header */
   --kh-page-content-top-gap: 20px;
-
-  /* Standar kartu desktop */
   --kh-card-padding: 20px;
 }
-
 /* Judul halaman */
 .kh-page-heading {
   display: block;
   width: 100%;
   margin: 0 0 10px;
 }
-
 /* Tombol kembali tepat di bawah judul */
 .kh-page-back {
   display: inline-flex;
@@ -1432,53 +1005,44 @@ body,
   margin: 0 0 20px;
   position: static;
 }
-
 /* Jarak antarkartu global */
 .kh-ui-card-list,
 .kh-ui-card-grid {
   gap: var(--kh-card-gap);
 }
-
 /* Jarak konten utama dari Header */
 #app-scroll > main {
   padding-top: var(--kh-page-content-top-gap) !important;
 }
-
 #app-scroll > .kh-page-content,
 #app-scroll > [data-kh-page-content] {
   padding-top: var(--kh-page-content-top-gap);
 }
-
 /* Hindari margin tambahan pada konten pertama */
 #app-scroll > main > .page:first-child,
 #app-scroll > main > .kh-page-content:first-child {
   margin-top: 0;
 }
-
-/* Standar mobile */
+/* STANDAR MOBILE */
 @media (max-width: 600px) {
   :root {
     --kh-card-gap: 12px;
     --kh-card-padding: 16px;
     --kh-page-content-top-gap: 20px;
   }
-
   .kh-page-heading {
     margin-bottom: 10px;
   }
-
   .kh-page-back {
     margin-bottom: 20px;
   }
 }
-
 /* =========================================================
    AKHIR GLOBAL LAYOUT STANDARD
-   ========================================================= */
+========================================================= */
 /* =========================================================
    SELESAI
-   KOPIHUB GLOBAL DESIGN SYSTEM v1.8.0
-
+   KOPIHUB GLOBAL DESIGN SYSTEM v1.9.0
    FILE INI BERTANGGUNG JAWAB ATAS:
    - Global design tokens
    - Token Mode Terang dan Mode Gelap
@@ -1486,20 +1050,23 @@ body,
    - Komponen KH-UI
    - Standar kartu navigasi global
    - Standar kartu ringkasan dashboard
-   - Token Global Toolbar KopiHub
    - Token dimensi Global Header
    - Token pendukung menu Header global
    - Token dimensi Global Page Layout
    - Standar safe area iOS
    - Responsivitas komponen global
    - Konsistensi kontrol formulir
-
+   - Jarak konten dari Header
+   - Jarak dan ukuran kartu global
+   - Judul halaman dan tombol Kembali
    BUKAN TANGGUNG JAWAB FILE INI:
    - Penerapan visual Global Header
    - Penerapan visual Global Footer
-   - Penerapan visual Toolbar
    - Struktur HTML khusus halaman
    - Pengaturan scroll khusus halaman
    - Fungsi JavaScript
    - Pengaturan data dan transaksi
+   - Autentikasi dan hak akses
+   TOOLBAR GLOBAL:
+   - Dihapus dari standar KopiHub.
 ========================================================= */

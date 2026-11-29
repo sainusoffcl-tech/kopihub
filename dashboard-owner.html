@@ -1615,59 +1615,61 @@ button {
 }
 
 
+/* =========================================
+   KOPIHUB — GLOBAL PAGE HEADING
+   Judul dan deskripsi wajib tampil
+========================================= */
 
 .page > .page-heading,
 .page > .page-description {
-  display: none !important;
+  display: block;
+}
+
+.page-heading {
+  margin: 0 0 5px;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--kh-color-primary);
+}
+
+.page-description {
+  margin: 0 0 16px;
+  color: var(--kh-color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 /* =========================================
-   STABILISASI UKURAN DASHBOARD OWNER
+   GLOBAL CARD TOKENS
 ========================================= */
 
-#app-scroll {
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y;
-}
+:root {
+  --kh-card-padding: 20px;
+  --kh-card-padding-mobile: 16px;
 
-button,
-a,
-.identity-tab,
-.settings-item-button {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
+  --kh-card-gap: 16px;
+  --kh-card-gap-mobile: 12px;
 
-[hidden] {
-  display: none !important;
+  --kh-card-radius: 16px;
+  --kh-card-radius-mobile: 12px;
+
+  --kh-card-border: 1px solid #E5E8DF;
 }
 
 /* =========================================
-   RESPONSIVE IPHONE KECIL
+   GLOBAL CONTENT SPACING
 ========================================= */
 
-@media (max-width: 380px) {
-  .operating-day-card {
-    padding: 11px;
-  }
-
-  .operating-time-fields {
-    gap: 6px;
-  }
-
-  .operating-time-fields input[type="time"] {
-    width: min(100%, 100px);
-    height: 34px;
-    font-size: 13px;
-  }
+main {
+  padding-left: 20px;
+  padding-right: 20px;
 }
+
 /* =========================================
-   KOPIHUB — GLOBAL CARD STANDARD
-   Berlaku untuk seluruh kartu Dashboard Owner
+   GLOBAL CARD STANDARD — DESKTOP
 ========================================= */
 
-/* Semua kartu utama */
 .panel,
 .stat,
 .summary-card,
@@ -1685,6 +1687,7 @@ a,
 }
 
 /* Jarak antarkartu */
+
 .dashboard-menu-grid,
 .business-summary,
 .stats,
@@ -1693,7 +1696,8 @@ a,
   gap: var(--kh-card-gap);
 }
 
-/* Jarak kartu dengan konten berikutnya */
+/* Jarak bawah kartu utama */
+
 .panel,
 .stat,
 .summary-card,
@@ -1701,7 +1705,8 @@ a,
   margin-bottom: var(--kh-card-gap);
 }
 
-/* Kartu yang menggunakan margin vertikal */
+/* Kartu dalam daftar */
+
 .owner-order-card,
 .cashier-card,
 .invoice-card,
@@ -1710,22 +1715,57 @@ a,
   margin-bottom: 0;
 }
 
-/* Kartu ringkasan */
-.summary-card,
-.stat {
-  min-width: 0;
+/* =========================================
+   GLOBAL BACK BUTTON
+========================================= */
+
+[data-page-back] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: auto;
+  min-width: 100px;
+  min-height: 42px;
+
+  margin: 0 0 18px;
+  padding: 10px 16px;
+
+  border: 1px solid #E5E8DF;
+  border-radius: 10px;
+
+  background: var(--kh-color-surface);
+  color: var(--kh-color-primary);
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Grafik */
-.chart-panel {
-  margin-bottom: var(--kh-card-gap);
+[data-page-back]:active {
+  background: var(--kh-color-surface-muted);
+}
+
+[data-page-back]:focus-visible {
+  outline: 2px solid var(--kh-color-secondary);
+  outline-offset: 3px;
 }
 
 /* =========================================
-   RESPONSIVE — MOBILE DAN IPHONE
+   RESPONSIVE — MOBILE / IPHONE
 ========================================= */
 
 @media (max-width: 767px) {
+
+  main {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 
   .panel,
   .stat,
@@ -1755,6 +1795,10 @@ a,
   .chart-panel {
     margin-bottom: var(--kh-card-gap-mobile);
   }
+
+  .page-heading {
+    font-size: 22px;
+  }
 }
 
 /* =========================================
@@ -1763,28 +1807,17 @@ a,
 
 @media (max-width: 380px) {
 
-  .panel,
-  .stat,
-  .summary-card,
-  .chart-panel,
-  .owner-order-card,
-  .cashier-card,
-  .invoice-card,
-  .availability-card,
-  .operating-day-card,
-  .home-kpi-card {
-    padding: var(--kh-card-padding-mobile);
-    border-radius: var(--kh-card-radius-mobile);
+  .operating-time-fields {
+    gap: 6px;
   }
 
-  .dashboard-menu-grid,
-  .business-summary,
-  .stats,
-  .owner-order-list,
-  .availability-list {
-    gap: var(--kh-card-gap-mobile);
+  .operating-time-fields input[type="time"] {
+    width: min(100%, 100px);
+    height: 34px;
+    font-size: 13px;
   }
 }
+
 </style>
 
 </head>

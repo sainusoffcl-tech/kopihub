@@ -4066,13 +4066,20 @@ function showMenuMessage(message, error = false) {
   element.style.color = error ? "#b42318" : "";
 }
 
+
 function selectedShop() {
+  // Akun Owner terhubung ke tepat satu kedai aktif.
+  if (shops.length === 1) {
+    return shops[0];
+  }
+
   if (!shopSelect) return null;
 
   return shops.find(
     shop => shop.id === shopSelect.value
   ) || null;
 }
+
 
 function getMenuUrl(slug) {
   return new URL(

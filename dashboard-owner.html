@@ -2793,6 +2793,189 @@ a,
     </p>
 
     </section>
+   
+<!-- PENGATURAN AKUN OWNER -->
+<section class="panel" id="pengaturan-akun" hidden>
+
+  <h2>Pengaturan Akun</h2>
+  <p class="muted">
+    Kelola informasi akun dan preferensi tampilan KopiHub.
+  </p>
+
+  <!-- INFORMASI PEMILIK -->
+  <div class="settings-item">
+    <span class="settings-icon">👤</span>
+    <div class="settings-info">
+      <strong>Informasi Pemilik</strong>
+      <span>Informasi identitas pemilik akun</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="owner-account-name">Nama Pemilik</label>
+    <input
+      id="owner-account-name"
+      type="text"
+      readonly
+      aria-readonly="true"
+    >
+    <p class="muted">
+      Nama pemilik hanya dapat dilihat dan tidak dapat diubah dari halaman ini.
+    </p>
+  </div>
+
+  <hr>
+
+  <!-- EMAIL LOGIN -->
+  <div class="settings-item">
+    <span class="settings-icon">✉️</span>
+    <div class="settings-info">
+      <strong>Email Login</strong>
+      <span>Ubah alamat email untuk masuk ke KopiHub</span>
+    </div>
+  </div>
+
+  <form id="owner-email-form">
+
+    <div class="field">
+      <label for="owner-current-email">Email Saat Ini</label>
+      <input
+        id="owner-current-email"
+        type="email"
+        readonly
+      >
+    </div>
+
+    <div class="field">
+      <label for="owner-new-email">Email Baru</label>
+      <input
+        id="owner-new-email"
+        type="email"
+        autocomplete="email"
+        placeholder="Masukkan email baru"
+        required
+      >
+    </div>
+
+    <button
+      class="primary"
+      id="save-owner-email"
+      type="submit"
+    >
+      Ubah Email Login
+    </button>
+
+    <p
+      id="owner-email-message"
+      class="muted"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </form>
+
+  <hr>
+
+  <!-- KATA SANDI -->
+  <div class="settings-item">
+    <span class="settings-icon">🔐</span>
+    <div class="settings-info">
+      <strong>Kata Sandi</strong>
+      <span>Perbarui kata sandi akun Anda</span>
+    </div>
+  </div>
+
+  <form id="owner-password-form">
+
+    <div class="field">
+      <label for="owner-password-current">
+        Kata Sandi Saat Ini
+      </label>
+      <input
+        id="owner-password-current"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+    </div>
+
+    <div class="field">
+      <label for="owner-password-new">
+        Kata Sandi Baru
+      </label>
+      <input
+        id="owner-password-new"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+    </div>
+
+    <div class="field">
+      <label for="owner-password-confirm">
+        Konfirmasi Kata Sandi Baru
+      </label>
+      <input
+        id="owner-password-confirm"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+    </div>
+
+    <button
+      class="primary"
+      id="save-owner-password"
+      type="submit"
+    >
+      Simpan Kata Sandi
+    </button>
+
+    <p
+      id="owner-password-message"
+      class="muted"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </form>
+
+  <hr>
+
+  <!-- MODE TAMPILAN -->
+  <div class="settings-item">
+    <span class="settings-icon">🌙</span>
+    <div class="settings-info">
+      <strong>Mode Tampilan</strong>
+      <span>Pilih tampilan KopiHub pada perangkat ini</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="owner-theme-select">Tema Tampilan</label>
+    <select id="owner-theme-select">
+      <option value="light">☀️ Mode Terang</option>
+      <option value="dark">🌙 Mode Gelap</option>
+    </select>
+
+    <p class="muted">
+      Perubahan diterapkan langsung dan disimpan pada perangkat/browser.
+      Pengaturan ini berlaku untuk seluruh halaman KopiHub pada perangkat ini.
+    </p>
+
+    <p
+      id="owner-theme-message"
+      class="muted"
+      role="status"
+      aria-live="polite"
+    ></p>
+  </div>
+
+</section>
+<!-- PENUTUP PENGATURAN AKUN -->
+
 </section>
 <!-- PENUTUP HALAMAN LAINNYA -->
 

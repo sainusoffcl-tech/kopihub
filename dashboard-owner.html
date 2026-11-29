@@ -3669,7 +3669,8 @@ $("open-report-download")?.addEventListener("click", () => {
   showReportPanel("report-download-panel");
 });
 
-  /* =========================================
+
+/* =========================================
    NAVIGASI PANEL PENGATURAN KEDAI
 ========================================= */
 
@@ -3684,6 +3685,7 @@ function showSettingsPanel(
     "pengaturan-pbjt",
     "manajemen-kasir",
     "pengaturan-waktu-pembayaran",
+    "pengaturan-jam-operasional",
     "tagihan-kopihub",
     "pengaturan-akun"
   ];
@@ -3722,11 +3724,18 @@ function showSettingsPanel(
   if (panelId === "manajemen-kasir" && selectedShop()) {
     loadCashierStaff();
   }
-if (panelId === "profil-kedai" && selectedShop()) {
-  loadOperatingHours();
-}
+
+  if (panelId === "pengaturan-jam-operasional" && selectedShop()) {
+    loadOperatingHours();
+  }
+
   if (panelId === "tagihan-kopihub" && selectedShop()) {
     loadOwnerInvoices();
+  }
+
+  if (panelId === "pengaturan-akun") {
+    loadOwnerAccountSettings();
+    loadOwnerThemeSetting();
   }
 
   updateGlobalBackButton();
@@ -3799,14 +3808,22 @@ $("open-settings-invoices")?.addEventListener("click", () => {
 });
 
 
+
 /* =========================================
    PENGATURAN AKUN OWNER
 ========================================= */
 
 async function loadOwnerAccountSettings() {
   const message = $("owner-email-message");
+  const nameInput = $("owner-account-name");
+  const currentEmailInput = $("owner-current-email");
+  const newEmailInput = $("owner-new-email");
 
   try {
+    if (!client) {
+      throw new Error("Koneksi akun tidak tersedia.");
+    }
+
     const { data, error } = await client.auth.getUser();
 
     if (error) throw error;
@@ -3817,18 +3834,45 @@ async function loadOwnerAccountSettings() {
       throw new Error("Sesi akun tidak ditemukan.");
     }
 
-    const ownerName =
+    let ownerName =
       user.user_metadata?.full_name ||
       user.user_metadata?.name ||
       "";
 
-    $("owner-account-name").value = ownerName;
-    $("owner-current-email").value = user.email || "";
-    $("owner-new-email").value = "";
+    const { data: profile, error: profileError } = await client
+      .from("kh_profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    ownerName =
+      profile?.full_name ||
+      ownerName;
+
+    if (nameInput) {
+      nameInput.value = ownerName;
+      nameInput.readOnly = true;
+    }
+
+    if (currentEmailInput) {
+      currentEmailInput.value = user.email || "";
+    }
+
+    if (newEmailInput) {
+      newEmailInput.value = "";
+    }
+
+    if (message) {
+      message.textContent = "";
+    }
 
   } catch (error) {
-    message.textContent =
-      "Gagal memuat informasi akun: " + error.message;
+    if (message) {
+      message.textContent =
+        "Gagal memuat informasi akun: " + error.message;
+    }
   }
 }
 
@@ -3839,6 +3883,7 @@ $("open-settings-account")?.addEventListener("click", async () => {
   showSettingsPanel("pengaturan-akun");
   await loadOwnerAccountSettings();
 });
+
 
 
 /* =========================================
@@ -4004,8 +4049,7 @@ window.addEventListener("kopihub:theme-change", event => {
   
 /* WAKTU OPERASIONAL */
 $("open-settings-hours")?.addEventListener("click", () => {
-  showSettingsPanel("profil-kedai");
-  showIdentityTab("hours");
+  showSettingsPanel("pengaturan-jam-operasional");
 });
 
 /* QR MENU KEDAI */

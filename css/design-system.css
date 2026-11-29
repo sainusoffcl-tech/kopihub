@@ -372,7 +372,7 @@
   --kh-page-background: var(--kh-color-background);
   --kh-page-content-background: var(--kh-color-background);
 
-  --kh-page-content-top-gap: 0px;
+  --kh-page-content-top-gap: 20px;
 
   --kh-page-content-horizontal-padding:
     var(--kh-page-gutter);
@@ -1366,6 +1366,39 @@ body,
   }
 }
 
+
+/* =========================================================
+   25. GLOBAL CONTENT TOP SPACING
+   Versi: 1.9.0
+
+   STANDAR:
+   - Jarak konten dari Header: 20px
+   - Berlaku untuk Dashboard dan submenu
+   - Tidak mengubah dimensi Header
+   - Tidak mengubah fungsi JavaScript
+   - Tidak menambahkan jarak pada elemen sticky search
+========================================================= */
+
+:root {
+  --kh-page-content-top-gap: 20px;
+}
+
+/* Area konten utama setelah Header */
+#app-scroll > main {
+  padding-top: var(--kh-page-content-top-gap) !important;
+}
+
+/* Kontainer konten global alternatif */
+#app-scroll > .kh-page-content,
+#app-scroll > [data-kh-page-content] {
+  padding-top: var(--kh-page-content-top-gap);
+}
+
+/* Jaga agar submenu tetap memiliki jarak awal */
+#app-scroll > main > .page:first-child,
+#app-scroll > main > .kh-page-content:first-child {
+  margin-top: 0;
+}
 
 /* =========================================================
    SELESAI

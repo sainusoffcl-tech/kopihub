@@ -7597,7 +7597,6 @@ const sourceLabel = getOrderSourceLabel(order);
 }
 
 
-
 /* =========================================
    BUKA DETAIL PESANAN OWNER
    NAVIGASI GLOBAL
@@ -7620,6 +7619,7 @@ function openOwnerOrderDetail(orderId) {
 
   if (!detailPanel) return;
 
+  /* SIMPAN ID PESANAN */
   ownerSelectedOrderId = order.id;
 
   /* SIMPAN POSISI SCROLL */
@@ -7634,7 +7634,6 @@ function openOwnerOrderDetail(orderId) {
 
   /* TUTUP PANEL TRANSAKSI LAIN */
   [
-    "transaction-page-heading",
     "transaction-page-description",
     "transaction-home-panel",
     "transaction-summary-panel",
@@ -7648,15 +7647,28 @@ function openOwnerOrderDetail(orderId) {
     }
   });
 
-  /* TAMPILKAN DETAIL */
+  /*
+     JUDUL HALAMAN TETAP DITAMPILKAN
+     SESUAI STANDAR NAVIGASI GLOBAL KOPIHUB
+  */
+  const pageHeading = $("transaction-page-heading");
+
+  if (pageHeading) {
+    pageHeading.hidden = false;
+  }
+
+  /* TAMPILKAN DETAIL PESANAN */
   detailPanel.hidden = false;
 
   currentTransactionPanel = "owner-order-detail-panel";
 
+  /* PERBARUI NAVIGASI */
   updateGlobalBackButton();
 
+  /* RENDER DETAIL PESANAN */
   renderOwnerOrderDetail(order);
 
+  /* PINDAH KE AWAL AREA KONTEN */
   if (appScroll) {
     appScroll.scrollTo({
       top: 0,
@@ -7664,6 +7676,7 @@ function openOwnerOrderDetail(orderId) {
     });
   }
 }
+
 
 /* =========================================
    TUTUP DETAIL PESANAN OWNER
@@ -7674,24 +7687,33 @@ function closeOwnerOrderDetail() {
 
   if (!detailPanel) return;
 
+  /* TUTUP DETAIL */
   detailPanel.hidden = true;
 
   ownerSelectedOrderId = null;
 
-  /* PULIHKAN PANEL YANG SEBELUMNYA DIBUKA */
+  /* PULIHKAN PANEL ASAL */
   const previousPanel =
     ownerPreviousTransactionPanel ||
     "transaction-history-panel";
 
   currentTransactionPanel = previousPanel;
 
+  /* TAMPILKAN KEMBALI PANEL ASAL */
   showTransactionPanel(
     previousPanel,
     true,
     true
   );
 
-  /* PERBARUI TOMBOL KEMBALI */
+  /* JUDUL HALAMAN TETAP DITAMPILKAN */
+  const pageHeading = $("transaction-page-heading");
+
+  if (pageHeading) {
+    pageHeading.hidden = false;
+  }
+
+  /* PERBARUI NAVIGASI */
   updateGlobalBackButton();
 
   /* PULIHKAN POSISI DAFTAR PESANAN */
@@ -7704,7 +7726,10 @@ function closeOwnerOrderDetail() {
     }
   });
 }
-  /* =========================================
+
+
+
+ /* =========================================
    MEMUAT DATA PESANAN OWNER
    MENGAMBIL DATA PESANAN KEDAI YANG DIPILIH,
    MEMUAT PENUGASAN KASIR, DAN MENYIAPKAN

@@ -4478,15 +4478,24 @@ function renderSelectedShop() {
   }
 
  
-/* NAMA KEDAI UNTUK GLOBAL HEADER */
+/* =========================================
+   NAMA KEDAI UNTUK GLOBAL HEADER
+   PERBAIKAN PARAMETER FUNGSI
+========================================= */
 
-const shopName = shop?.name || "";
+const shopName = String(
+  shop?.name || ""
+).trim();
 
 window.KopiHubOwnerShopName = shopName;
 window.KopiHubShopName = shopName;
 
-if (window.KopiHubHeader?.setShopName) {
+if (
+  window.KopiHubHeader &&
+  typeof window.KopiHubHeader.setShopName === "function"
+) {
   window.KopiHubHeader.setShopName(
+    null,
     shopName,
     "owner"
   );

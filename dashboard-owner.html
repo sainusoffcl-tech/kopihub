@@ -3227,22 +3227,40 @@ function updateOwnerStickyTitle() {
   updateOwnerStickyTitle();
 }
 
-/* PINDAH HALAMAN UTAMA */
+
+/* PINDAH HALAMAN UTAMA — GLOBAL NAVIGATION */
 function navigateToPage(pageName, options = {}) {
   if (!pages[pageName]) return;
 
+  const nav = window.KopiHubNavigation;
   const previousPage = currentPage;
 
-  if (
-    pageName !== previousPage &&
-    options.fromBack !== true &&
-    options.replace !== true
-  ) {
-    pageHistory.push(previousPage);
-  }
+  if (pageName === previousPage) return;
 
-  if (options.replace === true) {
-    pageHistory = [];
+  /* SINKRONISASI NAVIGASI GLOBAL */
+  if (nav) {
+    const state = nav.getState("owner");
+
+    if (!state || !state.currentPage) {
+      nav.init("owner", previousPage || pageName);
+    }
+
+    nav.navigate("owner", pageName, {
+      replace: options.replace === true
+    });
+  } else {
+    /* FALLBACK JIKA NAVIGASI GLOBAL BELUM TERSEDIA */
+    if (
+      options.fromBack !== true &&
+      options.replace !== true &&
+      previousPage
+    ) {
+      pageHistory.push(previousPage);
+    }
+
+    if (options.replace === true) {
+      pageHistory = [];
+    }
   }
 
   /* MASUK KELOLA MENU */
@@ -3251,6 +3269,14 @@ function navigateToPage(pageName, options = {}) {
     previousPage !== "menu"
   ) {
     menuPanelHistory = [];
+
+    if (nav) {
+      nav.replacePanel(
+        "owner",
+        "owner-menu",
+        "menu-home-panel"
+      );
+    }
 
     showMenuPanel(
       "menu-home-panel",
@@ -3275,6 +3301,14 @@ function navigateToPage(pageName, options = {}) {
   ) {
     transactionPanelHistory = [];
 
+    if (nav) {
+      nav.replacePanel(
+        "owner",
+        "owner-transactions",
+        "transaction-home-panel"
+      );
+    }
+
     showTransactionPanel(
       "transaction-home-panel",
       true,
@@ -3289,18 +3323,35 @@ function navigateToPage(pageName, options = {}) {
   ) {
     reportPanelHistory = [];
 
+    if (nav) {
+      nav.replacePanel(
+        "owner",
+        "owner-reports",
+        "report-summary-panel"
+      );
+    }
+
     showReportPanel(
       "report-summary-panel",
       true,
       true
     );
   }
+
   /* MASUK PENGATURAN KEDAI */
   if (
     pageName === "lainnya" &&
     previousPage !== "lainnya"
   ) {
     settingsPanelHistory = [];
+
+    if (nav) {
+      nav.replacePanel(
+        "owner",
+        "owner-settings",
+        "settings-home-panel"
+      );
+    }
 
     showSettingsPanel(
       "settings-home-panel",
@@ -3329,8 +3380,10 @@ function navigateToPage(pageName, options = {}) {
 }
 
 
-/* TOMBOL KEMBALI GLOBAL */
+/* TOMBOL KEMBALI GLOBAL — OWNER */
 function goBackPage() {
+
+  const nav = window.KopiHubNavigation;
 
   /* PRIORITAS 1: DETAIL TRANSAKSI */
   const orderDetailPanel = $("owner-order-detail-panel");
@@ -3413,20 +3466,22 @@ function goBackPage() {
     return;
   }
 
-  /* PRIORITAS 6: HALAMAN SEBELUMNYA */
-  if (pageHistory.length === 0) {
-    navigateToPage("home", {
-      replace: true
-    });
-    return;
+  /* PRIORITAS 6: RIWAYAT HALAMAN GLOBAL */
+  let previousPage = null;
+
+  if (nav) {
+    const result = nav.backPage("owner");
+
+    if (result) {
+      previousPage = result;
+    }
+  } else if (pageHistory.length > 0) {
+    previousPage = pageHistory.pop();
   }
 
-  const previousPage = pageHistory.pop();
-
-  if (!pages[previousPage]) {
-    navigateToPage("home", {
-      replace: true
-    });
+  /* TIDAK MEMAKSA KEMBALI KE DASHBOARD */
+  if (!previousPage || !pages[previousPage]) {
+    updateGlobalBackButton();
     return;
   }
 
@@ -3437,6 +3492,7 @@ function goBackPage() {
   });
 
   currentPage = previousPage;
+
   updateGlobalBackButton();
 
   if (appScroll) {
@@ -3671,8 +3727,10 @@ $("open-report-download")?.addEventListener("click", () => {
 
 
 
+
 /* =========================================
    NAVIGASI PANEL PENGATURAN KEDAI
+   GLOBAL NAVIGATION v1.2.0
 ========================================= */
 
 function showSettingsPanel(
@@ -3692,19 +3750,68 @@ function showSettingsPanel(
   ];
 
   if (!panels.includes(panelId)) {
-    console.warn("Panel pengaturan tidak ditemukan:", panelId);
+    console.warn(
+      "Panel pengaturan tidak ditemukan:",
+      panelId
+    );
     return;
   }
 
+  const nav = window.KopiHubNavigation;
   const previousPanel =
     currentSettingsPanel || "settings-home-panel";
 
-  if (!fromBack && panelId !== previousPanel) {
-    settingsPanelHistory.push(previousPanel);
+  /* SINKRONISASI RIWAYAT PANEL GLOBAL */
+  if (nav) {
+    const state = nav.getState("owner");
+    const panelState =
+      state?.panels?.["owner-settings"];
+
+    if (
+      !panelState ||
+      !panelState.currentPanel
+    ) {
+      nav.init("owner", currentPage || "home");
+
+      nav.replacePanel(
+        "owner",
+        "owner-settings",
+        previousPanel
+      );
+    }
+
+    if (fromBack) {
+      nav.replacePanel(
+        "owner",
+        "owner-settings",
+        panelId
+      );
+    } else {
+      nav.navigatePanel(
+        "owner",
+        "owner-settings",
+        panelId
+      );
+    }
+  }
+
+  /* FALLBACK RIWAYAT LOKAL */
+  if (!nav) {
+    if (
+      !fromBack &&
+      panelId !== previousPanel
+    ) {
+      settingsPanelHistory.push(previousPanel);
+    }
+
+    if (fromBack) {
+      settingsPanelHistory.pop();
+    }
   }
 
   currentSettingsPanel = panelId;
 
+  /* TAMPILKAN PANEL */
   panels.forEach(id => {
     const element = $(id);
 
@@ -3713,7 +3820,9 @@ function showSettingsPanel(
     }
   });
 
-  const isHome = panelId === "settings-home-panel";
+  /* JUDUL DAN DESKRIPSI HALAMAN */
+  const isHome =
+    panelId === "settings-home-panel";
 
   if ($("settings-page-heading")) {
     $("settings-page-heading").hidden = !isHome;
@@ -3723,7 +3832,11 @@ function showSettingsPanel(
     $("settings-page-description").hidden = !isHome;
   }
 
-  if (panelId === "manajemen-kasir" && selectedShop()) {
+  /* MUAT DATA PANEL */
+  if (
+    panelId === "manajemen-kasir" &&
+    selectedShop()
+  ) {
     loadCashierStaff();
   }
 
@@ -3734,10 +3847,14 @@ function showSettingsPanel(
     loadOperatingHours();
   }
 
-  if (panelId === "tagihan-kopihub" && selectedShop()) {
+  if (
+    panelId === "tagihan-kopihub" &&
+    selectedShop()
+  ) {
     loadOwnerInvoices();
   }
 
+  /* PENGATURAN AKUN */
   if (panelId === "pengaturan-akun") {
     loadOwnerThemeSetting();
   }

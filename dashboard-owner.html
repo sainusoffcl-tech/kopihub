@@ -9010,22 +9010,26 @@ $("shop-profile-form")?.addEventListener(
         option.textContent = data.name;
       }
 
-      /* PERBARUI IDENTITAS HEADER GLOBAL */
+/* PERBARUI IDENTITAS HEADER GLOBAL */
 
-      window.KopiHubOwnerShopName = data.name;
+window.KopiHubOwnerShopName = String(data.name || "").trim();
+window.KopiHubShopName = String(data.name || "").trim();
 
-      if (window.KopiHubHeader?.setShopName) {
-        window.KopiHubHeader.setShopName(data.name);
-      }
+if (window.KopiHubHeader?.setShopName) {
+  window.KopiHubHeader.setShopName(
+    data.name,
+    "owner"
+  );
+}
 
-      document.dispatchEvent(
-        new CustomEvent("kopihub:shop-name", {
-          detail: {
-            name: data.name
-          }
-        })
-      );
-
+document.dispatchEvent(
+  new CustomEvent("kopihub:shop-name", {
+    detail: {
+      name: data.name,
+      role: "owner"
+    }
+  })
+);
       /* PERBARUI TAMPILAN DASHBOARD */
 
       renderSelectedShop();

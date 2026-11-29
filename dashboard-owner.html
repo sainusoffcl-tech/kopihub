@@ -2832,10 +2832,12 @@ const pageTitles = {
   lainnya: "Pengaturan Kedai"
 };
 
-/* =========================================
-   JUDUL DINAMIS TOOLBAR OWNER
-========================================= */
 
+/* =========================================
+   KOPIHUB — JUDUL DINAMIS HALAMAN OWNER
+   GLOBAL NAVIGATION STANDARD
+   Tidak menggunakan Toolbar putih
+========================================= */
 
 function updateOwnerStickyTitle() {
   let title = "Dashboard Owner";
@@ -2848,7 +2850,7 @@ function updateOwnerStickyTitle() {
     const menuTitles = {
       "menu-home-panel": "Kelola Menu",
       "menu-form-panel":
-        $("menu-form-title")?.textContent.trim() || "Formulir Menu",
+        $("menu-form-title")?.textContent?.trim() || "Formulir Menu",
       "menu-list-panel": "Daftar Produk",
       "menu-qr-panel": "QR Menu Kedai",
       "menu-category-panel": "Kategori Menu",
@@ -2900,10 +2902,20 @@ function updateOwnerStickyTitle() {
       settingsTitles[currentSettingsPanel] || "Pengaturan Kedai";
   }
 
+  /* =====================================
+     PERBARUI JUDUL LANGSUNG DI KONTEN
+  ===================================== */
+
+  const pageHeading = document.querySelector(
+    `#page-${currentPage} > .page-heading`
+  );
+
+  if (pageHeading) {
+    pageHeading.textContent = title;
+  }
+
   return title;
 }
-
-
 
   
 /* =========================================
@@ -2920,9 +2932,10 @@ function updateOwnerStickyTitle() {
 
 
 /* =========================================
-   UPDATE TOMBOL KEMBALI GLOBAL OWNER
+   KOPIHUB — UPDATE TOMBOL KEMBALI OWNER
+   GLOBAL NAVIGATION STANDARD
+   Tanpa Toolbar putih
 ========================================= */
-
 
 function updateGlobalBackButton() {
   const orderDetailPanel = $("owner-order-detail-panel");
@@ -2944,25 +2957,31 @@ function updateGlobalBackButton() {
   const hasPageHistory =
     ownerNavigation.canGoBackPage("owner");
 
-  const toolbarState = {
+  const canGoBack = Boolean(
+    hasOrderDetail ||
+    hasPanelHistory ||
+    hasPageHistory
+  );
+
+  const backButton = document.querySelector(
+    `[data-page-back]`
+  );
+
+  if (backButton) {
+    backButton.hidden = !canGoBack;
+    backButton.disabled = !canGoBack;
+    backButton.setAttribute(
+      "aria-hidden",
+      String(!canGoBack)
+    );
+  }
+
+  window.KopiHubBackButtonState = {
     role: "owner",
     title: updateOwnerStickyTitle(),
-    canGoBack: Boolean(
-      hasOrderDetail ||
-      hasPanelHistory ||
-      hasPageHistory
-    )
+    canGoBack
   };
-
-  window.KopiHubToolbarState = toolbarState;
-
-  document.dispatchEvent(
-    new CustomEvent("kopihub:toolbar-update", {
-      detail: toolbarState
-    })
-  );
 }
-
 /* =========================================
    PINDAH HALAMAN UTAMA
    MENGGUNAKAN NAVIGASI GLOBAL
@@ -3075,7 +3094,8 @@ function navigateToPage(pageName, options = {}) {
 
 
 /* =========================================
-   TOMBOL KEMBALI GLOBAL
+   KOPIHUB — TOMBOL KEMBALI OWNER
+   GLOBAL NAVIGATION STANDARD
 ========================================= */
 
 function goBackPage() {
@@ -3183,7 +3203,7 @@ function goBackPage() {
     }
   }
 
-  // Jika tidak ada riwayat, kembali ke Dashboard Owner.
+  // JIKA TIDAK ADA RIWAYAT, KEMBALI KE DASHBOARD OWNER.
   if (currentPage !== "home") {
     navigateToPage("home", {
       replace: true
@@ -3193,10 +3213,9 @@ function goBackPage() {
   updateGlobalBackButton();
 }
 
-
 /* =====================================================
-   NAVIGASI PANEL TRANSAKSI OWNER
-   TERINTEGRASI NAVIGASI GLOBAL
+   KOPIHUB — NAVIGASI PANEL TRANSAKSI OWNER
+   GLOBAL NAVIGATION STANDARD
 ===================================================== */
 
 function showTransactionPanel(
@@ -3255,6 +3274,7 @@ function showTransactionPanel(
     $("transaction-page-description").hidden = !isHome;
   }
 
+  updateOwnerStickyTitle();
   updateGlobalBackButton();
 
   if (!skipScroll && appScroll) {
@@ -3294,9 +3314,9 @@ $("open-transaction-cashier")?.addEventListener(
 );
 
 
-
 /* =========================================
-   INTEGRASI GLOBAL TOOLBAR OWNER
+   INTEGRASI NAVIGASI HEADER OWNER
+   TANPA TOOLBAR PUTIH
 ========================================= */
 
 document.addEventListener("kopihub:back", event => {
@@ -3308,12 +3328,13 @@ document.addEventListener("kopihub:back", event => {
 document.addEventListener("kopihub:header-ready", event => {
   if (event.detail?.role !== "owner") return;
 
+  updateOwnerStickyTitle();
   updateGlobalBackButton();
 });
 
 
 /* =========================================
-   KARTU DASHBOARD
+   NAVIGASI KARTU DASHBOARD OWNER
 ========================================= */
 
 document.querySelectorAll("[data-page]").forEach(button => {
@@ -3322,15 +3343,16 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
     if (pages[targetPage]) {
       navigateToPage(targetPage);
+      updateOwnerStickyTitle();
+      updateGlobalBackButton();
     }
   });
 });
 
 
-
 /* =========================================
    TOMBOL PROFIL HEADER OWNER
-   MENGGUNAKAN EVENT DELEGATION
+   EVENT DELEGATION
 ========================================= */
 
 document.addEventListener("click", event => {
@@ -3361,12 +3383,15 @@ document.addEventListener("click", event => {
   }
 
   showIdentityTab("profile");
+
+  updateOwnerStickyTitle();
+  updateGlobalBackButton();
 }, true);
 
 
 /* =========================================
-   HEADER TETAP
-   TIDAK ADA COLLAPSE SAAT SCROLL
+   HEADER GLOBAL OWNER
+   TETAP SAAT SCROLL
 ========================================= */
 
 /*
@@ -3375,10 +3400,10 @@ document.addEventListener("click", event => {
 */
 
 
-/* =========================================
-   NAVIGASI PANEL LAPORAN PENJUALAN
-   TERINTEGRASI NAVIGASI GLOBAL
-========================================= */
+/* =====================================================
+   KOPIHUB — NAVIGASI PANEL LAPORAN PENJUALAN OWNER
+   GLOBAL NAVIGATION STANDARD
+===================================================== */
 
 function showReportPanel(
   panelId,
@@ -3393,7 +3418,10 @@ function showReportPanel(
   ];
 
   if (!validPanels.includes(panelId)) {
-    console.warn("Panel laporan tidak ditemukan:", panelId);
+    console.warn(
+      "Panel laporan tidak ditemukan:",
+      panelId
+    );
     return;
   }
 
@@ -3443,6 +3471,7 @@ function showReportPanel(
     $("report-page-description").hidden = !isHome;
   }
 
+  updateOwnerStickyTitle();
   updateGlobalBackButton();
 
   if (!skipScroll && appScroll) {
@@ -3471,10 +3500,10 @@ $("open-report-download")?.addEventListener("click", () => {
 });
 
 
-/* =========================================
-   NAVIGASI PANEL PENGATURAN KEDAI
-   TERINTEGRASI NAVIGASI GLOBAL
-========================================= */
+/* =====================================================
+   KOPIHUB — NAVIGASI PANEL PENGATURAN OWNER
+   GLOBAL NAVIGATION STANDARD
+===================================================== */
 
 function showSettingsPanel(
   panelId,
@@ -3493,7 +3522,10 @@ function showSettingsPanel(
   ];
 
   if (!panels.includes(panelId)) {
-    console.warn("Panel pengaturan tidak ditemukan:", panelId);
+    console.warn(
+      "Panel pengaturan tidak ditemukan:",
+      panelId
+    );
     return;
   }
 
@@ -3543,6 +3575,7 @@ function showSettingsPanel(
     loadOwnerInvoices();
   }
 
+  updateOwnerStickyTitle();
   updateGlobalBackButton();
 
   if (!skipScroll && appScroll) {
@@ -3552,7 +3585,6 @@ function showSettingsPanel(
     });
   }
 }
-
 
 /* TAB IDENTITAS KEDAI */
 

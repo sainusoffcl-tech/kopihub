@@ -1,11 +1,13 @@
 <!-- =========================================================
      KOPIHUB — GLOBAL HEADER COMPONENT
-     Versi: 1.3.0
+     Versi: 1.4.0
+
      TERINTEGRASI DENGAN:
      - js/navigation.js v1.1.0
      - js/header.js v2.0.0
-     - css/header.css v2.0.0
+     - css/header.css v2.1.0
      - css/design-system.css v1.8.0
+
      DIGUNAKAN SECARA GLOBAL OLEH:
      - Dashboard Admin
      - Dashboard Owner
@@ -14,6 +16,7 @@
      - Checkout
      - Halaman publik
      - Seluruh submenu
+
      ATURAN IDENTITAS GLOBAL:
      - Header hanya menggunakan wordmark teks KopiHub.
      - Kopi berwarna putih.
@@ -21,15 +24,20 @@
      - Tidak menampilkan logo foto resmi KopiHub.
      - Tidak menampilkan foto/logo kedai.
      - Logo foto resmi KopiHub hanya ditempatkan di Footer.
+
      STRUKTUR:
      1. Header utama
      2. Identitas KopiHub dan identitas peran/kedai
      3. Tombol hamburger
-     4. Toolbar global
-     5. Tombol kembali
-     6. Judul halaman
-     7. Overlay navigasi
-     8. Menu navigasi dinamis
+     4. Overlay navigasi
+     5. Menu navigasi dinamis
+
+     TIDAK ADA:
+     - Toolbar global
+     - Judul halaman pada Toolbar
+     - Tombol Kembali pada Toolbar
+     - Tombol keranjang pada Toolbar
+
      TIDAK MENGUBAH:
      - Autentikasi
      - Database
@@ -37,54 +45,77 @@
      - Pembayaran
      - Hak akses backend
 ========================================================= -->
+
 <div
   class="kh-global-header"
   data-kh-header-root
 >
+
   <!-- =====================================================
        HEADER UTAMA
   ====================================================== -->
+
   <header
     class="kh-header-bar"
     data-kh-header-bar
   >
+
     <!-- IDENTITAS TEKS KOPIHUB -->
+
     <div
       class="kh-header-identity"
       data-kh-header-identity
     >
+
       <div class="kh-header-brand">
+
         <div class="kh-header-identity-line">
+
           <!-- WORDMARK KOPIHUB -->
+
           <div
             class="kh-header-wordmark"
             aria-label="KopiHub"
           >
             <span class="kh-header-kopi">Kopi</span><span class="kh-header-hub">Hub</span>
           </div>
+
           <!-- PEMISAH IDENTITAS -->
+
           <span
             class="kh-header-separator"
             aria-hidden="true"
           >|</span>
+
           <!-- NAMA PERAN ATAU NAMA KEDAI -->
+
           <span
             class="kh-header-identity-name"
             data-kh-identity-name
           >Admin</span>
+
         </div>
+
         <!-- TAGLINE -->
+
         <div
           class="kh-header-tagline"
           data-kh-tagline
         >Platform Management Center</div>
+
       </div>
+
     </div>
+
+
     <!-- ===================================================
          AKSI HEADER
     ==================================================== -->
+
     <div class="kh-header-actions">
+
       <!-- TOMBOL HAMBURGER -->
+
       <button
         class="kh-header-menu-button"
         type="button"
@@ -98,50 +129,28 @@
           aria-hidden="true"
         ></i>
       </button>
+
     </div>
+
   </header>
-  <!-- =====================================================
-       TOOLBAR GLOBAL
-  ====================================================== -->
-  <div
-    class="kh-global-toolbar"
-    data-kh-global-toolbar
-  >
-    <!-- TOMBOL KEMBALI -->
-    <button
-      class="kh-toolbar-back"
-      type="button"
-      data-kh-toolbar-back
-      aria-label="Kembali ke halaman sebelumnya"
-      hidden
-    >
-      <i
-        class="kh-toolbar-back-icon"
-        data-lucide="arrow-left"
-        aria-hidden="true"
-      ></i>
-      <span class="kh-toolbar-back-label">
-        Kembali
-      </span>
-    </button>
-    <!-- JUDUL HALAMAN -->
-    <div
-      class="kh-toolbar-title"
-      data-kh-toolbar-title
-    >Dashboard</div>
-  </div>
+
+
   <!-- =====================================================
        OVERLAY NAVIGASI
   ====================================================== -->
+
   <div
     class="kh-header-overlay"
     data-kh-overlay
     hidden
     aria-hidden="true"
   ></div>
+
+
   <!-- =====================================================
        MENU NAVIGASI
   ====================================================== -->
+
   <nav
     class="kh-header-menu"
     id="kh-header-menu"
@@ -150,25 +159,37 @@
     aria-hidden="true"
     inert
   >
+
     <!-- HANDLE MENU -->
+
     <div
       class="kh-header-menu-handle"
       aria-hidden="true"
     ></div>
+
+
     <!-- =================================================
          JUDUL MENU
     ================================================== -->
+
     <div class="kh-header-menu-heading">
+
       <div>
+
         <span class="kh-header-menu-eyebrow">
           KOPIHUB
         </span>
+
         <h2
           id="kh-header-menu-title"
           data-kh-menu-title
         >Menu Navigasi</h2>
+
       </div>
+
+
       <!-- TOMBOL TUTUP MENU -->
+
       <button
         class="kh-header-close-button"
         type="button"
@@ -180,20 +201,29 @@
           aria-hidden="true"
         ></i>
       </button>
+
     </div>
+
+
     <!-- =================================================
          DAFTAR MENU DINAMIS
          Diisi oleh js/header.js berdasarkan peran.
     ================================================== -->
+
     <div
       class="kh-header-menu-list"
       data-kh-menu-list
     ></div>
+
+
     <!-- =================================================
          FOOTER MENU
     ================================================== -->
+
     <div class="kh-header-menu-footer">
       SATU PLATFORM, BANYAK CERITA
     </div>
+
   </nav>
+
 </div>

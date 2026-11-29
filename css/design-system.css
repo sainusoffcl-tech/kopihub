@@ -1,7 +1,7 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL DESIGN SYSTEM
-   Versi: 1.7.0
+   Versi: 1.8.0
 
    SUMBER STANDAR VISUAL SELURUH PLATFORM KOPIHUB
 
@@ -18,7 +18,7 @@
    - Satu standar warna dan tipografi
    - Satu standar ukuran dan jarak
    - Satu standar dimensi Header dan Toolbar
-   - Konsisten di seluruh halaman
+   - Konsisten di seluruh halaman dan kedai
    - Mendukung Mode Terang dan Mode Gelap
    - Responsif untuk HP, tablet, dan desktop
    - Kompatibel dengan iPhone dan iOS
@@ -250,6 +250,13 @@
 
   /* =======================================================
      8C. GLOBAL TOOLBAR
+     
+     STANDAR GLOBAL:
+     - Toolbar berwarna putih pada mode terang
+     - Tinggi 44px
+     - Tombol kembali di sebelah kiri
+     - Judul halaman rata kanan
+     - Tepat di bawah Header
   ======================================================= */
 
   --kh-toolbar-background: #FFFFFF;
@@ -278,13 +285,19 @@
 
   /* =======================================================
      8D. GLOBAL HEADER
-     
+
      STANDAR GLOBAL:
      - Tinggi visual Header: 88px
      - Safe area iPhone dihitung terpisah
+     - Header berwarna hijau #123B2C
+     - Identitas teks KopiHub
+     - Kopi berwarna putih
+     - Hub berwarna oranye #E99A48
+     - Identitas peran atau nama kedai berwarna putih
+     - Hamburger di sebelah kanan
+     - Tidak menggunakan logo foto pada Header
      - Toolbar tepat di bawah Header
-     - Tinggi Toolbar: 44px
-     
+
      Total stack:
      Safe area atas + Header 88px + Toolbar 44px
   ======================================================= */
@@ -318,7 +331,42 @@
 
 
   /* =======================================================
-     8E. GLOBAL PAGE LAYOUT
+     8E. GLOBAL HEADER MENU
+
+     Token pendukung komponen menu Header.
+     Penerapan visual tetap menjadi tanggung jawab
+     css/header.css.
+  ======================================================= */
+
+  --kh-header-menu-width: 320px;
+  --kh-header-menu-max-width: 88vw;
+
+  --kh-header-menu-background: var(--kh-color-surface);
+  --kh-header-menu-text: var(--kh-color-text);
+  --kh-header-menu-muted: var(--kh-color-text-muted);
+  --kh-header-menu-border: var(--kh-color-border);
+
+  --kh-header-menu-item-background: var(--kh-color-surface);
+  --kh-header-menu-item-hover: var(--kh-color-surface-hover);
+  --kh-header-menu-item-active: var(--kh-color-surface-muted);
+
+  --kh-header-menu-item-radius: var(--kh-radius-md);
+  --kh-header-menu-item-padding: 12px;
+
+  --kh-header-menu-icon-size: 40px;
+  --kh-header-menu-icon-radius: 12px;
+
+  --kh-header-menu-item-gap: 12px;
+  --kh-header-menu-list-gap: 8px;
+
+  --kh-header-menu-title-size: var(--kh-font-size-lg);
+  --kh-header-menu-description-size: var(--kh-font-size-xs);
+
+  --kh-header-menu-overlay: var(--kh-color-overlay);
+
+
+  /* =======================================================
+     8F. GLOBAL PAGE LAYOUT
   ======================================================= */
 
   --kh-page-background: var(--kh-color-background);
@@ -476,6 +524,16 @@ body.dark-mode {
   /* TOOLBAR */
   --kh-toolbar-background: #17231C;
   --kh-toolbar-text: #F1F4EF;
+
+  /* HEADER MENU */
+  --kh-header-menu-background: var(--kh-color-surface);
+  --kh-header-menu-text: var(--kh-color-text);
+  --kh-header-menu-muted: var(--kh-color-text-muted);
+  --kh-header-menu-border: var(--kh-color-border);
+
+  --kh-header-menu-item-background: var(--kh-color-surface);
+  --kh-header-menu-item-hover: var(--kh-color-surface-hover);
+  --kh-header-menu-item-active: var(--kh-color-surface-muted);
 
   /* PAGE */
   --kh-page-background: var(--kh-color-background);
@@ -1284,6 +1342,12 @@ body,
    Safe area dikelola oleh komponen yang membutuhkan.
    Input minimal 16px untuk membantu mencegah auto-zoom
    Safari iOS ketika pengguna mengetik.
+
+   Header:
+   Safe area atas + tinggi visual 88px.
+
+   Toolbar:
+   Tinggi visual 44px dan berada tepat di bawah Header.
 ========================================================= */
 
 
@@ -1305,7 +1369,7 @@ body,
 
 /* =========================================================
    SELESAI
-   KOPIHUB GLOBAL DESIGN SYSTEM v1.7.0
+   KOPIHUB GLOBAL DESIGN SYSTEM v1.8.0
 
    FILE INI BERTANGGUNG JAWAB ATAS:
    - Global design tokens
@@ -1316,6 +1380,7 @@ body,
    - Standar kartu ringkasan dashboard
    - Token Global Toolbar KopiHub
    - Token dimensi Global Header
+   - Token pendukung menu Header global
    - Token dimensi Global Page Layout
    - Standar safe area iOS
    - Responsivitas komponen global

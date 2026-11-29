@@ -15,14 +15,22 @@
 <link rel="stylesheet" href="/kopihub/css/design-system.css">
 
 <!-- CSS KHUSUS DASHBOARD KASIR -->
-
 <style>
+
 /* =========================================================
    KOPIHUB — DASHBOARD KASIR
-   Global Design System v1.2.0
-   CSS khusus halaman kasir
+   Mengikuti Global Design System KopiHub v1.2
    ========================================================= */
-/* 1. TOKEN GLOBAL, RESET, DAN KERANGKA HALAMAN */
+
+/* 1. TOKEN, RESET, DAN KERANGKA HALAMAN */
+
+html {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 
 body {
   --cashier-primary: var(--kh-color-primary, #123B2C);
@@ -38,22 +46,18 @@ body {
   --cashier-shadow: var(--kh-shadow-md, 0 5px 18px rgba(18,59,44,.08));
   --cashier-radius: var(--kh-radius-lg, 16px);
 
+  width: 100%;
+  height: 100%;
   min-width: 0;
-  min-height: 100%;
+  min-height: 0;
   margin: 0;
-  overflow-x: clip;
+  overflow: hidden;
   background: var(--cashier-background);
   color: var(--cashier-text);
   font-family: var(--kh-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   box-sizing: border-box;
-}
-
-html {
-  min-height: 100%;
-  scroll-behavior: smooth;
-  overscroll-behavior: none;
 }
 
 body *,
@@ -84,17 +88,14 @@ button {
   max-width: 100%;
 }
 
-/*
-  KERANGKA DASHBOARD KASIR
-  Header dikelola oleh Global Header.
-  Scroll mengikuti dokumen utama agar konten
-  dan Global Footer tetap dapat dijangkau.
-*/
-
 #dashboard-shell {
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  height: 100%;
   min-width: 0;
-  overflow-x: visible;
+  min-height: 0;
+  overflow: hidden;
 }
 
 #dashboard-view {
@@ -102,30 +103,33 @@ button {
   max-width: var(--kh-content-max-width, 1000px);
   min-width: 0;
   margin: 0 auto;
-  padding-bottom: calc(24px + var(--kh-safe-area-bottom, 0px));
+  padding-bottom: 24px;
 }
 
-/* Kontainer utama mengikuti lebar Dashboard Owner */
+/* Area scroll utama.
+   Header berada di luar #app-scroll.
+   Main dan footer berada di dalam #app-scroll. */
+
+#app-scroll {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
 .container {
   width: 100%;
-  max-width: 1000px;
+  max-width: var(--kh-content-max-width, 1000px);
   margin: 0 auto;
-  padding: 24px 16px 40px;
-}
-
-#dashboard-view {
-  width: 100%;
-  max-width: 1000px;
-  min-width: 0;
-  margin: 0 auto;
+  padding: 16px 16px 32px;
 }
 
 .dashboard-subpage,
-.page-section {
-  min-width: 0;
-}
-
+.page-section,
 .page {
   min-width: 0;
 }
@@ -136,8 +140,6 @@ button {
 #activation-view[hidden] {
   display: none !important;
 }
-
-/* Halaman autentikasi tidak menggunakan scroll dashboard */
 
 .auth-wrap {
   width: 100%;
@@ -153,15 +155,15 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .welcome h1 {
   margin: 0 0 6px;
   color: var(--cashier-primary);
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: -.55px;
+  letter-spacing: -.5px;
   line-height: 1.25;
 }
 
@@ -169,7 +171,7 @@ button {
   margin: 0;
   color: var(--cashier-muted);
   font-size: 13px;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .live-indicator {
@@ -235,34 +237,34 @@ button {
   font-size: 12px;
 }
 
-
-/* 4. KARTU STATISTIK — STANDAR GLOBAL KOPIHUB */
+/* 4. TIGA KARTU STATISTIK */
 
 .stats {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
   gap: 14px;
   width: 100%;
-  margin-bottom: 26px;
+  margin: 0 0 26px;
 }
 
 .stat {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
   align-items: center;
-  width: 90%;
+  width: 100%;
   min-width: 0;
-  min-height: 116px;
-  margin-left: auto;
-  margin-right: auto;
-  padding: 18px;
+  min-height: 112px;
+  margin: 0;
+  padding: 15px;
   border: 1px solid var(--cashier-border);
   border-radius: var(--cashier-radius);
   background: var(--cashier-surface);
   box-shadow: var(--cashier-shadow);
   color: var(--cashier-text);
   text-align: left;
+  cursor: pointer;
   transition: transform .18s ease, box-shadow .18s ease;
 }
 
@@ -289,8 +291,8 @@ button {
   grid-row: 1 / span 2;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--kh-radius-md, 12px);
   background: var(--kh-color-surface-muted, #EDF2E9);
   color: var(--cashier-primary);
@@ -318,8 +320,7 @@ button {
   line-height: 1.5;
 }
 
-
-/* 5. KARTU AKSI CEPAT */
+/* 5. KARTU AKSI */
 
 .action-grid {
   display: grid;
@@ -342,6 +343,7 @@ button {
   box-shadow: var(--cashier-shadow);
   color: var(--cashier-text);
   text-align: left;
+  cursor: pointer;
   transition: transform .18s ease, box-shadow .18s ease;
 }
 
@@ -430,8 +432,8 @@ button {
 .kh-ui-input:focus,
 .kh-ui-select:focus,
 .kh-ui-textarea:focus {
-  border-color: var(--kh-color-primary-light, #6B9B7E);
-  box-shadow: 0 0 0 3px rgba(36, 84, 62, .10);
+  border-color: var(--cashier-primary-light);
+  box-shadow: 0 0 0 3px rgba(36,84,62,.10);
 }
 
 .refresh-btn {
@@ -504,11 +506,11 @@ button {
   width: 100%;
 }
 
-/* 8. DAFTAR DAN KARTU PESANAN */
+/* 8. DAFTAR PESANAN */
 
 .orders {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 15px;
 }
 
@@ -529,7 +531,6 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 0;
 }
 
 .order-number {
@@ -581,14 +582,16 @@ button {
   color: var(--kh-color-status-danger, #A52C2C);
 }
 
-.assignment {
+.assignment,
+.order-note {
   margin: 0;
   padding: 10px 12px;
   border-radius: var(--kh-radius-sm, 8px);
   background: var(--kh-color-surface-soft, #F3F4EF);
   color: #526057;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .assignment.mine {
@@ -646,17 +649,6 @@ button {
 
 .item-row span:last-child {
   white-space: nowrap;
-}
-
-.order-note {
-  margin-bottom: 12px;
-  padding: 11px 12px;
-  border-radius: var(--kh-radius-sm, 8px);
-  background: var(--kh-color-surface-soft, #F3F4EF);
-  color: var(--cashier-text);
-  font-size: 12px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
 }
 
 .total-row {
@@ -762,7 +754,8 @@ button {
 
 /* 9. MODAL DETAIL PESANAN */
 
-.order-detail-overlay {
+.order-detail-overlay,
+.pos-overlay {
   position: fixed;
   inset: 0;
   z-index: var(--kh-z-modal, 1200);
@@ -793,7 +786,8 @@ button {
   box-shadow: var(--kh-shadow-lg, 0 -10px 35px rgba(0,0,0,.16));
 }
 
-.order-detail-head {
+.order-detail-head,
+.pos-panel-head {
   position: sticky;
   top: -20px;
   z-index: var(--kh-z-sticky, 100);
@@ -808,10 +802,11 @@ button {
   backdrop-filter: blur(12px);
 }
 
-.order-detail-head h2 {
+.order-detail-head h2,
+.pos-panel-head h2 {
   margin: 0;
   color: var(--cashier-primary);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
 }
 
@@ -909,7 +904,7 @@ button {
   line-height: 1.6;
 }
 
-/* 11. PENGATURAN PRIBADI KASIR */
+/* 11. PENGATURAN */
 
 #settings-page {
   min-width: 0;
@@ -1005,7 +1000,7 @@ button {
 }
 
 .settings-row select:focus {
-  border-color: var(--kh-color-primary-light, #6B9B7E);
+  border-color: var(--cashier-primary-light);
   box-shadow: 0 0 0 3px rgba(36,84,62,.10);
 }
 
@@ -1052,7 +1047,7 @@ button {
   outline-offset: 3px;
 }
 
-/* 12. JUDUL HALAMAN DAN TOMBOL KEMBALI */
+/* 12. JUDUL SUBHALAMAN DAN TOMBOL KEMBALI */
 
 .page-back-btn {
   display: flex;
@@ -1218,7 +1213,7 @@ button {
   cursor: pointer;
 }
 
-/* 14. POS — BUAT PESANAN */
+/* 14. POS — TOMBOL BUKA PESANAN */
 
 .pos-open-btn {
   display: flex;
@@ -1251,20 +1246,6 @@ button {
 
 /* 15. MODAL POS */
 
-.pos-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--kh-z-modal, 1200);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-width: 0;
-  padding: 0;
-  background: var(--kh-color-overlay, rgba(10,25,17,.56));
-  overscroll-behavior: contain;
-  isolation: isolate;
-}
-
 .pos-panel {
   position: relative;
   width: 100%;
@@ -1280,28 +1261,6 @@ button {
   border-radius: 24px 24px 0 0;
   background: var(--cashier-background);
   box-shadow: var(--kh-shadow-lg, 0 -10px 35px rgba(0,0,0,.16));
-}
-
-.pos-panel-head {
-  position: sticky;
-  top: -20px;
-  z-index: var(--kh-z-sticky, 100);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: -20px -16px 16px;
-  padding: 16px;
-  border-bottom: 1px solid var(--cashier-border);
-  background: var(--cashier-background);
-  backdrop-filter: blur(12px);
-}
-
-.pos-panel-head h2 {
-  margin: 0;
-  color: var(--cashier-primary);
-  font-size: 20px;
-  font-weight: 800;
 }
 
 .pos-panel-head p {
@@ -1324,7 +1283,7 @@ button {
 
 .pos-type-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
 }
 
@@ -1554,7 +1513,7 @@ button {
   line-height: 1.5;
 }
 
-/* 16. DETAIL PESANAN — KONTEN YANG DIBUAT JAVASCRIPT */
+/* 16. KONTEN DETAIL PESANAN DARI JAVASCRIPT */
 
 .order-detail-body {
   min-width: 0;
@@ -1646,8 +1605,10 @@ button {
   flex: 1 1 125px;
 }
 
-/* 17. MODE GELAP */
+/* 17. MODE GELAP
+   Mendukung tema global dan class lama cashier-dark. */
 
+html[data-theme="dark"] body,
 body.cashier-dark {
   --cashier-background: #101B15;
   --cashier-surface: #19271F;
@@ -1660,12 +1621,11 @@ body.cashier-dark {
   color: var(--cashier-text);
 }
 
-
-body.cashier-dark .container,
-body.cashier-dark #dashboard-view {
-  color: var(--cashier-text);
-}
-
+html[data-theme="dark"] .welcome h1,
+html[data-theme="dark"] .section-heading h2,
+html[data-theme="dark"] .page-title h2,
+html[data-theme="dark"] .auth-card h1,
+html[data-theme="dark"] .auth-brand strong,
 body.cashier-dark .welcome h1,
 body.cashier-dark .section-heading h2,
 body.cashier-dark .page-title h2,
@@ -1674,6 +1634,17 @@ body.cashier-dark .auth-brand strong {
   color: #DCEBE0;
 }
 
+html[data-theme="dark"] .content-card,
+html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .account-card,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .order-card,
+html[data-theme="dark"] .empty,
+html[data-theme="dark"] .field,
+html[data-theme="dark"] .refresh-btn,
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .auth-card,
 body.cashier-dark .content-card,
 body.cashier-dark .settings-card,
 body.cashier-dark .account-card,
@@ -1690,6 +1661,16 @@ body.cashier-dark .auth-card {
   color: var(--cashier-text);
 }
 
+html[data-theme="dark"] .stat-label,
+html[data-theme="dark"] .action-copy strong,
+html[data-theme="dark"] .order-number,
+html[data-theme="dark"] .info-value,
+html[data-theme="dark"] .items-title,
+html[data-theme="dark"] .total-label,
+html[data-theme="dark"] .account-value,
+html[data-theme="dark"] .settings-row strong,
+html[data-theme="dark"] .pos-product-name,
+html[data-theme="dark"] .pos-cart-name,
 body.cashier-dark .stat-label,
 body.cashier-dark .action-copy strong,
 body.cashier-dark .order-number,
@@ -1703,18 +1684,25 @@ body.cashier-dark .pos-cart-name {
   color: var(--cashier-text);
 }
 
+html[data-theme="dark"] .stat-value,
+html[data-theme="dark"] .total-price,
+html[data-theme="dark"] .pos-product-price,
 body.cashier-dark .stat-value,
 body.cashier-dark .total-price,
 body.cashier-dark .pos-product-price {
   color: #C5E3CE;
 }
 
+html[data-theme="dark"] .action-card,
 body.cashier-dark .action-card {
   border-color: var(--cashier-border);
   background: var(--cashier-surface);
   color: var(--cashier-text);
 }
 
+html[data-theme="dark"] .action-icon,
+html[data-theme="dark"] .stat-icon,
+html[data-theme="dark"] .account-avatar,
 body.cashier-dark .action-icon,
 body.cashier-dark .stat-icon,
 body.cashier-dark .account-avatar {
@@ -1722,6 +1710,10 @@ body.cashier-dark .account-avatar {
   color: #C5E3CE;
 }
 
+html[data-theme="dark"] .settings-card h3,
+html[data-theme="dark"] .order-detail-head h2,
+html[data-theme="dark"] .order-detail-number,
+html[data-theme="dark"] .pos-panel-head h2,
 body.cashier-dark .settings-card h3,
 body.cashier-dark .order-detail-head h2,
 body.cashier-dark .order-detail-number,
@@ -1729,26 +1721,35 @@ body.cashier-dark .pos-panel-head h2 {
   color: #DCEBE0;
 }
 
+html[data-theme="dark"] .settings-row,
 body.cashier-dark .settings-row {
   border-color: var(--cashier-border);
 }
 
+html[data-theme="dark"] .settings-row select,
 body.cashier-dark .settings-row select {
   border-color: #405448;
   background: #24362B;
   color: var(--cashier-text);
 }
 
+html[data-theme="dark"] .settings-row input[type="checkbox"],
 body.cashier-dark .settings-row input[type="checkbox"] {
   border-color: #53665A;
   background: #405448;
 }
 
+html[data-theme="dark"] .settings-row input[type="checkbox"]:checked,
 body.cashier-dark .settings-row input[type="checkbox"]:checked {
   border-color: #4D9A70;
   background: #28734D;
 }
 
+html[data-theme="dark"] .profile-identity,
+html[data-theme="dark"] .assignment,
+html[data-theme="dark"] .order-note,
+html[data-theme="dark"] .order-brief span,
+html[data-theme="dark"] .account-note,
 body.cashier-dark .profile-identity,
 body.cashier-dark .assignment,
 body.cashier-dark .order-note,
@@ -1759,32 +1760,42 @@ body.cashier-dark .account-note {
   color: #C6D5CA;
 }
 
+html[data-theme="dark"] .badge,
 body.cashier-dark .badge {
   background: #304238;
   color: #D6E4D9;
 }
 
+html[data-theme="dark"] .badge.awaiting_confirmation,
 body.cashier-dark .badge.awaiting_confirmation {
   background: #49391F;
   color: #FFD69B;
 }
 
+html[data-theme="dark"] .badge.processing,
+html[data-theme="dark"] .badge.completed,
 body.cashier-dark .badge.processing,
 body.cashier-dark .badge.completed {
   background: #234331;
   color: #BCE1C8;
 }
 
+html[data-theme="dark"] .badge.ready_for_delivery,
 body.cashier-dark .badge.ready_for_delivery {
   background: #203B4A;
   color: #B9DDF0;
 }
 
+html[data-theme="dark"] .badge.cancelled,
 body.cashier-dark .badge.cancelled {
   background: #492A28;
   color: #FFD2CE;
 }
 
+html[data-theme="dark"] .auth-back,
+html[data-theme="dark"] .text-button,
+html[data-theme="dark"] .page-back-btn,
+html[data-theme="dark"] .order-detail-btn,
 body.cashier-dark .auth-back,
 body.cashier-dark .text-button,
 body.cashier-dark .page-back-btn,
@@ -1792,24 +1803,32 @@ body.cashier-dark .order-detail-btn {
   color: #B7DEC4;
 }
 
+html[data-theme="dark"] .page-back-btn,
+html[data-theme="dark"] .order-detail-btn,
 body.cashier-dark .page-back-btn,
 body.cashier-dark .order-detail-btn {
   border-color: var(--cashier-border);
   background: var(--cashier-surface);
 }
 
+html[data-theme="dark"] .order-detail-panel,
+html[data-theme="dark"] .pos-panel,
 body.cashier-dark .order-detail-panel,
 body.cashier-dark .pos-panel {
   border-color: var(--cashier-border);
   background: var(--cashier-background);
 }
 
+html[data-theme="dark"] .order-detail-head,
+html[data-theme="dark"] .pos-panel-head,
 body.cashier-dark .order-detail-head,
 body.cashier-dark .pos-panel-head {
   border-color: var(--cashier-border);
   background: rgba(25,39,31,.97);
 }
 
+html[data-theme="dark"] .order-detail-close,
+html[data-theme="dark"] .pos-close,
 body.cashier-dark .order-detail-close,
 body.cashier-dark .pos-close {
   border-color: var(--cashier-border);
@@ -1817,6 +1836,10 @@ body.cashier-dark .pos-close {
   color: #DCEBE0;
 }
 
+html[data-theme="dark"] .order-detail-section,
+html[data-theme="dark"] .pos-cart,
+html[data-theme="dark"] .pos-product,
+html[data-theme="dark"] .pos-type,
 body.cashier-dark .order-detail-section,
 body.cashier-dark .pos-cart,
 body.cashier-dark .pos-product,
@@ -1826,68 +1849,78 @@ body.cashier-dark .pos-type {
   color: var(--cashier-text);
 }
 
+html[data-theme="dark"] .order-detail-section h3,
 body.cashier-dark .order-detail-section h3 {
   color: #DCEBE0;
 }
 
-body.cashier-dark .order-detail-time {
-  color: var(--cashier-muted);
-}
-
+html[data-theme="dark"] .pos-type.active,
 body.cashier-dark .pos-type.active {
   border-color: #4D9A70;
   background: #294234;
   color: #D6E9DC;
 }
 
+html[data-theme="dark"] .order-detail-total,
 body.cashier-dark .order-detail-total {
   border-color: #365C43;
   background: #294234;
   color: var(--cashier-text);
 }
 
+html[data-theme="dark"] .order-detail-total strong,
 body.cashier-dark .order-detail-total strong {
   color: #D6E9DC;
 }
 
+html[data-theme="dark"] .pos-category,
 body.cashier-dark .pos-category {
   border-color: var(--cashier-border);
   background: var(--cashier-surface);
   color: #D6E4D9;
 }
 
+html[data-theme="dark"] .pos-category.active,
 body.cashier-dark .pos-category.active {
   background: var(--cashier-primary-light);
   color: #FFFFFF;
 }
 
+html[data-theme="dark"] .qty-btn,
 body.cashier-dark .qty-btn {
   border-color: var(--cashier-border);
   background: #24362B;
   color: #D6E9DC;
 }
 
+html[data-theme="dark"] .qty-number,
+html[data-theme="dark"] .pos-summary-row,
 body.cashier-dark .qty-number,
 body.cashier-dark .pos-summary-row {
   color: var(--cashier-text);
 }
 
+html[data-theme="dark"] .live-indicator,
 body.cashier-dark .live-indicator {
   border-color: #365C43;
   background: #294234;
   color: #BCE1C8;
 }
 
+html[data-theme="dark"] .live-dot,
 body.cashier-dark .live-dot {
   background: #65C58A;
 }
 
+html[data-theme="dark"] .notice,
 body.cashier-dark .notice {
   border-color: #365C43;
   background: #203A2A;
   color: #C4E4CD;
 }
 
+html[data-theme="dark"] .notice.error,
+html[data-theme="dark"] .pos-error,
 body.cashier-dark .notice.error,
 body.cashier-dark .pos-error {
   border-color: #70403D;
@@ -1899,7 +1932,7 @@ body.cashier-dark .pos-error {
 
 @media (max-width: 760px) {
   .container {
-    padding: 20px 16px 34px;
+    padding: 16px 16px 28px;
   }
 
   .welcome {
@@ -1913,28 +1946,32 @@ body.cashier-dark .pos-error {
   }
 
   .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 11px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
   }
 
   .stat {
-    min-height: 106px;
-    padding: 14px;
+    min-height: 100px;
+    padding: 11px 9px;
   }
 
   .stat-label {
-    font-size: 11px;
+    font-size: 10px;
   }
 
   .stat-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 16px;
+    width: 29px;
+    height: 29px;
+    font-size: 13px;
   }
 
   .stat-value {
-    margin-top: 8px;
-    font-size: 25px;
+    margin-top: 7px;
+    font-size: 21px;
+  }
+
+  .stat-hint {
+    font-size: 10px;
   }
 
   .action-grid {
@@ -1974,10 +2011,6 @@ body.cashier-dark .pos-error {
     padding: 23px;
   }
 
-  .pos-open-btn {
-    min-height: 56px;
-  }
-
   .settings-card {
     padding: 15px;
   }
@@ -2009,19 +2042,53 @@ body.cashier-dark .pos-error {
   }
 
   .stats {
-    gap: 9px;
+    gap: 7px;
   }
 
   .stat {
-    padding: 12px;
+    min-height: 94px;
+    padding: 9px 7px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  .stat-icon {
+    width: 25px;
+    height: 25px;
+    font-size: 12px;
   }
 
   .stat-value {
-    font-size: 23px;
+    font-size: 19px;
   }
 
   .action-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .action-card {
+    gap: 9px;
+    min-height: 78px;
+    padding: 11px;
+  }
+
+  .action-icon {
+    flex-basis: 35px;
+    width: 35px;
+    height: 35px;
+    font-size: 18px;
+  }
+
+  .action-copy strong {
+    font-size: 12px;
+  }
+
+  .action-copy span {
+    font-size: 10px;
   }
 
   .order-card {
@@ -2076,10 +2143,6 @@ body.cashier-dark .pos-error {
 /* 20. DESKTOP */
 
 @media (min-width: 761px) {
-  .container {
-    padding: 30px 32px 46px;
-  }
-
   .stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -2136,25 +2199,9 @@ textarea:focus-visible {
     animation: none !important;
   }
 }
-   /* =========================================================
-   KOPIHUB — STICKY GLOBAL HEADER DASHBOARD KASIR
-========================================================= */
 
-#dashboard-shell > [data-kopihub-header][data-role="cashier"] {
-  position: sticky;
-  top: 0;
-  z-index: var(--kh-z-header, 100);
-  width: 100%;
-}
-
-/* Sticky dikelola oleh elemen pembungkus */
-
-#dashboard-shell > [data-kopihub-header][data-role="cashier"] > .kh-global-header {
-  position: relative;
-  top: auto;
-  z-index: auto;
-}
 </style>
+
 
 </head>
 
@@ -2300,7 +2347,7 @@ textarea:focus-visible {
   </div>
 </section>
 
-<!-- AKTIVASI -->
+<!-- AKTIVASI KASIR -->
 <section class="auth-wrap" id="activation-view" hidden>
   <div class="auth-card kh-ui-card">
     <div class="auth-brand">
@@ -2381,268 +2428,269 @@ textarea:focus-visible {
 <!-- AREA DASHBOARD KASIR -->
 <div id="dashboard-shell" hidden>
 
-  <!-- GLOBAL HEADER KASIR -->
+  <!-- GLOBAL HEADER: DI LUAR AREA SCROLL -->
   <div data-kopihub-header data-role="cashier"></div>
 
-  <main class="container kh-ui-container" id="dashboard-view">
+  <!-- SATU-SATUNYA AREA SCROLL DASHBOARD -->
+  <div id="app-scroll">
 
-    
-<!-- HALAMAN UTAMA -->
-<section id="dashboard-home-page">
+    <main class="container kh-ui-container" id="dashboard-view">
 
-  <section class="welcome">
-    <div>
-      <h1 class="kh-ui-title">Dashboard Kasir</h1>
-      <p id="shop-name"></p>
-      <p id="cashier-name" class="cashier-name-meta"></p>
-    </div>
-  </section>
+      <!-- HALAMAN UTAMA -->
+      <section id="dashboard-home-page">
 
-  
-<div id="notice" class="notice" role="alert" aria-live="assertive" hidden></div>
-
-
-
-      <!-- POS -->
-      <button class="pos-open-btn" id="open-pos-btn" type="button">
-        <span>＋</span>
-        Buat Pesanan POS
-      </button>
-
-      <!-- RINGKASAN PESANAN -->
-      <section class="page-section">
-        <div class="section-heading">
-          <h2 class="kh-ui-title">Ringkasan Pesanan</h2>
-          <span>Perkembangan pesanan kedai</span>
-        </div>
-
-        <div class="stats">
-
-          <button class="stat" type="button" data-order-filter="new">
-            <div class="stat-top">
-              <div class="stat-label">Pesanan Masuk</div>
-              <div class="stat-icon">＋</div>
-            </div>
-            <div class="stat-value" id="stat-new">0</div>
-            <div class="stat-hint">Menunggu diterima kasir</div>
-            <div class="stat-hint">Lihat Pesanan →</div>
-          </button>
-
-          <button class="stat" type="button" data-order-filter="processing">
-            <div class="stat-top">
-              <div class="stat-label">Pesanan Diproses</div>
-              <div class="stat-icon">◷</div>
-            </div>
-            <div class="stat-value" id="stat-processing">0</div>
-            <div class="stat-hint">Menjadi tanggung jawab kamu</div>
-            <div class="stat-hint">Lihat Pesanan →</div>
-          </button>
-
-          <button class="stat" type="button" data-order-filter="completed">
-            <div class="stat-top">
-              <div class="stat-label">Riwayat Pesanan</div>
-              <div class="stat-icon">✓</div>
-            </div>
-            <div class="stat-value" id="stat-completed">0</div>
-            <div class="stat-hint">Pesanan yang sudah selesai</div>
-            <div class="stat-hint">Lihat Riwayat →</div>
-          </button>
-
-        </div>
-      </section>
-    </section>
-
-    <!-- HALAMAN DAFTAR PESANAN -->
-    <section class="content-card kh-ui-card dashboard-subpage"
-      id="order-list-panel" hidden>
-
-      <button class="auth-back" type="button" id="orders-back-btn">
-        ← Kembali ke Dashboard
-      </button>
-
-      <div class="section-heading">
-        <h2 id="list-heading" class="kh-ui-title">Daftar Pesanan</h2>
-        <span id="order-count">0 pesanan</span>
-      </div>
-
-      <div class="toolbar">
-        <input class="field kh-ui-input" id="search" type="search"
-          placeholder="Cari nomor pesanan, meja, atau menu..."
-          aria-label="Cari pesanan">
-
-        <button class="refresh-btn" id="refresh-btn"
-          type="button" aria-label="Muat ulang pesanan">↻</button>
-      </div>
-
-      <section class="orders" id="orders">
-        <div class="empty">Pesanan akan ditampilkan di sini.</div>
-      </section>
-    </section>
-
-    <!-- HALAMAN PROFIL KASIR -->
-    <section class="dashboard-subpage" id="profile-page" hidden>
-
-      <button class="auth-back" type="button" id="profile-back-btn">
-        ← Kembali ke Dashboard
-      </button>
-
-      <div class="content-card kh-ui-card">
-
-        <div class="section-heading">
-          <h2 class="kh-ui-title">Profil Kasir</h2>
-          <span>Informasi akun dan shift</span>
-        </div>
-
-        <div class="profile-identity">
-          <div class="account-avatar">K</div>
+        <section class="welcome">
           <div>
-            <div class="account-value" id="account-cashier-name">—</div>
-            <div class="account-label">Kasir KopiHub</div>
+            <h1 class="kh-ui-title">Dashboard Kasir</h1>
+            <p id="shop-name"></p>
+            <p id="cashier-name" class="cashier-name-meta"></p>
           </div>
-        </div>
+        </section>
 
-        <div class="account-card">
-          <div class="account-avatar">K</div>
-          <div class="account-copy">
-            <div class="account-label">Nama Kedai</div>
-            <div class="account-value" id="account-shop-name">—</div>
+        <div id="notice" class="notice"
+          role="alert" aria-live="assertive" hidden></div>
+
+        <!-- POS -->
+        <button class="pos-open-btn" id="open-pos-btn" type="button">
+          <span>＋</span>
+          Buat Pesanan POS
+        </button>
+
+        <!-- RINGKASAN PESANAN -->
+        <section class="page-section">
+          <div class="section-heading">
+            <h2 class="kh-ui-title">Ringkasan Pesanan</h2>
+            <span>Perkembangan pesanan kedai</span>
           </div>
-        </div>
 
-        <div class="account-card">
-          <div class="account-avatar">#</div>
-          <div class="account-copy">
-            <div class="account-label">Cashier ID</div>
-            <div class="account-value" id="account-cashier-id">—</div>
+          <div class="stats">
+
+            <button class="stat" type="button" data-order-filter="new">
+              <div class="stat-top">
+                <div class="stat-label">Pesanan Masuk</div>
+                <div class="stat-icon">＋</div>
+              </div>
+              <div class="stat-value" id="stat-new">0</div>
+              <div class="stat-hint">Menunggu diterima kasir</div>
+              <div class="stat-hint">Lihat Pesanan →</div>
+            </button>
+
+            <button class="stat" type="button" data-order-filter="processing">
+              <div class="stat-top">
+                <div class="stat-label">Pesanan Diproses</div>
+                <div class="stat-icon">◷</div>
+              </div>
+              <div class="stat-value" id="stat-processing">0</div>
+              <div class="stat-hint">Menjadi tanggung jawab kamu</div>
+              <div class="stat-hint">Lihat Pesanan →</div>
+            </button>
+
+            <button class="stat" type="button" data-order-filter="completed">
+              <div class="stat-top">
+                <div class="stat-label">Riwayat Pesanan</div>
+                <div class="stat-icon">✓</div>
+              </div>
+              <div class="stat-value" id="stat-completed">0</div>
+              <div class="stat-hint">Pesanan yang sudah selesai</div>
+              <div class="stat-hint">Lihat Riwayat →</div>
+            </button>
+
           </div>
-        </div>
+        </section>
+      </section>
 
-        <div class="account-card">
-          <div class="account-avatar">✓</div>
-          <div class="account-copy">
-            <div class="account-label">Status Akun</div>
-            <div class="account-value" id="account-status">Aktif</div>
-          </div>
-        </div>
+      <!-- HALAMAN DAFTAR PESANAN -->
+      <section class="content-card kh-ui-card dashboard-subpage"
+        id="order-list-panel" hidden>
 
-        <div class="account-card">
-          <div class="account-avatar">◷</div>
-          <div class="account-copy">
-            <div class="account-label">Status Shift</div>
-            <div class="account-value" id="account-shift-status">
-              Shift berlangsung
-            </div>
-          </div>
-        </div>
-
-        <div class="account-card">
-          <div class="account-avatar">⌛</div>
-          <div class="account-copy">
-            <div class="account-label">Masa Berlaku Sesi</div>
-            <div class="account-value" id="account-session-expiry">
-              Informasi tidak tersedia
-            </div>
-          </div>
-        </div>
-
-        <div class="account-note">
-          Jaga kerahasiaan PIN pribadi.
-          Akhiri shift setelah selesai bekerja.
-        </div>
-
-        <div class="end-shift-wrap">
-          <button class="btn btn-danger btn-block"
-            id="end-shift-btn" type="button">
-            Akhiri Shift / Logout
-          </button>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- HALAMAN PENGATURAN PRIBADI KASIR -->
-    <section class="dashboard-subpage" id="settings-page" hidden>
-
-      <button class="auth-back" id="settings-back-btn" type="button">
-        ← Kembali ke Dashboard
-      </button>
-
-      <div class="content-card kh-ui-card">
+        <button class="auth-back" type="button" id="orders-back-btn">
+          ← Kembali ke Dashboard
+        </button>
 
         <div class="section-heading">
-          <h2 class="kh-ui-title">Pengaturan</h2>
-          <span>Preferensi pribadi kasir</span>
+          <h2 id="list-heading" class="kh-ui-title">Daftar Pesanan</h2>
+          <span id="order-count">0 pesanan</span>
         </div>
 
-        <div class="settings-card kh-ui-card">
-          <h3>Tampilan Aplikasi</h3>
-          <p>Atur tampilan Dashboard Kasir sesuai kenyamanan kamu.</p>
+        <div class="toolbar">
+          <input class="field kh-ui-input" id="search" type="search"
+            placeholder="Cari nomor pesanan, meja, atau menu..."
+            aria-label="Cari pesanan">
 
-          <div class="settings-row">
-            <div>
-              <strong>Tema Tampilan</strong>
-              <small>Pilih tampilan terang atau gelap.</small>
-            </div>
-
-            <select class="kh-ui-select" id="cashier-theme-setting">
-              <option value="light">Terang</option>
-              <option value="dark">Gelap</option>
-            </select>
-          </div>
+          <button class="refresh-btn" id="refresh-btn"
+            type="button" aria-label="Muat ulang pesanan">↻</button>
         </div>
 
-        <div class="settings-card kh-ui-card">
-          <h3>Notifikasi</h3>
-          <p>Atur pemberitahuan pesanan masuk pada perangkat ini.</p>
+        <section class="orders" id="orders">
+          <div class="empty">Pesanan akan ditampilkan di sini.</div>
+        </section>
+      </section>
 
-          <div class="settings-row">
-            <div>
-              <strong>Suara Pesanan Masuk</strong>
-              <small>Putar suara ketika ada pesanan baru.</small>
-            </div>
-            <input id="cashier-sound-setting" type="checkbox">
+      <!-- HALAMAN PROFIL KASIR -->
+      <section class="dashboard-subpage" id="profile-page" hidden>
+
+        <button class="auth-back" type="button" id="profile-back-btn">
+          ← Kembali ke Dashboard
+        </button>
+
+        <div class="content-card kh-ui-card">
+
+          <div class="section-heading">
+            <h2 class="kh-ui-title">Profil Kasir</h2>
+            <span>Informasi akun dan shift</span>
           </div>
 
-          <div class="settings-row">
+          <div class="profile-identity">
+            <div class="account-avatar">K</div>
             <div>
-              <strong>Notifikasi Perangkat</strong>
-              <small>
-  Notifikasi perangkat tersedia pada browser yang mendukungnya.
-  Di iPhone, diperlukan pemasangan KopiHub ke Layar Utama.
-</small>
+              <div class="account-value" id="account-cashier-name">—</div>
+              <div class="account-label">Kasir KopiHub</div>
             </div>
-            <input id="cashier-notification-setting" type="checkbox">
           </div>
+
+          <div class="account-card">
+            <div class="account-avatar">K</div>
+            <div class="account-copy">
+              <div class="account-label">Nama Kedai</div>
+              <div class="account-value" id="account-shop-name">—</div>
+            </div>
+          </div>
+
+          <div class="account-card">
+            <div class="account-avatar">#</div>
+            <div class="account-copy">
+              <div class="account-label">Cashier ID</div>
+              <div class="account-value" id="account-cashier-id">—</div>
+            </div>
+          </div>
+
+          <div class="account-card">
+            <div class="account-avatar">✓</div>
+            <div class="account-copy">
+              <div class="account-label">Status Akun</div>
+              <div class="account-value" id="account-status">Aktif</div>
+            </div>
+          </div>
+
+          <div class="account-card">
+            <div class="account-avatar">◷</div>
+            <div class="account-copy">
+              <div class="account-label">Status Shift</div>
+              <div class="account-value" id="account-shift-status">
+                Shift berlangsung
+              </div>
+            </div>
+          </div>
+
+          <div class="account-card">
+            <div class="account-avatar">⌛</div>
+            <div class="account-copy">
+              <div class="account-label">Masa Berlaku Sesi</div>
+              <div class="account-value" id="account-session-expiry">
+                Informasi tidak tersedia
+              </div>
+            </div>
+          </div>
+
+          <div class="account-note">
+            Jaga kerahasiaan PIN pribadi.
+            Akhiri shift setelah selesai bekerja.
+          </div>
+
+          <div class="end-shift-wrap">
+            <button class="btn btn-danger btn-block"
+              id="end-shift-btn" type="button">
+              Akhiri Shift / Logout
+            </button>
+          </div>
+
         </div>
+      </section>
 
-        <div class="settings-card kh-ui-card">
-          <h3>Informasi Aplikasi</h3>
+      <!-- HALAMAN PENGATURAN PRIBADI KASIR -->
+      <section class="dashboard-subpage" id="settings-page" hidden>
 
-          <div class="settings-row">
-            <div>
-              <strong>Dashboard Kasir KopiHub</strong>
-              <small>Versi aplikasi</small>
-            </div>
-            <strong>V9</strong>
+        <button class="auth-back" id="settings-back-btn" type="button">
+          ← Kembali ke Dashboard
+        </button>
+
+        <div class="content-card kh-ui-card">
+
+          <div class="section-heading">
+            <h2 class="kh-ui-title">Pengaturan</h2>
+            <span>Preferensi pribadi kasir</span>
           </div>
 
-          <p>
-            Pengaturan ini hanya berlaku untuk preferensi pribadi kasir.
-            Tidak mengubah identitas kedai, menu, harga, stok, PBJT,
-            biaya layanan, atau akun kasir lainnya.
-          </p>
+          <div class="settings-card kh-ui-card">
+            <h3>Tampilan Aplikasi</h3>
+            <p>Atur tampilan Dashboard Kasir sesuai kenyamanan kamu.</p>
+
+            <div class="settings-row">
+              <div>
+                <strong>Tema Tampilan</strong>
+                <small>Pilih tampilan terang atau gelap.</small>
+              </div>
+
+              <select class="kh-ui-select" id="cashier-theme-setting">
+                <option value="light">Terang</option>
+                <option value="dark">Gelap</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-card kh-ui-card">
+            <h3>Notifikasi</h3>
+            <p>Atur pemberitahuan pesanan masuk pada perangkat ini.</p>
+
+            <div class="settings-row">
+              <div>
+                <strong>Suara Pesanan Masuk</strong>
+                <small>Putar suara ketika ada pesanan baru.</small>
+              </div>
+              <input id="cashier-sound-setting" type="checkbox">
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <strong>Notifikasi Perangkat</strong>
+                <small>
+                  Notifikasi perangkat tersedia pada browser yang mendukungnya.
+                  Di iPhone, diperlukan pemasangan KopiHub ke Layar Utama.
+                </small>
+              </div>
+              <input id="cashier-notification-setting" type="checkbox">
+            </div>
+          </div>
+
+          <div class="settings-card kh-ui-card">
+            <h3>Informasi Aplikasi</h3>
+
+            <div class="settings-row">
+              <div>
+                <strong>Dashboard Kasir KopiHub</strong>
+                <small>Versi aplikasi</small>
+              </div>
+              <strong>V9</strong>
+            </div>
+
+            <p>
+              Pengaturan ini hanya berlaku untuk preferensi pribadi kasir.
+              Tidak mengubah identitas kedai, menu, harga, stok, PBJT,
+              biaya layanan, atau akun kasir lainnya.
+            </p>
+          </div>
+
         </div>
+      </section>
 
-      </div>
-    </section>
+    </main>
 
-  </main>
+    <!-- GLOBAL FOOTER DI DALAM AREA SCROLL -->
+    <div data-kopihub-footer></div>
 
-  <!-- GLOBAL FOOTER KOPIHUB -->
-  <div data-kopihub-footer></div>
-
+  </div>
 </div>
-<!-- AKHIR AREA KHUSUS DASHBOARD KASIR -->
+<!-- AKHIR AREA DASHBOARD KASIR -->
 
 <!-- POS MODAL -->
 <section class="pos-overlay" id="pos-overlay" hidden>
@@ -2674,9 +2722,7 @@ textarea:focus-visible {
     </div>
 
     <div class="pos-section" id="pos-table-section">
-      <label class="pos-label" for="pos-table-number">
-        Nomor Meja *
-      </label>
+      <label class="pos-label" for="pos-table-number">Nomor Meja *</label>
       <input class="form-control kh-ui-input"
         id="pos-table-number" maxlength="30"
         placeholder="Contoh: Meja 01">
@@ -2705,9 +2751,7 @@ textarea:focus-visible {
           <div class="pos-cart-empty">Belum ada menu dipilih.</div>
         </div>
 
-        <!-- RINGKASAN PEMBAYARAN -->
         <div class="pos-summary">
-
           <div class="pos-summary-row">
             <span>Subtotal pesanan</span>
             <strong id="pos-subtotal">Rp0</strong>
@@ -2727,7 +2771,6 @@ textarea:focus-visible {
             PBJT mengikuti tarif kedai atau tarif khusus masing-masing produk.
             Total pembayaran sudah termasuk PBJT.
           </p>
-
         </div>
       </div>
     </div>

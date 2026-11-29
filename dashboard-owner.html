@@ -2963,18 +2963,18 @@ function updateGlobalBackButton() {
     hasPageHistory
   );
 
-  const backButton = document.querySelector(
-    `[data-page-back]`
-  );
+  // PERBARUI SEMUA TOMBOL KEMBALI.
+  document.querySelectorAll("[data-page-back]").forEach(
+    backButton => {
+      backButton.hidden = !canGoBack;
+      backButton.disabled = !canGoBack;
 
-  if (backButton) {
-    backButton.hidden = !canGoBack;
-    backButton.disabled = !canGoBack;
-    backButton.setAttribute(
-      "aria-hidden",
-      String(!canGoBack)
-    );
-  }
+      backButton.setAttribute(
+        "aria-hidden",
+        String(!canGoBack)
+      );
+    }
+  );
 
   window.KopiHubBackButtonState = {
     role: "owner",
@@ -2982,6 +2982,8 @@ function updateGlobalBackButton() {
     canGoBack
   };
 }
+
+
 /* =========================================
    PINDAH HALAMAN UTAMA
    MENGGUNAKAN NAVIGASI GLOBAL
@@ -2992,7 +2994,7 @@ function navigateToPage(pageName, options = {}) {
 
   const previousPage = currentPage;
 
-  // Pindah halaman melalui pengelola navigasi global.
+  // CATAT NAVIGASI HALAMAN.
   if (pageName !== previousPage) {
     ownerNavigation.navigate(
       "owner",
@@ -3003,7 +3005,7 @@ function navigateToPage(pageName, options = {}) {
     );
   }
 
-  // Tampilkan halaman tujuan.
+  // TAMPILKAN HALAMAN TUJUAN.
   Object.entries(pages).forEach(([name, element]) => {
     if (element) {
       element.hidden = name !== pageName;
@@ -3012,7 +3014,7 @@ function navigateToPage(pageName, options = {}) {
 
   currentPage = pageName;
 
-  // Setel panel awal saat memasuki halaman baru.
+  // ATUR PANEL AWAL SAAT MEMASUKI HALAMAN BARU.
   if (pageName !== previousPage) {
     switch (pageName) {
       case "menu":
@@ -3024,7 +3026,7 @@ function navigateToPage(pageName, options = {}) {
 
         showMenuPanel(
           "menu-home-panel",
-          false,
+          true,
           true
         );
         break;
@@ -3073,6 +3075,7 @@ function navigateToPage(pageName, options = {}) {
     }
   }
 
+  updateOwnerStickyTitle();
   updateGlobalBackButton();
 
   if (appScroll) {
@@ -3082,7 +3085,7 @@ function navigateToPage(pageName, options = {}) {
     });
   }
 
-  // Perbarui laporan bila diperlukan.
+  // PERBARUI LAPORAN JIKA DIPERLUKAN.
   if (
     pageName === "laporan" &&
     currentReport === null &&
@@ -3109,6 +3112,7 @@ function goBackPage() {
     !orderDetailPanel.hidden
   ) {
     closeOwnerOrderDetail();
+    updateOwnerStickyTitle();
     updateGlobalBackButton();
     return;
   }
@@ -3168,6 +3172,7 @@ function goBackPage() {
           break;
       }
 
+      updateOwnerStickyTitle();
       updateGlobalBackButton();
       return;
     }
@@ -3190,6 +3195,7 @@ function goBackPage() {
         }
       });
 
+      updateOwnerStickyTitle();
       updateGlobalBackButton();
 
       if (appScroll) {
@@ -3210,8 +3216,10 @@ function goBackPage() {
     });
   }
 
+  updateOwnerStickyTitle();
   updateGlobalBackButton();
 }
+
 
 /* =====================================================
    KOPIHUB — NAVIGASI PANEL TRANSAKSI OWNER
@@ -3266,12 +3274,18 @@ function showTransactionPanel(
 
   const isHome = panelId === "transaction-home-panel";
 
-  if ($("transaction-page-heading")) {
-    $("transaction-page-heading").hidden = !isHome;
+  // JUDUL HALAMAN SELALU DITAMPILKAN.
+  const pageHeading = $("transaction-page-heading");
+
+  if (pageHeading) {
+    pageHeading.hidden = false;
   }
 
-  if ($("transaction-page-description")) {
-    $("transaction-page-description").hidden = !isHome;
+  // DESKRIPSI HANYA DITAMPILKAN DI HALAMAN UTAMA.
+  const pageDescription = $("transaction-page-description");
+
+  if (pageDescription) {
+    pageDescription.hidden = !isHome;
   }
 
   updateOwnerStickyTitle();
@@ -3319,17 +3333,35 @@ $("open-transaction-cashier")?.addEventListener(
    TANPA TOOLBAR PUTIH
 ========================================= */
 
+// TOMBOL KEMBALI DARI HEADER.
 document.addEventListener("kopihub:back", event => {
   if (event.detail?.role !== "owner") return;
 
   goBackPage();
 });
 
+// HEADER SELESAI DIMUAT.
 document.addEventListener("kopihub:header-ready", event => {
   if (event.detail?.role !== "owner") return;
 
   updateOwnerStickyTitle();
   updateGlobalBackButton();
+});
+
+// TOMBOL KEMBALI DI AREA KONTEN.
+document.addEventListener("click", event => {
+  const backButton = event.target.closest(
+    "[data-page-back]"
+  );
+
+  if (!backButton) return;
+
+  if (backButton.disabled || backButton.hidden) {
+    return;
+  }
+
+  event.preventDefault();
+  goBackPage();
 });
 
 
@@ -3343,8 +3375,6 @@ document.querySelectorAll("[data-page]").forEach(button => {
 
     if (pages[targetPage]) {
       navigateToPage(targetPage);
-      updateOwnerStickyTitle();
-      updateGlobalBackButton();
     }
   });
 });
@@ -3401,7 +3431,7 @@ document.addEventListener("click", event => {
 
 
 /* =====================================================
-   KOPIHUB — NAVIGASI PANEL LAPORAN PENJUALAN OWNER
+   KOPIHUB — NAVIGASI PANEL LAPORAN OWNER
    GLOBAL NAVIGATION STANDARD
 ===================================================== */
 
@@ -3463,12 +3493,18 @@ function showReportPanel(
     }
   });
 
-  if ($("report-page-heading")) {
-    $("report-page-heading").hidden = !isHome;
+  // JUDUL HALAMAN SELALU DITAMPILKAN.
+  const pageHeading = $("report-page-heading");
+
+  if (pageHeading) {
+    pageHeading.hidden = false;
   }
 
-  if ($("report-page-description")) {
-    $("report-page-description").hidden = !isHome;
+  // DESKRIPSI HANYA DITAMPILKAN DI HALAMAN UTAMA.
+  const pageDescription = $("report-page-description");
+
+  if (pageDescription) {
+    pageDescription.hidden = !isHome;
   }
 
   updateOwnerStickyTitle();
@@ -3552,14 +3588,21 @@ function showSettingsPanel(
 
   const isHome = panelId === "settings-home-panel";
 
-  if ($("settings-page-heading")) {
-    $("settings-page-heading").hidden = !isHome;
+  // JUDUL HALAMAN SELALU DITAMPILKAN.
+  const pageHeading = $("settings-page-heading");
+
+  if (pageHeading) {
+    pageHeading.hidden = false;
   }
 
-  if ($("settings-page-description")) {
-    $("settings-page-description").hidden = !isHome;
+  // DESKRIPSI HANYA DITAMPILKAN DI HALAMAN UTAMA.
+  const pageDescription = $("settings-page-description");
+
+  if (pageDescription) {
+    pageDescription.hidden = !isHome;
   }
 
+  // PEMUATAN DATA PENGATURAN.
   if (panelId === "manajemen-kasir" && selectedShop()) {
     loadCashierStaff();
   }
@@ -3585,6 +3628,7 @@ function showSettingsPanel(
     });
   }
 }
+
 
 /* TAB IDENTITAS KEDAI */
 

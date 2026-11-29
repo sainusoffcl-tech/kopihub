@@ -2008,12 +2008,32 @@ main,
 }
 /* =====================================
    PENYERAGAMAN KARTU GLOBAL ADMIN
+   STANDAR FINAL KOPIHUB
 ===================================== */
 
+/* TOKEN GLOBAL */
+:root {
+  --kh-card-gap: 16px;
+  --kh-card-padding: 20px;
+  --kh-card-radius: 16px;
+}
+
+/* STANDAR MOBILE */
+@media (max-width: 600px) {
+  :root {
+    --kh-card-gap: 12px;
+    --kh-card-padding: 16px;
+    --kh-card-radius: 12px;
+  }
+}
+
+/* SEMUA KARTU UTAMA */
 .card,
 .panel,
+.dashboard-shop-panel,
 .dashboard-detail-card,
 .settings-card,
+#commission-section > .panel,
 #commission-section .summary-card,
 #platform-transactions-section .pt-summary-card,
 #platform-transactions-section .pt-action-card,
@@ -2022,14 +2042,71 @@ main,
 #platform-transactions-section .pt-transaction-card {
   padding: var(--kh-card-padding);
   border-radius: var(--kh-card-radius);
+  box-sizing: border-box;
 }
 
-/* Jarak antar kartu */
+/* KARTU UTAMA KOMISI */
+#commission-section > .panel {
+  margin: 0 0 var(--kh-card-gap);
+}
+
+#commission-section > .panel:last-child {
+  margin-bottom: 0;
+}
+
+/* KARTU RINGKASAN KOMISI */
+#commission-section .summary-card:first-child {
+  padding: var(--kh-card-padding);
+}
+
+/* JARAK ANTAR KARTU */
 .stats,
 #commission-section .summary-grid,
 #platform-transactions-section .pt-summary-grid,
 #platform-transactions-section .pt-transactions-list {
   gap: var(--kh-card-gap);
+}
+
+/* JARAK KARTU DETAIL */
+.dashboard-detail-card {
+  margin-top: var(--kh-card-gap);
+}
+
+/* JARAK BAGIAN TRANSAKSI PLATFORM */
+#platform-transactions-section:not([hidden]) {
+  gap: var(--kh-card-gap);
+}
+
+/* JARAK ANTAR PANEL TRANSAKSI */
+#platform-transactions-section .pt-transactions-list {
+  gap: var(--kh-card-gap);
+}
+
+/* PENYESUAIAN MOBILE */
+@media (max-width: 600px) {
+  .stats .card,
+  .dashboard-shop-panel,
+  .dashboard-detail-card,
+  .settings-card,
+  #commission-section > .panel,
+  #commission-section .summary-card,
+  #commission-section .summary-card:first-child,
+  #platform-transactions-section .pt-summary-card,
+  #platform-transactions-section .pt-action-card,
+  #platform-transactions-section #pt-outflow-form,
+  #platform-transactions-section .pt-filter-card,
+  #platform-transactions-section .pt-transaction-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  #commission-section > .panel {
+    margin-bottom: 12px;
+  }
+
+  #commission-section > .panel:last-child {
+    margin-bottom: 0;
+  }
 }
 </style>
 </head>

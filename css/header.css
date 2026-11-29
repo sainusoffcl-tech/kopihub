@@ -1,13 +1,12 @@
-
 /* =========================================================
    KOPIHUB — GLOBAL HEADER & TOOLBAR
    Versi: 2.0.0
 
    TERINTEGRASI DENGAN:
-   css/design-system.css v1.8.0
-   js/header.js v1.9.0
-
-   SUMBER STANDAR VISUAL GLOBAL KOPIHUB
+   - css/design-system.css v1.8.0
+   - js/header.js v2.0.0
+   - js/navigation.js v1.1.0
+   - components/header.html v1.3.0
 
    CAKUPAN GLOBAL:
    - Dashboard Admin
@@ -20,6 +19,7 @@
 
    TANGGUNG JAWAB:
    - Struktur visual Header global
+   - Header sticky
    - Dimensi Header 88px
    - Safe area atas iPhone
    - Identitas teks KopiHub
@@ -44,10 +44,13 @@
 
 /* =========================================================
    1. GLOBAL HEADER WRAPPER
+
+   Header dan Toolbar menjadi satu kesatuan sticky.
 ========================================================= */
 
 .kh-global-header {
-  position: relative;
+  position: sticky;
+  top: 0;
 
   display: block;
 
@@ -550,7 +553,10 @@
   margin: 0;
   padding: 0;
 
-  background: var(--kh-header-menu-overlay, var(--kh-color-overlay, rgba(10, 25, 17, 0.56)));
+  background: var(
+    --kh-header-menu-overlay,
+    var(--kh-color-overlay, rgba(10, 25, 17, 0.56))
+  );
 
   opacity: 0;
   visibility: hidden;
@@ -611,10 +617,20 @@
   overflow-x: hidden;
   overflow-y: auto;
 
-  background: var(--kh-header-menu-background, var(--kh-color-surface, #FFFFFF));
-  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
+  background: var(
+    --kh-header-menu-background,
+    var(--kh-color-surface, #FFFFFF)
+  );
 
-  box-shadow: var(--kh-shadow-lg, 0 12px 32px rgba(18, 59, 44, 0.12));
+  color: var(
+    --kh-header-menu-text,
+    var(--kh-color-text, #26372D)
+  );
+
+  box-shadow: var(
+    --kh-shadow-lg,
+    0 12px 32px rgba(18, 59, 44, 0.12)
+  );
 
   transform: translateX(100%);
   visibility: hidden;
@@ -652,7 +668,10 @@
 
   border-radius: var(--kh-radius-pill, 999px);
 
-  background: var(--kh-header-menu-border, var(--kh-color-border, #E5E8DF));
+  background: var(
+    --kh-header-menu-border,
+    var(--kh-color-border, #E5E8DF)
+  );
 }
 
 
@@ -684,7 +703,10 @@
 
   margin: 0 0 5px;
 
-  color: var(--kh-header-menu-muted, var(--kh-color-text-muted, #788278));
+  color: var(
+    --kh-header-menu-muted,
+    var(--kh-color-text-muted, #788278)
+  );
 
   font-family: var(--kh-font-family);
   font-size: 11px;
@@ -697,7 +719,10 @@
   margin: 0;
   padding: 0;
 
-  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
+  color: var(
+    --kh-header-menu-text,
+    var(--kh-color-text, #26372D)
+  );
 
   font-family: var(--kh-font-family);
   font-size: var(--kh-header-menu-title-size, 18px);
@@ -729,7 +754,10 @@
   border-radius: 10px;
 
   background: var(--kh-color-background, #FAF9F5);
-  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
+  color: var(
+    --kh-header-menu-text,
+    var(--kh-color-text, #26372D)
+  );
 
   cursor: pointer;
 
@@ -790,8 +818,15 @@
   border: 0;
   border-radius: var(--kh-header-menu-item-radius, 12px);
 
-  background: var(--kh-header-menu-item-background, var(--kh-color-surface, #FFFFFF));
-  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
+  background: var(
+    --kh-header-menu-item-background,
+    var(--kh-color-surface, #FFFFFF)
+  );
+
+  color: var(
+    --kh-header-menu-text,
+    var(--kh-color-text, #26372D)
+  );
 
   font-family: var(--kh-font-family);
   font-size: var(--kh-font-size-sm, 13px);
@@ -813,13 +848,25 @@
 
 .kh-header-menu-item:hover,
 .kh-header-menu-item:focus-visible {
-  background: var(--kh-header-menu-item-hover, var(--kh-color-surface-hover, #F5F6F2));
+  background: var(
+    --kh-header-menu-item-hover,
+    var(--kh-color-surface-hover, #F5F6F2)
+  );
 }
 
 .kh-header-menu-item:active,
 .kh-header-menu-item.kh-active,
 .kh-header-menu-item[aria-current="page"] {
-  background: var(--kh-header-menu-item-active, var(--kh-color-surface-muted, #EDF2E9));
+  background: var(
+    --kh-header-menu-item-active,
+    var(--kh-color-surface-muted, #EDF2E9)
+  );
+}
+
+.kh-header-menu-item:disabled,
+.kh-header-menu-item.kh-menu-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 
@@ -869,7 +916,10 @@
 
   min-width: 0;
 
-  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
+  color: var(
+    --kh-header-menu-text,
+    var(--kh-color-text, #26372D)
+  );
 
   font-size: var(--kh-font-size-md, 14px);
   font-weight: var(--kh-font-weight-semibold, 600);
@@ -884,7 +934,10 @@
 
   min-width: 0;
 
-  color: var(--kh-header-menu-muted, var(--kh-color-text-muted, #788278));
+  color: var(
+    --kh-header-menu-muted,
+    var(--kh-color-text-muted, #788278)
+  );
 
   font-size: var(--kh-header-menu-description-size, 11px);
   font-weight: var(--kh-font-weight-normal, 400);
@@ -931,9 +984,15 @@
   margin: 0;
   padding: 18px;
 
-  border-top: 1px solid var(--kh-header-menu-border, var(--kh-color-border, #E5E8DF));
+  border-top: 1px solid var(
+    --kh-header-menu-border,
+    var(--kh-color-border, #E5E8DF)
+  );
 
-  color: var(--kh-header-menu-muted, var(--kh-color-text-muted, #788278));
+  color: var(
+    --kh-header-menu-muted,
+    var(--kh-color-text-muted, #788278)
+  );
 
   font-family: var(--kh-font-family);
   font-size: 11px;
@@ -946,7 +1005,17 @@
 
 
 /* =========================================================
-   21. DARK MODE
+   21. MENU OPEN — BODY
+========================================================= */
+
+body.kh-header-menu-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+
+/* =========================================================
+   22. DARK MODE
 ========================================================= */
 
 html[data-theme="dark"] .kh-global-header,
@@ -1059,7 +1128,7 @@ body.dark-mode .kh-header-menu-footer {
 
 
 /* =========================================================
-   22. ACCESSIBILITY — FOCUS
+   23. ACCESSIBILITY — FOCUS
 ========================================================= */
 
 .kh-header-menu-button:focus-visible,
@@ -1072,7 +1141,7 @@ body.dark-mode .kh-header-menu-footer {
 
 
 /* =========================================================
-   23. RESPONSIVE — IPHONE & MOBILE
+   24. RESPONSIVE — IPHONE & MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -1122,7 +1191,7 @@ body.dark-mode .kh-header-menu-footer {
 
 
 /* =========================================================
-   24. RESPONSIVE — LAYAR SANGAT KECIL
+   25. RESPONSIVE — LAYAR SANGAT KECIL
 ========================================================= */
 
 @media (max-width: 360px) {
@@ -1151,7 +1220,7 @@ body.dark-mode .kh-header-menu-footer {
 
 
 /* =========================================================
-   25. REDUCED MOTION
+   26. REDUCED MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1168,11 +1237,8 @@ body.dark-mode .kh-header-menu-footer {
    SELESAI
    KOPIHUB GLOBAL HEADER & TOOLBAR v2.0.0
 
-   TERINTEGRASI DENGAN:
-   css/design-system.css v1.8.0
-   js/header.js v1.9.0
-
    STANDAR GLOBAL:
+   - Header sticky
    - Header 88px + safe area
    - Identitas teks KopiHub
    - Kopi putih, Hub oranye
@@ -1183,7 +1249,7 @@ body.dark-mode .kh-header-menu-footer {
    - Hamburger kanan
    - Menu navigasi global
    - Overlay
-   - Keranjang pelanggan
+   - Dukungan keranjang pelanggan
    - Dark mode
    - Responsif
 

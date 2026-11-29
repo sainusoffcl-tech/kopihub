@@ -1,7 +1,7 @@
 
 <!-- =========================================================
      KOPIHUB — GLOBAL HEADER COMPONENT
-     Versi: 1.1.0
+     Versi: 1.2.0
 
      Digunakan secara global oleh:
      - Dashboard Admin
@@ -11,18 +11,13 @@
      - Checkout
      - Halaman publik
 
-     Struktur:
-     1. Header identitas KopiHub / kedai
-     2. Toolbar halaman
-     3. Overlay navigasi
-     4. Menu navigasi
-
-     Catatan:
-     - Identitas dan nama kedai diatur oleh header.js.
-     - Tombol profil kedai hanya ditampilkan sesuai peran.
-     - Tombol kembali dikendalikan oleh header.js.
-     - Judul toolbar diatur oleh halaman/header.js.
-     - Struktur atribut data-kh dipertahankan.
+     ATURAN IDENTITAS GLOBAL:
+     - Header hanya menggunakan wordmark teks KopiHub.
+     - Kopi berwarna putih.
+     - Hub berwarna oranye.
+     - Tidak menampilkan logo foto resmi KopiHub.
+     - Tidak menampilkan foto/logo kedai.
+     - Logo foto resmi KopiHub hanya ditempatkan di Footer.
 ========================================================= -->
 
 <div class="kh-global-header" data-kh-header-root>
@@ -30,51 +25,9 @@
   <!-- HEADER UTAMA -->
   <header class="kh-header-bar" data-kh-header-bar>
 
-    <!-- IDENTITAS -->
+    <!-- IDENTITAS TEKS KOPIHUB -->
     <div class="kh-header-identity" data-kh-header-identity>
 
-      <!-- PROFIL / LOGO KEDAI -->
-      <button
-        class="kh-header-profile-button"
-        type="button"
-        data-kh-profile-open
-        aria-label="Identitas Kedai"
-        title="Identitas Kedai"
-        hidden
-      >
-        <img
-          class="kh-header-profile-image"
-          data-kh-shop-logo
-          src=""
-          alt="Foto profil kedai"
-          hidden
-        >
-
-        <span
-          class="kh-header-profile-fallback"
-          data-kh-shop-logo-fallback
-          aria-hidden="true"
-        >
-          <i data-lucide="store"></i>
-        </span>
-      </button>
-
-      <!-- LOGO RESMI KOPIHUB -->
-      <img
-        class="kh-header-logo"
-        data-kh-logo
-        src=""
-        alt="Logo resmi KopiHub"
-        hidden
-      >
-
-      <div
-        class="kh-header-logo-fallback"
-        data-kh-logo-fallback
-        aria-hidden="true"
-      >KH</div>
-
-      <!-- NAMA DAN IDENTITAS PLATFORM -->
       <div class="kh-header-brand">
 
         <div class="kh-header-identity-line">

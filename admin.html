@@ -6587,13 +6587,27 @@ async function showAdminProfile() {
   }
 }
 
-document
-  .getElementById("admin-profile-button")
-  ?.addEventListener(
-    "click",
-    showAdminProfile
-  );
+/* =========================================
+   EVENT TOMBOL PROFIL ADMIN
+   MENDUKUNG HEADER DINAMIS
+========================================= */
 
+document.addEventListener(
+  "click",
+  event => {
+    const profileButton =
+      event.target instanceof Element
+        ? event.target.closest(
+            "#admin-profile-button"
+          )
+        : null;
+
+    if (!profileButton) return;
+
+    event.preventDefault();
+    showAdminProfile();
+  }
+);
 /* =========================================
    PENGGUNA & AKSES
    TAMPILAN BACA SAJA

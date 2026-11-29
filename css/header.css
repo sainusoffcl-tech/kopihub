@@ -1,24 +1,115 @@
 
 /* =========================================================
-   KOPIHUB GLOBAL HEADER & TOOLBAR
-   Versi: 1.7.0
+   KOPIHUB — GLOBAL HEADER & TOOLBAR
+   Versi: 1.8.0
 
-   Terintegrasi dengan:
-   css/design-system.css v1.6.0
+   TERINTEGRASI DENGAN:
+   css/design-system.css v1.7.0
+
+   SUMBER STANDAR VISUAL GLOBAL KOPIHUB
 
    TANGGUNG JAWAB:
-   - Identitas header global
+   - Struktur visual Header global
+   - Dimensi Header
+   - Safe area atas iPhone
+   - Identitas teks KopiHub
+   - Identitas Admin / Kedai
+   - Tagline
    - Tombol hamburger
    - Toolbar global
    - Tombol kembali
-   - Judul toolbar
-   - Tombol keranjang pelanggan
-   - Konsistensi ukuran dan warna
+   - Judul Toolbar
+   - Tombol keranjang
+   - Overlay menu global
+
+   TIDAK MENGATUR:
+   - Layout dashboard tertentu
+   - Data
+   - Transaksi
+   - Fungsi JavaScript
+   - Scroll khusus halaman
 ========================================================= */
 
 
 /* =========================================================
-   1. IDENTITAS HEADER
+   1. GLOBAL HEADER WRAPPER
+========================================================= */
+
+.kh-global-header {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  z-index: var(--kh-z-header, 1000);
+
+  background: var(--kh-header-background, #123B2C);
+}
+
+
+/* =========================================================
+   2. HEADER BAR
+
+   Tinggi visual:
+   88px + safe area atas iPhone.
+
+   Safe area berada di bagian atas Header.
+========================================================= */
+
+.kh-header-bar {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  height: calc(
+    var(--kh-header-height, 88px) +
+    var(--kh-safe-area-top, 0px)
+  );
+
+  min-width: 0;
+
+  margin: 0;
+  padding:
+    var(--kh-safe-area-top, 0px)
+    var(--kh-page-gutter, 18px)
+    0;
+
+  box-sizing: border-box;
+
+  background: var(--kh-header-background, #123B2C);
+  color: var(--kh-header-text-color, #FFFFFF);
+}
+
+
+/* =========================================================
+   3. HEADER IDENTITY CONTAINER
+========================================================= */
+
+.kh-header-identity {
+  display: flex;
+  align-items: center;
+
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   4. IDENTITAS KOPIHUB
 ========================================================= */
 
 .kh-header-brand {
@@ -27,6 +118,7 @@
   justify-content: center;
 
   min-width: 0;
+
   gap: 3px;
 
   font-family: var(--kh-font-family);
@@ -37,7 +129,10 @@
   align-items: center;
 
   gap: 0;
+
   min-width: 0;
+
+  overflow: hidden;
 
   white-space: nowrap;
 }
@@ -53,6 +148,7 @@
   font-weight: var(--kh-header-brand-font-weight, 700);
 
   line-height: 1.05;
+
   white-space: nowrap;
 }
 
@@ -73,13 +169,17 @@
 
   font-size: 17px;
   font-weight: var(--kh-font-weight-normal, 400);
+
   line-height: 1;
 }
 
 .kh-header-identity-name {
   display: block;
 
+  flex: 0 1 auto;
+
   min-width: 0;
+
   overflow: hidden;
 
   color: var(--kh-header-text-color, #FFFFFF);
@@ -98,6 +198,7 @@
   display: block;
 
   min-width: 0;
+
   overflow: hidden;
 
   color: var(--kh-header-text-color, #FFFFFF);
@@ -113,7 +214,12 @@
   white-space: nowrap;
 }
 
-/* Elemen identitas lama tidak digunakan lagi */
+
+/* =========================================================
+   5. KOMPATIBILITAS IDENTITAS LAMA
+
+   Logo foto tidak digunakan pada Header.
+========================================================= */
 
 .kh-header-shop-name,
 .kh-header-role {
@@ -122,7 +228,7 @@
 
 
 /* =========================================================
-   2. TOMBOL HAMBURGER HEADER
+   6. HEADER ACTIONS
 ========================================================= */
 
 .kh-header-actions {
@@ -135,6 +241,11 @@
   margin-left: auto;
 }
 
+
+/* =========================================================
+   7. HAMBURGER BUTTON
+========================================================= */
+
 .kh-header-menu-button {
   display: grid;
   place-items: center;
@@ -144,6 +255,7 @@
   width: var(--kh-header-menu-button-size, 36px);
   height: var(--kh-header-menu-button-size, 36px);
 
+  margin: 0;
   padding: 0;
 
   border: 0;
@@ -169,7 +281,7 @@
 
 
 /* =========================================================
-   3. GLOBAL TOOLBAR
+   8. GLOBAL TOOLBAR
 ========================================================= */
 
 .kh-global-toolbar {
@@ -185,15 +297,15 @@
   min-width: 0;
 
   min-height: var(--kh-toolbar-height, 44px);
+  height: var(--kh-toolbar-height, 44px);
+
+  margin: 0;
 
   padding:
-    var(--kh-toolbar-padding-y, 8px)
+    0
     var(--kh-toolbar-padding-x, 16px);
 
   gap: var(--kh-toolbar-icon-gap, 8px);
-
-  background: var(--kh-toolbar-background, #FFFFFF);
-  color: var(--kh-toolbar-text, #123B2C);
 
   border: 0;
 
@@ -202,6 +314,9 @@
     var(--kh-toolbar-radius-top-right, 0px)
     var(--kh-toolbar-radius-bottom-right, 10px)
     var(--kh-toolbar-radius-bottom-left, 10px);
+
+  background: var(--kh-toolbar-background, #FFFFFF);
+  color: var(--kh-toolbar-text, #123B2C);
 
   font-family: var(--kh-font-family);
 
@@ -212,7 +327,7 @@
 
 
 /* =========================================================
-   3A. TOMBOL KEMBALI
+   9. TOOLBAR BACK BUTTON
 ========================================================= */
 
 .kh-toolbar-back {
@@ -226,6 +341,7 @@
 
   min-height: 36px;
 
+  margin: 0;
   padding: 0;
 
   border: 0;
@@ -266,7 +382,9 @@
 
 
 /* =========================================================
-   3B. JUDUL TOOLBAR
+   10. TOOLBAR TITLE
+
+   Judul selalu didorong ke kanan oleh flex.
 ========================================================= */
 
 .kh-toolbar-title {
@@ -297,9 +415,7 @@
 
 
 /* =========================================================
-   4. TOMBOL KERANJANG — MENU PELANGGAN
-
-   Ukuran dan area sentuh sama dengan hamburger.
+   11. CUSTOMER CART BUTTON
 ========================================================= */
 
 .kh-cart-toolbar-button {
@@ -343,7 +459,7 @@
 
 
 /* =========================================================
-   4A. JUMLAH ITEM KERANJANG
+   12. CART ITEM COUNTER
 ========================================================= */
 
 .kh-cart-toolbar-count {
@@ -377,9 +493,113 @@
 
 
 /* =========================================================
-   5. DARK MODE
-   Mengikuti token global design-system.css.
+   13. MENU OVERLAY
 ========================================================= */
+
+.kh-header-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: var(--kh-z-overlay, 1100);
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+
+  background: var(--kh-color-overlay, rgba(10, 25, 17, 0.56));
+
+  opacity: 0;
+  visibility: hidden;
+
+  pointer-events: none;
+
+  transition:
+    opacity var(--kh-transition-normal, 0.2s ease),
+    visibility var(--kh-transition-normal, 0.2s ease);
+}
+
+.kh-header-overlay.kh-active,
+.kh-header-overlay.active,
+.kh-header-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+
+  pointer-events: auto;
+}
+
+
+/* =========================================================
+   14. GLOBAL HEADER MENU
+========================================================= */
+
+.kh-header-menu {
+  position: fixed;
+
+  top: 0;
+  right: 0;
+  bottom: 0;
+
+  z-index: calc(var(--kh-z-overlay, 1100) + 1);
+
+  display: flex;
+  flex-direction: column;
+
+  width: min(320px, 85vw);
+  max-width: 100%;
+
+  height: 100%;
+  height: 100dvh;
+
+  min-width: 0;
+
+  padding:
+    var(--kh-safe-area-top, 0px)
+    0
+    var(--kh-safe-area-bottom, 0px);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  background: var(--kh-color-surface, #FFFFFF);
+  color: var(--kh-color-text, #26372D);
+
+  box-shadow: var(--kh-shadow-lg, 0 12px 32px rgba(18, 59, 44, 0.12));
+
+  transform: translateX(100%);
+  visibility: hidden;
+
+  transition:
+    transform var(--kh-transition-normal, 0.2s ease),
+    visibility var(--kh-transition-normal, 0.2s ease);
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.kh-header-menu.kh-active,
+.kh-header-menu.active,
+.kh-header-menu.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+
+/* =========================================================
+   15. DARK MODE
+========================================================= */
+
+html[data-theme="dark"] .kh-global-header,
+body.dark-mode .kh-global-header {
+  background: var(--kh-header-background, #123B2C);
+}
+
+html[data-theme="dark"] .kh-header-bar,
+body.dark-mode .kh-header-bar {
+  background: var(--kh-header-background, #123B2C);
+  color: var(--kh-header-text-color, #FFFFFF);
+}
 
 html[data-theme="dark"] .kh-global-toolbar,
 body.dark-mode .kh-global-toolbar {
@@ -402,9 +622,15 @@ body.dark-mode .kh-cart-toolbar-button {
   color: var(--kh-toolbar-text, #F1F4EF);
 }
 
+html[data-theme="dark"] .kh-header-menu,
+body.dark-mode .kh-header-menu {
+  background: var(--kh-color-surface, #17231C);
+  color: var(--kh-color-text, #F1F4EF);
+}
+
 
 /* =========================================================
-   6. ACCESSIBILITY — FOCUS
+   16. ACCESSIBILITY — FOCUS
 ========================================================= */
 
 .kh-header-menu-button:focus-visible,
@@ -416,10 +642,14 @@ body.dark-mode .kh-cart-toolbar-button {
 
 
 /* =========================================================
-   7. RESPONSIVE — IPHONE
+   17. RESPONSIVE — IPHONE
 ========================================================= */
 
 @media (max-width: 480px) {
+  .kh-header-bar {
+    padding-right: var(--kh-page-gutter, 18px);
+    padding-left: var(--kh-page-gutter, 18px);
+  }
 
   .kh-header-identity-line {
     gap: 0;
@@ -442,32 +672,53 @@ body.dark-mode .kh-cart-toolbar-button {
     font-size: var(--kh-font-size-sm, 13px);
   }
 
+  .kh-global-toolbar {
+    padding-right: var(--kh-toolbar-padding-x, 16px);
+    padding-left: var(--kh-toolbar-padding-x, 16px);
+  }
+}
+
+
+/* =========================================================
+   18. REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-header-overlay,
+  .kh-header-menu {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 
 /* =========================================================
    SELESAI
-   KOPIHUB GLOBAL HEADER & TOOLBAR v1.7.0
+   KOPIHUB GLOBAL HEADER & TOOLBAR v1.8.0
 
    TERINTEGRASI DENGAN:
-   css/design-system.css v1.6.0
+   css/design-system.css v1.7.0
 
    FILE INI BERTANGGUNG JAWAB ATAS:
-   - Identitas visual header
+   - Struktur visual Header
+   - Dimensi Header global 88px
+   - Safe area iPhone
+   - Identitas teks KopiHub
+   - Identitas konteks Admin/Kedai
+   - Tagline
    - Tombol hamburger
-   - Tampilan toolbar global
-   - Tombol kembali
-   - Judul toolbar
-   - Tombol keranjang pelanggan
-   - Konsistensi warna dan tipografi
-   - Radius toolbar
-   - Dukungan Mode Gelap
+   - Toolbar global
+   - Tombol Kembali
+   - Judul Toolbar rata kanan
+   - Keranjang pelanggan
+   - Overlay
+   - Menu global
+   - Mode Gelap
+   - Responsivitas
 
    BUKAN TANGGUNG JAWAB FILE INI:
-   - Struktur HTML header
-   - Pengelolaan menu JavaScript
-   - Navigasi halaman
-   - Pengaturan data dan transaksi
-   - Scroll khusus halaman
-   - Posisi layout setiap halaman
+   - Layout dashboard tertentu
+   - Data
+   - Transaksi
+   - JavaScript
+   - Pengaturan scroll halaman
 ========================================================= */

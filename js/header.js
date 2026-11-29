@@ -1,9 +1,10 @@
+
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.1.0
+   Versi: 2.2.0
 
    TERINTEGRASI DENGAN:
-   - js/navigation.js v1.1.0
+   - js/navigation.js v1.2.0
    - components/header.html v1.4.0
    - css/header.css v2.1.0
    - css/design-system.css v1.8.0
@@ -28,11 +29,12 @@
 
    STANDAR GLOBAL:
    - Header sticky.
-   - Header tetap menggunakan identitas teks KopiHub.
+   - Identitas teks KopiHub.
    - Kopi putih dan Hub oranye.
    - Hamburger berada di kanan.
+   - Tidak menggunakan logo kedai.
    - Tidak menggunakan Toolbar global.
-   - Tombol Kembali dikelola secara mandiri oleh halaman.
+   - Tombol Kembali berada di area konten halaman.
 
    TIDAK MENGUBAH:
    - Autentikasi
@@ -45,7 +47,7 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.1.0";
+  const HEADER_VERSION = "2.2.0";
   const CSS_VERSION = "2.1.0";
 
   const BASE_PATH = "/kopihub/";
@@ -67,9 +69,6 @@
 
   window.KopiHubOwnerShopName =
     window.KopiHubOwnerShopName || "";
-
-  window.KopiHubOwnerShopLogo =
-    window.KopiHubOwnerShopLogo || "";
 
   window.KopiHubShopName =
     window.KopiHubShopName ||
@@ -339,7 +338,7 @@
 
     const value = String(
       role || "customer"
-    ).toLowerCase();
+    ).trim().toLowerCase();
 
     return ROLE_CONFIG[value]
       ? value
@@ -484,12 +483,24 @@
      IDENTITAS DAN TAGLINE GLOBAL
   ===================================================== */
 
-  function getShopName() {
+  function getShopName(role = null) {
+
+    const key = role
+      ? normalizeRole(role)
+      : null;
+
+    if (key === "owner") {
+
+      return String(
+        window.KopiHubOwnerShopName ||
+        window.KopiHubShopName ||
+        ""
+      ).trim();
+
+    }
 
     return String(
-      window.KopiHubShopName ||
-      window.KopiHubOwnerShopName ||
-      ""
+      window.KopiHubShopName || ""
     ).trim();
 
   }
@@ -498,7 +509,7 @@
   function applyIdentity(
     root,
     role,
-    shopName = getShopName()
+    shopName = getShopName(role)
   ) {
 
     if (!root) return;
@@ -561,15 +572,21 @@
       value || ""
     ).trim();
 
+    const key = role
+      ? normalizeRole(role)
+      : null;
+
     window.KopiHubShopName = name;
 
-    window.KopiHubOwnerShopName = name;
+    if (key === "owner") {
+      window.KopiHubOwnerShopName = name;
+    }
 
     if (root) {
 
       applyIdentity(
         root,
-        normalizeRole(role),
+        key || "customer",
         name
       );
 
@@ -590,8 +607,8 @@
           getPlaceholderRole(placeholder);
 
         if (
-          role &&
-          normalizeRole(role) !== targetRole
+          key &&
+          key !== targetRole
         ) {
           return;
         }
@@ -599,7 +616,7 @@
         applyIdentity(
           targetRoot,
           targetRole,
-          name
+          getShopName(targetRole)
         );
 
       });
@@ -938,12 +955,11 @@
       typeof window.KopiHubNavigation.navigate === "function"
     ) {
 
-      window.KopiHubNavigation.navigate(
-        role,
-        page
-      );
-
-      navigationManaged = true;
+      navigationManaged =
+        window.KopiHubNavigation.navigate(
+          role,
+          page
+        ) !== false;
 
     }
 
@@ -961,14 +977,16 @@
 
 
   /* =====================================================
-     NAVIGASI KEMBALI MANDIRI
+     NAVIGASI KEMBALI GLOBAL
 
-     Tidak bergantung pada Toolbar.
-     Dapat digunakan oleh tombol Kembali
-     yang ditempatkan di area konten halaman.
+     PRIORITAS:
+     1. Kembali ke panel/submenu sebelumnya.
+     2. Kembali ke halaman sebelumnya.
+
+     Tidak menggunakan Toolbar.
   ===================================================== */
 
-  function handleBack(role) {
+  function handleBack(role, group = null) {
 
     role = normalizeRole(role);
 
@@ -977,29 +995,54 @@
 
     if (
       navigation &&
-      typeof navigation.backPage === "function"
+      typeof navigation.back === "function"
     ) {
 
-      const previousPage =
-        navigation.backPage(role);
+      const result = navigation.back(
+        role,
+        group
+      );
 
-      if (
-        previousPage !== null &&
-        previousPage !== undefined
-      ) {
+      if (result) {
+
+        const detail = {
+          role,
+          level: result.level,
+          navigationManaged: true,
+          result
+        };
+
+        if (result.level === "panel") {
+
+          detail.group = result.group;
+          detail.previousPanel = result.previousPanel;
+          detail.panel = result.panel;
+
+        } else if (result.level === "page") {
+
+          detail.previousPage = result.previousPage;
+          detail.page = result.page;
+
+        }
 
         dispatchDocumentEvent(
           "kopihub:back",
-          {
-            role,
-            previousPage,
-            navigationManaged: true
-          }
+          detail
         );
+
+        return result;
 
       }
 
-      return;
+      dispatchDocumentEvent(
+        "kopihub:back-unavailable",
+        {
+          role,
+          navigationManaged: true
+        }
+      );
+
+      return null;
 
     }
 
@@ -1010,6 +1053,8 @@
         navigationManaged: false
       }
     );
+
+    return null;
 
   }
 
@@ -1174,7 +1219,8 @@
 
       applyIdentity(
         root,
-        role
+        role,
+        getShopName(role)
       );
 
       bindEvents(
@@ -1225,6 +1271,8 @@
   function start() {
 
     bindGlobalIdentityEvents();
+
+    loadStylesheet();
 
     document
       .querySelectorAll(HEADER_SELECTOR)
@@ -1287,34 +1335,11 @@
 
     setShopName(name, role = null) {
 
-      const value = String(
-        name || ""
-      ).trim();
-
-      window.KopiHubShopName = value;
-
-      window.KopiHubOwnerShopName = value;
-
       setShopName(
         null,
-        value,
+        name,
         role
       );
-
-    },
-
-
-    /* KOMPATIBILITAS LOGO KEDAI */
-
-    setShopLogo(url) {
-
-      /*
-        Disimpan untuk kompatibilitas halaman lama.
-        Foto/logo kedai tidak ditampilkan di Header.
-      */
-
-      window.KopiHubOwnerShopLogo =
-        String(url || "");
 
     },
 
@@ -1325,7 +1350,7 @@
 
       document
         .querySelectorAll(ROOT_SELECTOR)
-        .forEach(refreshIcons);
+        .forEach(root => refreshIcons(root));
 
     },
 
@@ -1369,7 +1394,7 @@
 
     /* KEMBALI MELALUI NAVIGASI GLOBAL */
 
-    back(role = null) {
+    back(role = null, group = null) {
 
       const placeholder = document.querySelector(
         HEADER_SELECTOR
@@ -1381,10 +1406,19 @@
         "customer"
       );
 
-      handleBack(targetRole);
+      return handleBack(
+        targetRole,
+        group
+      );
 
     }
 
   };
+
+
+  console.info(
+    "[KopiHub Header] Header global siap.",
+    HEADER_VERSION
+  );
 
 })();

@@ -2006,7 +2006,31 @@ main,
     text-align: left;
   }
 }
+/* =====================================
+   PENYERAGAMAN KARTU GLOBAL ADMIN
+===================================== */
 
+.card,
+.panel,
+.dashboard-detail-card,
+.settings-card,
+#commission-section .summary-card,
+#platform-transactions-section .pt-summary-card,
+#platform-transactions-section .pt-action-card,
+#platform-transactions-section #pt-outflow-form,
+#platform-transactions-section .pt-filter-card,
+#platform-transactions-section .pt-transaction-card {
+  padding: var(--kh-card-padding);
+  border-radius: var(--kh-card-radius);
+}
+
+/* Jarak antar kartu */
+.stats,
+#commission-section .summary-grid,
+#platform-transactions-section .pt-summary-grid,
+#platform-transactions-section .pt-transactions-list {
+  gap: var(--kh-card-gap);
+}
 </style>
 </head>
 
@@ -6843,13 +6867,6 @@ document.getElementById("reload-users")
     loadUsers
   );
 
-<!-- =====================================
-     MULAI APLIKASI
-===================================== -->
-
-<script>
-  refreshIcons();
-  initAdmin();
 </script>
 
 <!-- GLOBAL HEADER KOPIHUB -->
@@ -6857,6 +6874,12 @@ document.getElementById("reload-users")
 
 <!-- GLOBAL FOOTER KOPIHUB -->
 <script src="/kopihub/js/footer.js"></script>
+
+<!-- MULAI APLIKASI -->
+<script>
+  refreshIcons();
+  initAdmin();
+</script>
 
 </body>
 </html>

@@ -1,26 +1,36 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER & TOOLBAR
-   Versi: 1.8.0
+   Versi: 1.9.0
 
    TERINTEGRASI DENGAN:
    css/design-system.css v1.7.0
 
    SUMBER STANDAR VISUAL GLOBAL KOPIHUB
 
+   CAKUPAN GLOBAL:
+   - Dashboard Admin
+   - Dashboard Owner
+   - Dashboard Kasir
+   - Menu Pelanggan
+   - Checkout
+   - Halaman publik
+   - Seluruh submenu dan halaman lainnya
+
    TANGGUNG JAWAB:
    - Struktur visual Header global
-   - Dimensi Header
+   - Dimensi Header 88px
    - Safe area atas iPhone
    - Identitas teks KopiHub
    - Identitas Admin / Kedai
    - Tagline
-   - Tombol hamburger
+   - Hamburger
    - Toolbar global
    - Tombol kembali
    - Judul Toolbar
    - Tombol keranjang
-   - Overlay menu global
+   - Overlay navigasi
+   - Panel navigasi global
 
    TIDAK MENGATUR:
    - Layout dashboard tertentu
@@ -46,6 +56,8 @@
   margin: 0;
   padding: 0;
 
+  box-sizing: border-box;
+
   z-index: var(--kh-z-header, 1000);
 
   background: var(--kh-header-background, #123B2C);
@@ -55,10 +67,8 @@
 /* =========================================================
    2. HEADER BAR
 
-   Tinggi visual:
-   88px + safe area atas iPhone.
-
-   Safe area berada di bagian atas Header.
+   Tinggi Header visual: 88px.
+   Safe area atas iPhone ditambahkan di bagian atas.
 ========================================================= */
 
 .kh-header-bar {
@@ -66,18 +76,25 @@
 
   display: flex;
   align-items: center;
+  justify-content: space-between;
 
   width: 100%;
+
   height: calc(
     var(--kh-header-height, 88px) +
-    var(--kh-safe-area-top, 0px)
+    var(--kh-safe-area-top, env(safe-area-inset-top, 0px))
+  );
+
+  min-height: calc(
+    var(--kh-header-height, 88px) +
+    var(--kh-safe-area-top, env(safe-area-inset-top, 0px))
   );
 
   min-width: 0;
 
   margin: 0;
   padding:
-    var(--kh-safe-area-top, 0px)
+    var(--kh-safe-area-top, env(safe-area-inset-top, 0px))
     var(--kh-page-gutter, 18px)
     0;
 
@@ -100,6 +117,7 @@
 
   width: 100%;
   min-width: 0;
+  max-width: 100%;
 
   margin: 0;
   padding: 0;
@@ -117,6 +135,7 @@
   flex-direction: column;
   justify-content: center;
 
+  width: 100%;
   min-width: 0;
 
   gap: 3px;
@@ -128,9 +147,10 @@
   display: flex;
   align-items: center;
 
-  gap: 0;
-
+  width: 100%;
   min-width: 0;
+
+  gap: 0;
 
   overflow: hidden;
 
@@ -161,12 +181,15 @@
 }
 
 .kh-header-separator {
+  display: inline-block;
+
   flex: 0 0 auto;
 
   margin: 0 6px;
 
   color: var(--kh-header-text-color, #FFFFFF);
 
+  font-family: var(--kh-font-family);
   font-size: 17px;
   font-weight: var(--kh-font-weight-normal, 400);
 
@@ -179,6 +202,10 @@
   flex: 0 1 auto;
 
   min-width: 0;
+  max-width: 100%;
+
+  margin: 0;
+  padding: 0;
 
   overflow: hidden;
 
@@ -197,7 +224,11 @@
 .kh-header-tagline {
   display: block;
 
+  width: 100%;
   min-width: 0;
+
+  margin: 0;
+  padding: 0;
 
   overflow: hidden;
 
@@ -218,7 +249,8 @@
 /* =========================================================
    5. KOMPATIBILITAS IDENTITAS LAMA
 
-   Logo foto tidak digunakan pada Header.
+   Header tidak menggunakan logo foto KopiHub
+   maupun foto/logo kedai.
 ========================================================= */
 
 .kh-header-shop-name,
@@ -238,7 +270,11 @@
 
   flex: 0 0 auto;
 
-  margin-left: auto;
+  width: auto;
+  min-width: 0;
+
+  margin: 0 0 0 12px;
+  padding: 0;
 }
 
 
@@ -257,6 +293,8 @@
 
   margin: 0;
   padding: 0;
+
+  box-sizing: border-box;
 
   border: 0;
   border-radius: 0;
@@ -282,6 +320,11 @@
 
 /* =========================================================
    8. GLOBAL TOOLBAR
+
+   Toolbar:
+   - Background putih pada mode terang.
+   - Judul rata kanan.
+   - Tombol Kembali di kiri.
 ========================================================= */
 
 .kh-global-toolbar {
@@ -300,7 +343,6 @@
   height: var(--kh-toolbar-height, 44px);
 
   margin: 0;
-
   padding:
     0
     var(--kh-toolbar-padding-x, 16px);
@@ -344,6 +386,8 @@
   margin: 0;
   padding: 0;
 
+  box-sizing: border-box;
+
   border: 0;
   border-radius: 0;
 
@@ -384,7 +428,7 @@
 /* =========================================================
    10. TOOLBAR TITLE
 
-   Judul selalu didorong ke kanan oleh flex.
+   Judul halaman selalu rata kanan.
 ========================================================= */
 
 .kh-toolbar-title {
@@ -429,8 +473,10 @@
   width: var(--kh-header-menu-button-size, 36px);
   height: var(--kh-header-menu-button-size, 36px);
 
-  margin-left: auto;
+  margin: 0 0 0 auto;
   padding: 0;
+
+  box-sizing: border-box;
 
   border: 0;
   border-radius: 0;
@@ -509,6 +555,9 @@
   height: 100%;
   height: 100dvh;
 
+  margin: 0;
+  padding: 0;
+
   background: var(--kh-color-overlay, rgba(10, 25, 17, 0.56));
 
   opacity: 0;
@@ -519,6 +568,10 @@
   transition:
     opacity var(--kh-transition-normal, 0.2s ease),
     visibility var(--kh-transition-normal, 0.2s ease);
+}
+
+.kh-header-overlay[hidden] {
+  display: none !important;
 }
 
 .kh-header-overlay.kh-active,
@@ -555,10 +608,13 @@
 
   min-width: 0;
 
+  margin: 0;
   padding:
-    var(--kh-safe-area-top, 0px)
+    var(--kh-safe-area-top, env(safe-area-inset-top, 0px))
     0
-    var(--kh-safe-area-bottom, 0px);
+    var(--kh-safe-area-bottom, env(safe-area-inset-bottom, 0px));
+
+  box-sizing: border-box;
 
   overflow-x: hidden;
   overflow-y: auto;
@@ -578,6 +634,10 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.kh-header-menu[hidden] {
+  display: none !important;
+}
+
 .kh-header-menu.kh-active,
 .kh-header-menu.active,
 .kh-header-menu.is-open {
@@ -587,7 +647,221 @@
 
 
 /* =========================================================
-   15. DARK MODE
+   15. MENU HANDLE
+========================================================= */
+
+.kh-header-menu-handle {
+  display: block;
+
+  flex: 0 0 auto;
+
+  width: 36px;
+  height: 4px;
+
+  margin: 12px auto 16px;
+
+  border-radius: var(--kh-radius-pill, 999px);
+
+  background: var(--kh-color-border, #E5E8DF);
+}
+
+
+/* =========================================================
+   16. MENU HEADING
+========================================================= */
+
+.kh-header-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex: 0 0 auto;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0 18px 16px;
+
+  gap: 12px;
+}
+
+.kh-header-menu-heading > div {
+  min-width: 0;
+}
+
+.kh-header-menu-eyebrow {
+  display: block;
+
+  margin: 0 0 5px;
+
+  color: var(--kh-color-muted, #788278);
+
+  font-family: var(--kh-font-family);
+  font-size: 11px;
+  font-weight: var(--kh-font-weight-semibold, 600);
+
+  letter-spacing: 1px;
+}
+
+.kh-header-menu-heading h2 {
+  margin: 0;
+  padding: 0;
+
+  color: var(--kh-color-text, #26372D);
+
+  font-family: var(--kh-font-family);
+  font-size: 18px;
+  font-weight: var(--kh-font-weight-semibold, 600);
+
+  line-height: 1.35;
+}
+
+
+/* =========================================================
+   17. MENU CLOSE BUTTON
+========================================================= */
+
+.kh-header-close-button {
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 36px;
+
+  width: 36px;
+  height: 36px;
+
+  margin: 0;
+  padding: 0;
+
+  box-sizing: border-box;
+
+  border: 0;
+  border-radius: 10px;
+
+  background: var(--kh-color-background, #FAF9F5);
+  color: var(--kh-color-text, #26372D);
+
+  cursor: pointer;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kh-header-close-button svg {
+  display: block;
+
+  width: 20px;
+  height: 20px;
+
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+
+/* =========================================================
+   18. MENU LIST
+========================================================= */
+
+.kh-header-menu-list {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 8px 12px;
+
+  box-sizing: border-box;
+
+  gap: 4px;
+}
+
+/* Item navigasi dinamis */
+
+.kh-header-menu-item {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 13px 14px;
+
+  box-sizing: border-box;
+
+  gap: 12px;
+
+  border: 0;
+  border-radius: 12px;
+
+  background: transparent;
+  color: var(--kh-color-text, #26372D);
+
+  font-family: var(--kh-font-family);
+  font-size: 14px;
+  font-weight: var(--kh-font-weight-medium, 500);
+
+  line-height: 1.4;
+
+  text-align: left;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kh-header-menu-item:hover,
+.kh-header-menu-item:focus-visible {
+  background: var(--kh-color-background, #FAF9F5);
+}
+
+.kh-header-menu-item svg {
+  flex: 0 0 auto;
+
+  width: 20px;
+  height: 20px;
+
+  stroke: currentColor;
+}
+
+.kh-header-menu-item:focus-visible {
+  outline: 2px solid var(--kh-focus-color, #E99A48);
+  outline-offset: 2px;
+}
+
+
+/* =========================================================
+   19. MENU FOOTER
+========================================================= */
+
+.kh-header-menu-footer {
+  display: block;
+
+  flex: 0 0 auto;
+
+  margin: 0;
+  padding: 18px;
+
+  border-top: 1px solid var(--kh-color-border, #E5E8DF);
+
+  color: var(--kh-color-muted, #788278);
+
+  font-family: var(--kh-font-family);
+  font-size: 11px;
+  font-weight: var(--kh-font-weight-medium, 500);
+
+  letter-spacing: 0.6px;
+
+  text-align: center;
+}
+
+
+/* =========================================================
+   20. DARK MODE
 ========================================================= */
 
 html[data-theme="dark"] .kh-global-header,
@@ -628,24 +902,65 @@ body.dark-mode .kh-header-menu {
   color: var(--kh-color-text, #F1F4EF);
 }
 
+html[data-theme="dark"] .kh-header-menu-heading h2,
+body.dark-mode .kh-header-menu-heading h2 {
+  color: var(--kh-color-text, #F1F4EF);
+}
+
+html[data-theme="dark"] .kh-header-menu-eyebrow,
+body.dark-mode .kh-header-menu-eyebrow {
+  color: var(--kh-color-muted, #A4AEA5);
+}
+
+html[data-theme="dark"] .kh-header-close-button,
+body.dark-mode .kh-header-close-button {
+  background: var(--kh-color-background, #202D25);
+  color: var(--kh-color-text, #F1F4EF);
+}
+
+html[data-theme="dark"] .kh-header-menu-item,
+body.dark-mode .kh-header-menu-item {
+  color: var(--kh-color-text, #F1F4EF);
+}
+
+html[data-theme="dark"] .kh-header-menu-item:hover,
+html[data-theme="dark"] .kh-header-menu-item:focus-visible,
+body.dark-mode .kh-header-menu-item:hover,
+body.dark-mode .kh-header-menu-item:focus-visible {
+  background: var(--kh-color-background, #202D25);
+}
+
+html[data-theme="dark"] .kh-header-menu-handle,
+body.dark-mode .kh-header-menu-handle {
+  background: var(--kh-color-border, #36463A);
+}
+
+html[data-theme="dark"] .kh-header-menu-footer,
+body.dark-mode .kh-header-menu-footer {
+  border-top-color: var(--kh-color-border, #36463A);
+  color: var(--kh-color-muted, #A4AEA5);
+}
+
 
 /* =========================================================
-   16. ACCESSIBILITY — FOCUS
+   21. ACCESSIBILITY — FOCUS
 ========================================================= */
 
 .kh-header-menu-button:focus-visible,
 .kh-toolbar-back:focus-visible,
-.kh-cart-toolbar-button:focus-visible {
+.kh-cart-toolbar-button:focus-visible,
+.kh-header-close-button:focus-visible {
   outline: 2px solid var(--kh-focus-color, #E99A48);
   outline-offset: 3px;
 }
 
 
 /* =========================================================
-   17. RESPONSIVE — IPHONE
+   22. RESPONSIVE — IPHONE & MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
+
   .kh-header-bar {
     padding-right: var(--kh-page-gutter, 18px);
     padding-left: var(--kh-page-gutter, 18px);
@@ -672,20 +987,59 @@ body.dark-mode .kh-header-menu {
     font-size: var(--kh-font-size-sm, 13px);
   }
 
+  .kh-header-actions {
+    margin-left: 10px;
+  }
+
   .kh-global-toolbar {
     padding-right: var(--kh-toolbar-padding-x, 16px);
     padding-left: var(--kh-toolbar-padding-x, 16px);
+  }
+
+  .kh-header-menu {
+    width: min(320px, 85vw);
   }
 }
 
 
 /* =========================================================
-   18. REDUCED MOTION
+   23. RESPONSIVE — LAYAR SANGAT KECIL
+========================================================= */
+
+@media (max-width: 360px) {
+
+  .kh-header-bar {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .kh-header-actions {
+    margin-left: 8px;
+  }
+
+  .kh-header-wordmark {
+    font-size: 19px;
+  }
+
+  .kh-header-identity-name {
+    font-size: 18px;
+  }
+
+  .kh-header-separator {
+    margin: 0 5px;
+  }
+}
+
+
+/* =========================================================
+   24. REDUCED MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
+
   .kh-header-overlay,
-  .kh-header-menu {
+  .kh-header-menu,
+  .kh-global-toolbar {
     transition-duration: 0.01ms !important;
   }
 }
@@ -693,32 +1047,30 @@ body.dark-mode .kh-header-menu {
 
 /* =========================================================
    SELESAI
-   KOPIHUB GLOBAL HEADER & TOOLBAR v1.8.0
+   KOPIHUB GLOBAL HEADER & TOOLBAR v1.9.0
 
    TERINTEGRASI DENGAN:
    css/design-system.css v1.7.0
 
-   FILE INI BERTANGGUNG JAWAB ATAS:
-   - Struktur visual Header
-   - Dimensi Header global 88px
-   - Safe area iPhone
+   STANDAR GLOBAL:
+   - Header 88px + safe area
    - Identitas teks KopiHub
-   - Identitas konteks Admin/Kedai
-   - Tagline
-   - Tombol hamburger
-   - Toolbar global
-   - Tombol Kembali
+   - Kopi putih, Hub oranye
+   - Header hijau
+   - Toolbar putih pada mode terang
+   - Tombol Kembali kiri
    - Judul Toolbar rata kanan
-   - Keranjang pelanggan
+   - Hamburger kanan
+   - Menu navigasi global
    - Overlay
-   - Menu global
-   - Mode Gelap
-   - Responsivitas
+   - Keranjang pelanggan
+   - Dark mode
+   - Responsif
 
-   BUKAN TANGGUNG JAWAB FILE INI:
+   TIDAK MENGATUR:
    - Layout dashboard tertentu
    - Data
    - Transaksi
    - JavaScript
-   - Pengaturan scroll halaman
+   - Scroll khusus halaman
 ========================================================= */

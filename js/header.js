@@ -1,14 +1,41 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 1.5.0
-   Global Header Standard
+   Versi: 1.6.0
+
+   GLOBAL HEADER STANDARD
+
+   Digunakan oleh:
+   - Dashboard Admin
+   - Dashboard Owner
+   - Dashboard Kasir
+   - Menu Pelanggan
+   - Checkout
+   - Halaman publik
+
+   Tanggung jawab:
+   1. Memuat komponen header global.
+   2. Mengatur identitas berdasarkan peran.
+   3. Mengatur identitas dan logo kedai.
+   4. Mengatur toolbar global.
+   5. Mengelola menu navigasi.
+   6. Menyediakan event navigasi global.
+   7. Menyediakan API untuk halaman lain.
+
+   Tidak mengubah:
+   - Sistem autentikasi.
+   - Database.
+   - Transaksi.
+   - Alur pembayaran.
+   - Hak akses backend.
 ========================================================= */
 
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "1.5.0";
+  const HEADER_VERSION = "1.6.0";
+  const CSS_VERSION = "1.7.0";
+
   const BASE_PATH = "/kopihub/";
 
   const SUPABASE_URL =
@@ -16,6 +43,7 @@
 
   const SUPABASE_PUBLIC_KEY =
     "sb_publishable_X3z6XFroL-eNdwB14y6dYw_81dvj1yN";
+
 
   /* =====================================================
      IDENTITAS GLOBAL KEDAI
@@ -32,6 +60,7 @@
     window.KopiHubOwnerShopName ||
     "";
 
+
   /* =====================================================
      KONFIGURASI MENU BERDASARKAN PERAN
   ===================================================== */
@@ -42,17 +71,59 @@
       tagline: "Platform Management Center",
       label: "ADMIN KOPIHUB",
       title: "Menu Admin",
+
       items: [
-        { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
-        { id: "partners", label: "Kedai Mitra", icon: "store" },
-        { id: "applications", label: "Pendaftaran Mitra", icon: "clipboard-check" },
-        { id: "users", label: "Pengguna & Akses", icon: "users" },
-        { id: "orders", label: "Pesanan Platform", icon: "receipt-text" },
-        { id: "transactions", label: "Transaksi Platform", icon: "credit-card" },
-        { id: "revenue", label: "Komisi & Pendapatan", icon: "wallet" },
-        { id: "settings", label: "Pengaturan Platform", icon: "settings" },
-        { id: "audit", label: "Audit Log", icon: "history" },
-        { id: "logout", label: "Keluar dari Admin", icon: "log-out", danger: true }
+        {
+          id: "dashboard",
+          label: "Dashboard",
+          icon: "layout-dashboard"
+        },
+        {
+          id: "partners",
+          label: "Kedai Mitra",
+          icon: "store"
+        },
+        {
+          id: "applications",
+          label: "Pendaftaran Mitra",
+          icon: "clipboard-check"
+        },
+        {
+          id: "users",
+          label: "Pengguna & Akses",
+          icon: "users"
+        },
+        {
+          id: "orders",
+          label: "Pesanan Platform",
+          icon: "receipt-text"
+        },
+        {
+          id: "transactions",
+          label: "Transaksi Platform",
+          icon: "credit-card"
+        },
+        {
+          id: "revenue",
+          label: "Komisi & Pendapatan",
+          icon: "wallet"
+        },
+        {
+          id: "settings",
+          label: "Pengaturan Platform",
+          icon: "settings"
+        },
+        {
+          id: "audit",
+          label: "Audit Log",
+          icon: "history"
+        },
+        {
+          id: "logout",
+          label: "Keluar dari Admin",
+          icon: "log-out",
+          danger: true
+        }
       ]
     },
 
@@ -61,14 +132,44 @@
       tagline: "Management Coffee Shop",
       label: "OWNER KEDAI",
       title: "Menu Owner",
+
       items: [
-        { id: "home", label: "Dashboard", icon: "layout-dashboard" },
-        { id: "transactions", label: "Transaksi", icon: "receipt-text" },
-        { id: "reports", label: "Laporan Penjualan", icon: "chart-no-axes-combined" },
-        { id: "menu", label: "Manajemen Menu", icon: "coffee" },
-        { id: "settings", label: "Pengaturan Kedai", icon: "store" },
-        { id: "account-settings", label: "Pengaturan Akun", icon: "user-round-cog" },
-        { id: "logout", label: "Keluar", icon: "log-out", danger: true }
+        {
+          id: "home",
+          label: "Dashboard",
+          icon: "layout-dashboard"
+        },
+        {
+          id: "transactions",
+          label: "Transaksi",
+          icon: "receipt-text"
+        },
+        {
+          id: "reports",
+          label: "Laporan Penjualan",
+          icon: "chart-no-axes-combined"
+        },
+        {
+          id: "menu",
+          label: "Manajemen Menu",
+          icon: "coffee"
+        },
+        {
+          id: "settings",
+          label: "Pengaturan Kedai",
+          icon: "store"
+        },
+        {
+          id: "account-settings",
+          label: "Pengaturan Akun",
+          icon: "user-round-cog"
+        },
+        {
+          id: "logout",
+          label: "Keluar",
+          icon: "log-out",
+          danger: true
+        }
       ]
     },
 
@@ -77,14 +178,44 @@
       tagline: "",
       label: "KASIR KEDAI",
       title: "Menu Kasir",
+
       items: [
-        { id: "home", label: "Beranda", icon: "layout-dashboard" },
-        { id: "orders", label: "Pesanan", icon: "receipt-text" },
-        { id: "pos", label: "Buat Pesanan (POS)", icon: "shopping-bag" },
-        { id: "profile", label: "Profil Kasir", icon: "user-round" },
-        { id: "settings", label: "Pengaturan", icon: "settings" },
-        { id: "refresh", label: "Muat Ulang Pesanan", icon: "refresh-cw" },
-        { id: "logout", label: "Akhiri Shift", icon: "log-out", danger: true }
+        {
+          id: "home",
+          label: "Beranda",
+          icon: "layout-dashboard"
+        },
+        {
+          id: "orders",
+          label: "Pesanan",
+          icon: "receipt-text"
+        },
+        {
+          id: "pos",
+          label: "Buat Pesanan (POS)",
+          icon: "shopping-bag"
+        },
+        {
+          id: "profile",
+          label: "Profil Kasir",
+          icon: "user-round"
+        },
+        {
+          id: "settings",
+          label: "Pengaturan",
+          icon: "settings"
+        },
+        {
+          id: "refresh",
+          label: "Muat Ulang Pesanan",
+          icon: "refresh-cw"
+        },
+        {
+          id: "logout",
+          label: "Akhiri Shift",
+          icon: "log-out",
+          danger: true
+        }
       ]
     },
 
@@ -93,6 +224,7 @@
       tagline: "Pilih Menu Kesukaan Anda",
       label: "MENU PELANGGAN",
       title: "Menu",
+
       items: [
         {
           id: "customer-orders",
@@ -112,6 +244,7 @@
       ]
     }
   };
+
 
   /* =====================================================
      DESKRIPSI MENU
@@ -158,6 +291,7 @@
     }
   };
 
+
   /* =====================================================
      PEMETAAN HALAMAN ADMIN
   ===================================================== */
@@ -173,26 +307,39 @@
     settings: "settings"
   };
 
+
   /* =====================================================
      URL KOMPONEN
   ===================================================== */
 
   function getBaseUrl() {
-    return new URL(BASE_PATH, window.location.origin);
+    return new URL(
+      BASE_PATH,
+      window.location.origin
+    );
   }
 
   function getHeaderUrl() {
-    return new URL("components/header.html", getBaseUrl()).href;
+    return new URL(
+      "components/header.html",
+      getBaseUrl()
+    ).href;
   }
 
   function getCssUrl() {
-    const url = new URL("css/header.css", getBaseUrl());
-    url.searchParams.set("v", HEADER_VERSION);
+    const url = new URL(
+      "css/header.css",
+      getBaseUrl()
+    );
+
+    url.searchParams.set("v", CSS_VERSION);
+
     return url.href;
   }
 
+
   /* =====================================================
-     MEMUAT CSS
+     MEMUAT CSS GLOBAL
   ===================================================== */
 
   function loadStylesheet() {
@@ -202,17 +349,19 @@
 
     if (existing) {
       existing.href = getCssUrl();
-      existing.dataset.khHeaderCss = HEADER_VERSION;
+      existing.dataset.khHeaderCss = CSS_VERSION;
       return;
     }
 
     const link = document.createElement("link");
+
     link.rel = "stylesheet";
     link.href = getCssUrl();
-    link.dataset.khHeaderCss = HEADER_VERSION;
+    link.dataset.khHeaderCss = CSS_VERSION;
 
     document.head.appendChild(link);
   }
+
 
   /* =====================================================
      ICON LUCIDE
@@ -223,9 +372,12 @@
       window.lucide &&
       typeof window.lucide.createIcons === "function"
     ) {
-      window.lucide.createIcons({ root: container });
+      window.lucide.createIcons({
+        root: container
+      });
     }
   }
+
 
   /* =====================================================
      IDENTITAS DAN TAGLINE GLOBAL
@@ -239,7 +391,11 @@
     ).trim();
   }
 
-  function applyIdentity(root, role, shopName = getShopName()) {
+  function applyIdentity(
+    root,
+    role,
+    shopName = getShopName()
+  ) {
     if (!root) return;
 
     const identity = root.querySelector(
@@ -250,7 +406,10 @@
       "[data-kh-tagline]"
     );
 
-    const config = ROLE_CONFIG[role] || ROLE_CONFIG.customer;
+    const config =
+      ROLE_CONFIG[role] ||
+      ROLE_CONFIG.customer;
+
     const name = String(shopName || "").trim();
 
     if (identity) {
@@ -262,17 +421,20 @@
 
     if (tagline) {
       if (role === "cashier") {
-        tagline.textContent =
-          name
-            ? `${name} Operasional`
-            : "Operasional Kedai";
+        tagline.textContent = name
+          ? `${name} Operasional`
+          : "Operasional Kedai";
       } else {
         tagline.textContent = config.tagline;
       }
     }
   }
 
-  function setShopName(root, value, role = null) {
+  function setShopName(
+    root,
+    value,
+    role = null
+  ) {
     const name = String(value || "").trim();
 
     window.KopiHubShopName = name;
@@ -281,21 +443,33 @@
     const targetRole =
       role ||
       root?.closest("[data-role]")?.dataset.role ||
-      document.querySelector("[data-kopihub-header]")?.dataset.role ||
+      document.querySelector(
+        "[data-kopihub-header]"
+      )?.dataset.role ||
       "owner";
 
     if (root) {
-      applyIdentity(root, targetRole, name);
+      applyIdentity(
+        root,
+        targetRole,
+        name
+      );
     }
   }
+
 
   /* =====================================================
      FOTO PROFIL KEDAI
   ===================================================== */
 
   function setShopLogo(root, value) {
-    const image = root?.querySelector("[data-kh-shop-logo]");
-    const fallback = root?.querySelector("[data-kh-shop-logo-fallback]");
+    const image = root?.querySelector(
+      "[data-kh-shop-logo]"
+    );
+
+    const fallback = root?.querySelector(
+      "[data-kh-shop-logo-fallback]"
+    );
 
     if (!image || !fallback) return;
 
@@ -320,16 +494,23 @@
 
     image.hidden = true;
     fallback.hidden = false;
+
     image.src = logoUrl;
   }
+
 
   /* =====================================================
      LOGO RESMI KOPIHUB
   ===================================================== */
 
   async function loadOfficialLogo(root) {
-    const image = root.querySelector("[data-kh-logo]");
-    const fallback = root.querySelector("[data-kh-logo-fallback]");
+    const image = root.querySelector(
+      "[data-kh-logo]"
+    );
+
+    const fallback = root.querySelector(
+      "[data-kh-logo-fallback]"
+    );
 
     if (!image || !fallback) return;
 
@@ -343,28 +524,39 @@
         `${SUPABASE_URL}/rest/v1/rpc/kh_get_platform_logo_path`,
         {
           method: "POST",
+
           headers: {
             "Content-Type": "application/json",
             "apikey": SUPABASE_PUBLIC_KEY,
             "Authorization": `Bearer ${SUPABASE_PUBLIC_KEY}`
           },
+
           body: "{}"
         }
       );
 
       if (!response.ok) {
-        throw new Error("Logo platform belum dapat dimuat.");
+        throw new Error(
+          "Logo platform belum dapat dimuat."
+        );
       }
 
       const path = await response.json();
 
-      if (typeof path !== "string" || !path.trim()) {
-        throw new Error("Path logo belum tersedia.");
+      if (
+        typeof path !== "string" ||
+        !path.trim()
+      ) {
+        throw new Error(
+          "Path logo belum tersedia."
+        );
       }
 
       const safePath = path
         .split("/")
-        .map(segment => encodeURIComponent(segment))
+        .map(segment =>
+          encodeURIComponent(segment)
+        )
         .join("/");
 
       const logoUrl =
@@ -388,6 +580,7 @@
     }
   }
 
+
   /* =====================================================
      TOOLBAR GLOBAL
   ===================================================== */
@@ -395,18 +588,30 @@
   function getToolbarState(role) {
     const saved = window.KopiHubToolbarState;
 
-    if (saved && saved.role === role) {
+    if (
+      saved &&
+      saved.role === role
+    ) {
       return saved;
     }
 
     return {
       role,
-      title: role === "owner" ? "Dashboard Owner" : "Dashboard",
+
+      title:
+        role === "owner"
+          ? "Dashboard Owner"
+          : "Dashboard",
+
       canGoBack: false
     };
   }
 
-  function applyToolbarState(root, role, state = null) {
+  function applyToolbarState(
+    root,
+    role,
+    state = null
+  ) {
     if (!root) return;
 
     const toolbar = root.querySelector(
@@ -421,35 +626,57 @@
       "[data-kh-toolbar-title]"
     );
 
-    if (!toolbar || !backButton || !titleElement) return;
+    if (
+      !toolbar ||
+      !backButton ||
+      !titleElement
+    ) {
+      return;
+    }
 
-    const currentState = state || getToolbarState(role);
+    const currentState =
+      state || getToolbarState(role);
 
-    titleElement.textContent =
-      String(currentState.title || "Dashboard");
+    titleElement.textContent = String(
+      currentState.title || "Dashboard"
+    );
 
-    backButton.hidden = !currentState.canGoBack;
+    backButton.hidden =
+      !currentState.canGoBack;
 
-    backButton.setAttribute("aria-label", "Kembali");
+    backButton.setAttribute(
+      "aria-label",
+      "Kembali ke halaman sebelumnya"
+    );
   }
+
 
   /* =====================================================
      MEMBUAT DAFTAR MENU
   ===================================================== */
 
   function renderMenu(root, role) {
-    const config = ROLE_CONFIG[role] || ROLE_CONFIG.customer;
+    const config =
+      ROLE_CONFIG[role] ||
+      ROLE_CONFIG.customer;
 
     const descriptions =
-      MENU_DESCRIPTIONS[role] || MENU_DESCRIPTIONS.customer;
+      MENU_DESCRIPTIONS[role] ||
+      MENU_DESCRIPTIONS.customer;
 
-    const list = root.querySelector("[data-kh-menu-list]");
-    const menuTitle = root.querySelector("[data-kh-menu-title]");
+    const list = root.querySelector(
+      "[data-kh-menu-list]"
+    );
+
+    const menuTitle = root.querySelector(
+      "[data-kh-menu-title]"
+    );
 
     if (!list) {
       console.warn(
         "[KopiHub Header] Elemen daftar menu tidak ditemukan."
       );
+
       return;
     }
 
@@ -472,53 +699,112 @@
 
       if (item.disabled) {
         button.disabled = true;
-        button.classList.add("kh-menu-disabled");
-        button.setAttribute("aria-disabled", "true");
+
+        button.classList.add(
+          "kh-menu-disabled"
+        );
+
+        button.setAttribute(
+          "aria-disabled",
+          "true"
+        );
       }
 
       const icon = document.createElement("span");
-      icon.className = "kh-header-menu-item-icon";
 
-      const iconElement = document.createElement("i");
-      iconElement.setAttribute("data-lucide", item.icon);
+      icon.className =
+        "kh-header-menu-item-icon";
+
+      const iconElement =
+        document.createElement("i");
+
+      iconElement.setAttribute(
+        "data-lucide",
+        item.icon
+      );
+
       icon.appendChild(iconElement);
 
+
       const content = document.createElement("span");
-      content.className = "kh-header-menu-item-content";
+
+      content.className =
+        "kh-header-menu-item-content";
+
 
       const label = document.createElement("span");
-      label.className = "kh-header-menu-item-label";
+
+      label.className =
+        "kh-header-menu-item-label";
+
       label.textContent = item.label;
 
-      const description = document.createElement("span");
-      description.className = "kh-header-menu-item-description";
-      description.textContent =
-        descriptions[item.id] || `Buka fitur ${item.label}`;
 
-      content.append(label, description);
+      const description =
+        document.createElement("span");
+
+      description.className =
+        "kh-header-menu-item-description";
+
+      description.textContent =
+        descriptions[item.id] ||
+        `Buka fitur ${item.label}`;
+
+
+      content.append(
+        label,
+        description
+      );
+
 
       const arrow = document.createElement("i");
-      arrow.className = "kh-header-menu-item-arrow";
-      arrow.setAttribute("data-lucide", "chevron-right");
 
-      button.append(icon, content, arrow);
+      arrow.className =
+        "kh-header-menu-item-arrow";
+
+      arrow.setAttribute(
+        "data-lucide",
+        "chevron-right"
+      );
+
+
+      button.append(
+        icon,
+        content,
+        arrow
+      );
+
       list.appendChild(button);
     });
 
     refreshIcons(root);
   }
 
+
   /* =====================================================
      MEMBUKA MENU
   ===================================================== */
 
   function openMenu(root) {
-    const menu = root.querySelector("[data-kh-menu]");
-    const overlay = root.querySelector("[data-kh-overlay]");
-    const openButton = root.querySelector("[data-kh-menu-open]");
+    const menu = root.querySelector(
+      "[data-kh-menu]"
+    );
+
+    const overlay = root.querySelector(
+      "[data-kh-overlay]"
+    );
+
+    const openButton = root.querySelector(
+      "[data-kh-menu-open]"
+    );
 
     if (!menu || !overlay) return;
-    if (menu.classList.contains("kh-open")) return;
+
+    if (
+      menu.classList.contains("kh-open")
+    ) {
+      return;
+    }
 
     overlay.hidden = false;
 
@@ -527,32 +813,61 @@
       menu.classList.add("kh-open");
     });
 
-    menu.setAttribute("aria-hidden", "false");
+    menu.setAttribute(
+      "aria-hidden",
+      "false"
+    );
+
     menu.inert = false;
 
-    openButton?.setAttribute("aria-expanded", "true");
-    document.body.classList.add("kh-header-menu-open");
+    openButton?.setAttribute(
+      "aria-expanded",
+      "true"
+    );
+
+    document.body.classList.add(
+      "kh-header-menu-open"
+    );
   }
+
 
   /* =====================================================
      MENUTUP MENU
   ===================================================== */
 
   function closeMenu(root) {
-    const menu = root.querySelector("[data-kh-menu]");
-    const overlay = root.querySelector("[data-kh-overlay]");
-    const openButton = root.querySelector("[data-kh-menu-open]");
+    const menu = root.querySelector(
+      "[data-kh-menu]"
+    );
+
+    const overlay = root.querySelector(
+      "[data-kh-overlay]"
+    );
+
+    const openButton = root.querySelector(
+      "[data-kh-menu-open]"
+    );
 
     if (!menu || !overlay) return;
 
     menu.classList.remove("kh-open");
     overlay.classList.remove("kh-visible");
 
-    menu.setAttribute("aria-hidden", "true");
+    menu.setAttribute(
+      "aria-hidden",
+      "true"
+    );
+
     menu.inert = true;
 
-    openButton?.setAttribute("aria-expanded", "false");
-    document.body.classList.remove("kh-header-menu-open");
+    openButton?.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+    document.body.classList.remove(
+      "kh-header-menu-open"
+    );
 
     window.setTimeout(() => {
       if (!menu.classList.contains("kh-open")) {
@@ -561,11 +876,16 @@
     }, 350);
   }
 
+
   /* =====================================================
      NAVIGASI DAN LOGOUT
   ===================================================== */
 
-  function sendNavigation(root, role, action) {
+  function sendNavigation(
+    root,
+    role,
+    action
+  ) {
     closeMenu(root);
 
     if (action === "logout") {
@@ -574,13 +894,14 @@
           detail: { role }
         })
       );
+
       return;
     }
 
     let page = action;
 
     if (role === "admin") {
-      page = ADMIN_PAGE_MAP[action];
+      page = ADMIN_PAGE_MAP[action] || action;
     }
 
     document.dispatchEvent(
@@ -594,15 +915,21 @@
     );
   }
 
+
   /* =====================================================
      EVENT IDENTITAS KEDAI
   ===================================================== */
 
   function bindIdentityEvents(root, role) {
     if (role === "owner") {
-      root.classList.add("kh-header-owner-layout");
+      root.classList.add(
+        "kh-header-owner-layout"
+      );
 
-      setShopLogo(root, window.KopiHubOwnerShopLogo);
+      setShopLogo(
+        root,
+        window.KopiHubOwnerShopLogo
+      );
 
       const profileButton = root.querySelector(
         "[data-kh-profile-open]"
@@ -611,83 +938,170 @@
       if (profileButton) {
         profileButton.hidden = false;
 
-        profileButton.addEventListener("click", event => {
-          event.preventDefault();
-          event.stopPropagation();
-        });
+        profileButton.addEventListener(
+          "click",
+          event => {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        );
       }
     }
 
     applyIdentity(root, role);
 
-    document.addEventListener("kopihub:shop-name", event => {
-      const name = event.detail?.name || "";
-      setShopName(root, name, role);
-    });
+    document.addEventListener(
+      "kopihub:shop-name",
+      event => {
+        const name =
+          event.detail?.name || "";
 
-    document.addEventListener("kopihub:shop-logo", event => {
-      const logo = event.detail?.url || "";
+        setShopName(
+          root,
+          name,
+          role
+        );
+      }
+    );
 
-      window.KopiHubOwnerShopLogo = logo;
-      setShopLogo(root, logo);
-    });
+    document.addEventListener(
+      "kopihub:shop-logo",
+      event => {
+        const logo =
+          event.detail?.url || "";
+
+        window.KopiHubOwnerShopLogo = logo;
+
+        setShopLogo(root, logo);
+      }
+    );
   }
+
 
   /* =====================================================
      EVENT MENU DAN TOOLBAR
   ===================================================== */
 
   function bindEvents(root, role) {
-    const openButton = root.querySelector("[data-kh-menu-open]");
-    const closeButton = root.querySelector("[data-kh-menu-close]");
-    const overlay = root.querySelector("[data-kh-overlay]");
-    const list = root.querySelector("[data-kh-menu-list]");
+    const openButton = root.querySelector(
+      "[data-kh-menu-open]"
+    );
+
+    const closeButton = root.querySelector(
+      "[data-kh-menu-close]"
+    );
+
+    const overlay = root.querySelector(
+      "[data-kh-overlay]"
+    );
+
+    const list = root.querySelector(
+      "[data-kh-menu-list]"
+    );
 
     const toolbarBackButton = root.querySelector(
       "[data-kh-toolbar-back]"
     );
 
-    openButton?.addEventListener("click", () => openMenu(root));
-    closeButton?.addEventListener("click", () => closeMenu(root));
-    overlay?.addEventListener("click", () => closeMenu(root));
 
-    list?.addEventListener("click", event => {
-      const button = event.target.closest("[data-kh-action]");
+    /* MENU */
 
-      if (!button || !list.contains(button)) return;
-      if (button.disabled) return;
+    openButton?.addEventListener(
+      "click",
+      () => openMenu(root)
+    );
 
-      sendNavigation(root, role, button.dataset.khAction);
-    });
+    closeButton?.addEventListener(
+      "click",
+      () => closeMenu(root)
+    );
 
-    toolbarBackButton?.addEventListener("click", () => {
-      if (toolbarBackButton.hidden) return;
+    overlay?.addEventListener(
+      "click",
+      () => closeMenu(root)
+    );
 
-      document.dispatchEvent(
-        new CustomEvent("kopihub:back", {
-          detail: { role }
-        })
-      );
-    });
 
-    document.addEventListener("kopihub:toolbar-update", event => {
-      const state = event.detail || {};
+    /* AKSI NAVIGASI */
 
-      if (state.role !== role) return;
+    list?.addEventListener(
+      "click",
+      event => {
+        const button = event.target.closest(
+          "[data-kh-action]"
+        );
 
-      window.KopiHubToolbarState = state;
-      applyToolbarState(root, role, state);
-    });
+        if (
+          !button ||
+          !list.contains(button)
+        ) {
+          return;
+        }
 
-    document.addEventListener("keydown", event => {
-      if (
-        event.key === "Escape" &&
-        root.querySelector("[data-kh-menu]")?.classList.contains("kh-open")
-      ) {
-        closeMenu(root);
+        if (button.disabled) return;
+
+        sendNavigation(
+          root,
+          role,
+          button.dataset.khAction
+        );
       }
-    });
+    );
+
+
+    /* TOMBOL KEMBALI */
+
+    toolbarBackButton?.addEventListener(
+      "click",
+      () => {
+        if (toolbarBackButton.hidden) return;
+
+        document.dispatchEvent(
+          new CustomEvent("kopihub:back", {
+            detail: { role }
+          })
+        );
+      }
+    );
+
+
+    /* PEMBARUAN TOOLBAR GLOBAL */
+
+    document.addEventListener(
+      "kopihub:toolbar-update",
+      event => {
+        const state = event.detail || {};
+
+        if (state.role !== role) return;
+
+        window.KopiHubToolbarState = state;
+
+        applyToolbarState(
+          root,
+          role,
+          state
+        );
+      }
+    );
+
+
+    /* TUTUP MENU DENGAN ESCAPE */
+
+    document.addEventListener(
+      "keydown",
+      event => {
+        if (
+          event.key === "Escape" &&
+          root
+            .querySelector("[data-kh-menu]")
+            ?.classList.contains("kh-open")
+        ) {
+          closeMenu(root);
+        }
+      }
+    );
   }
+
 
   /* =====================================================
      INISIALISASI HEADER
@@ -710,36 +1124,80 @@
     loadStylesheet();
 
     try {
-      const response = await fetch(getHeaderUrl(), {
-        cache: "no-cache"
-      });
+      const response = await fetch(
+        getHeaderUrl(),
+        {
+          cache: "no-cache"
+        }
+      );
 
       if (!response.ok) {
-        throw new Error("File header.html tidak dapat dimuat.");
+        throw new Error(
+          "File header.html tidak dapat dimuat."
+        );
       }
 
-      placeholder.innerHTML = await response.text();
+      placeholder.innerHTML =
+        await response.text();
+
 
       const root = placeholder.querySelector(
         "[data-kh-header-root]"
       );
 
       if (!root) {
-        throw new Error("Struktur Global Header tidak ditemukan.");
+        throw new Error(
+          "Struktur Global Header tidak ditemukan."
+        );
       }
 
+
+      /* MENU */
+
       renderMenu(root, role);
-      bindIdentityEvents(root, role);
-      bindEvents(root, role);
+
+
+      /* IDENTITAS */
+
+      bindIdentityEvents(
+        root,
+        role
+      );
+
+
+      /* EVENT */
+
+      bindEvents(
+        root,
+        role
+      );
+
+
+      /* LOGO RESMI */
 
       if (role !== "owner") {
         loadOfficialLogo(root);
       }
 
-      refreshIcons(root);
-      applyToolbarState(root, role);
 
-      placeholder.dataset.khHeaderLoaded = "true";
+      /* ICON */
+
+      refreshIcons(root);
+
+
+      /* TOOLBAR */
+
+      applyToolbarState(
+        root,
+        role
+      );
+
+
+      placeholder.dataset.khHeaderLoaded =
+        "true";
+
+
+      /* HEADER SIAP DIGUNAKAN */
 
       document.dispatchEvent(
         new CustomEvent("kopihub:header-ready", {
@@ -748,7 +1206,10 @@
       );
 
     } catch (error) {
-      console.error("[KopiHub Header]", error);
+      console.error(
+        "[KopiHub Header]",
+        error
+      );
 
       placeholder.innerHTML = `
         <div style="
@@ -762,9 +1223,11 @@
       `;
 
     } finally {
-      placeholder.dataset.khHeaderLoading = "false";
+      placeholder.dataset.khHeaderLoading =
+        "false";
     }
   }
+
 
   /* =====================================================
      MENJALANKAN HEADER
@@ -776,36 +1239,57 @@
       .forEach(initializeHeader);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start, {
-      once: true
-    });
+
+  if (
+    document.readyState === "loading"
+  ) {
+    document.addEventListener(
+      "DOMContentLoaded",
+      start,
+      { once: true }
+    );
+
   } else {
     start();
   }
+
 
   /* =====================================================
      API GLOBAL HEADER
   ===================================================== */
 
   window.KopiHubHeader = {
+
     version: HEADER_VERSION,
+
+
+    /* MEMBUKA MENU */
 
     open() {
       const root = document.querySelector(
         "[data-kh-header-root]"
       );
 
-      if (root) openMenu(root);
+      if (root) {
+        openMenu(root);
+      }
     },
+
+
+    /* MENUTUP MENU */
 
     close() {
       const root = document.querySelector(
         "[data-kh-header-root]"
       );
 
-      if (root) closeMenu(root);
+      if (root) {
+        closeMenu(root);
+      }
     },
+
+
+    /* MENGUBAH NAMA KEDAI */
 
     setShopName(name, role = null) {
       const value = String(name || "");
@@ -818,30 +1302,51 @@
       );
 
       const targetRole =
-        role || placeholder?.dataset.role || "owner";
+        role ||
+        placeholder?.dataset.role ||
+        "owner";
 
       const root = document.querySelector(
         "[data-kh-header-root]"
       );
 
       if (root) {
-        applyIdentity(root, targetRole, value);
+        applyIdentity(
+          root,
+          targetRole,
+          value
+        );
       }
     },
 
+
+    /* MENGUBAH LOGO KEDAI */
+
     setShopLogo(url) {
-      window.KopiHubOwnerShopLogo = String(url || "");
+      window.KopiHubOwnerShopLogo =
+        String(url || "");
 
       const root = document.querySelector(
         "[data-kh-header-root]"
       );
 
-      if (root?.classList.contains("kh-header-owner-layout")) {
+      if (
+        root?.classList.contains(
+          "kh-header-owner-layout"
+        )
+      ) {
         setShopLogo(root, url);
       }
     },
 
-    setToolbar(title, canGoBack = false, role = null) {
+
+    /* MENGUBAH TOOLBAR */
+
+    setToolbar(
+      title,
+      canGoBack = false,
+      role = null
+    ) {
       const placeholder = document.querySelector(
         "[data-kopihub-header]"
       );
@@ -864,9 +1369,14 @@
       );
 
       if (root) {
-        applyToolbarState(root, targetRole, state);
+        applyToolbarState(
+          root,
+          targetRole,
+          state
+        );
       }
     }
+
   };
 
 })();

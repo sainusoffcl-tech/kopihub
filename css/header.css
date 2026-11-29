@@ -1,8 +1,19 @@
 
 /* =========================================================
    KOPIHUB GLOBAL HEADER & TOOLBAR
-   Versi: 1.6.0
-   Standar Identitas dan Toolbar Global
+   Versi: 1.7.0
+
+   Terintegrasi dengan:
+   css/design-system.css v1.6.0
+
+   TANGGUNG JAWAB:
+   - Identitas header global
+   - Tombol hamburger
+   - Toolbar global
+   - Tombol kembali
+   - Judul toolbar
+   - Tombol keranjang pelanggan
+   - Konsistensi ukuran dan warna
 ========================================================= */
 
 
@@ -14,66 +25,90 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+
   min-width: 0;
   gap: 3px;
+
+  font-family: var(--kh-font-family);
 }
 
 .kh-header-identity-line {
   display: flex;
   align-items: center;
+
   gap: 0;
   min-width: 0;
+
   white-space: nowrap;
 }
 
 .kh-header-wordmark {
   display: inline-flex;
   align-items: center;
+
   flex: 0 0 auto;
-  font-size: 15px;
-  font-weight: 700;
+
+  font-family: var(--kh-font-family);
+  font-size: var(--kh-header-brand-font-size, 20px);
+  font-weight: var(--kh-header-brand-font-weight, 700);
+
   line-height: 1.05;
   white-space: nowrap;
 }
 
 .kh-header-kopi {
-  color: #FFFFFF;
+  color: var(--kh-header-text-color, #FFFFFF);
 }
 
 .kh-header-hub {
-  color: #E99A48;
+  color: var(--kh-color-accent, #E99A48);
 }
 
 .kh-header-separator {
   flex: 0 0 auto;
+
   margin: 0 6px;
-  color: #FFFFFF;
-  font-size: 20px;
-  font-weight: 400;
+
+  color: var(--kh-header-text-color, #FFFFFF);
+
+  font-size: 17px;
+  font-weight: var(--kh-font-weight-normal, 400);
   line-height: 1;
 }
 
 .kh-header-identity-name {
   display: block;
+
   min-width: 0;
   overflow: hidden;
-  color: #FFFFFF;
-  font-size: 20px;
-  font-weight: 600;
+
+  color: var(--kh-header-text-color, #FFFFFF);
+
+  font-family: var(--kh-font-family);
+  font-size: var(--kh-font-size-xl, 20px);
+  font-weight: var(--kh-font-weight-semibold, 600);
+
   line-height: 1.15;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .kh-header-tagline {
   display: block;
+
+  min-width: 0;
   overflow: hidden;
-  color: #FFFFFF;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 500;
+
+  color: var(--kh-header-text-color, #FFFFFF);
+
+  font-family: var(--kh-font-family);
+  font-size: var(--kh-font-size-sm, 13px);
+  font-weight: var(--kh-font-weight-medium, 500);
+
   line-height: 1.4;
   letter-spacing: 0.35px;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -94,29 +129,40 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+
   flex: 0 0 auto;
+
   margin-left: auto;
 }
 
 .kh-header-menu-button {
   display: grid;
   place-items: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
+
+  flex: 0 0 var(--kh-header-menu-button-size, 36px);
+
+  width: var(--kh-header-menu-button-size, 36px);
+  height: var(--kh-header-menu-button-size, 36px);
+
   padding: 0;
+
   border: 0;
   border-radius: 0;
+
   background: transparent;
-  color: #FFFFFF;
+  color: var(--kh-header-text-color, #FFFFFF);
+
   cursor: pointer;
+
   -webkit-tap-highlight-color: transparent;
 }
 
 .kh-header-menu-button svg {
   display: block;
-  width: 20px;
-  height: 20px;
+
+  width: var(--kh-header-menu-icon-size, 20px);
+  height: var(--kh-header-menu-icon-size, 20px);
+
   stroke: currentColor;
   stroke-width: 2;
 }
@@ -128,38 +174,74 @@
 
 .kh-global-toolbar {
   position: relative;
+
   display: flex;
   align-items: center;
   justify-content: flex-start;
+
   box-sizing: border-box;
+
   width: 100%;
   min-width: 0;
-  min-height: var(--kh-toolbar-min-height, 44px);
-  padding: var(--kh-toolbar-padding-y, 8px)
-           var(--kh-toolbar-padding-x, 16px);
+
+  min-height: var(--kh-toolbar-height, 44px);
+
+  padding:
+    var(--kh-toolbar-padding-y, 8px)
+    var(--kh-toolbar-padding-x, 16px);
+
   gap: var(--kh-toolbar-icon-gap, 8px);
-  background: #FFFFFF;
-  color: #123B2C;
-  border-radius: 0;
+
+  background: var(--kh-toolbar-background, #FFFFFF);
+  color: var(--kh-toolbar-text, #123B2C);
+
+  border: 0;
+
+  border-radius:
+    var(--kh-toolbar-radius-top-left, 0px)
+    var(--kh-toolbar-radius-top-right, 0px)
+    var(--kh-toolbar-radius-bottom-right, 10px)
+    var(--kh-toolbar-radius-bottom-left, 10px);
+
+  font-family: var(--kh-font-family);
+
+  transition:
+    background-color var(--kh-toolbar-transition, 0.2s ease),
+    color var(--kh-toolbar-transition, 0.2s ease);
 }
 
-/* Tombol kembali */
+
+/* =========================================================
+   3A. TOMBOL KEMBALI
+========================================================= */
 
 .kh-toolbar-back {
   display: none;
   align-items: center;
   justify-content: center;
+
   flex: 0 0 auto;
+
   gap: 6px;
+
   min-height: 36px;
+
   padding: 0;
+
   border: 0;
+  border-radius: 0;
+
   background: transparent;
-  color: #123B2C;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
+  color: var(--kh-toolbar-text, #123B2C);
+
+  font-family: var(--kh-font-family);
+  font-size: var(--kh-toolbar-font-size, 13px);
+  font-weight: var(--kh-toolbar-font-weight, 500);
+
+  line-height: var(--kh-toolbar-line-height, 1.4);
+
   cursor: pointer;
+
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -173,26 +255,42 @@
 
 .kh-toolbar-back-icon {
   display: block;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+
+  width: var(--kh-toolbar-icon-size, 16px);
+  height: var(--kh-toolbar-icon-size, 16px);
+
+  flex: 0 0 var(--kh-toolbar-icon-size, 16px);
+
   stroke: currentColor;
 }
 
-/* Judul toolbar */
+
+/* =========================================================
+   3B. JUDUL TOOLBAR
+========================================================= */
 
 .kh-toolbar-title {
   display: block;
+
   flex: 1 1 auto;
+
   min-width: 0;
+
   margin: 0;
   padding: 0;
+
   overflow: hidden;
-  color: #123B2C;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: left;
+
+  color: var(--kh-toolbar-text, #123B2C);
+
+  font-family: var(--kh-font-family);
+  font-size: var(--kh-toolbar-font-size, 13px);
+  font-weight: var(--kh-font-weight-semibold, 600);
+
+  line-height: var(--kh-toolbar-line-height, 1.4);
+
+  text-align: right;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -200,23 +298,32 @@
 
 /* =========================================================
    4. TOMBOL KERANJANG — MENU PELANGGAN
-   Ukuran dan area sentuh sama dengan hamburger
+
+   Ukuran dan area sentuh sama dengan hamburger.
 ========================================================= */
 
 .kh-cart-toolbar-button {
   position: relative;
+
   display: grid;
   place-items: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
+
+  flex: 0 0 var(--kh-header-menu-button-size, 36px);
+
+  width: var(--kh-header-menu-button-size, 36px);
+  height: var(--kh-header-menu-button-size, 36px);
+
   margin-left: auto;
   padding: 0;
+
   border: 0;
   border-radius: 0;
+
   background: transparent;
-  color: #123B2C;
+  color: var(--kh-toolbar-text, #123B2C);
+
   cursor: pointer;
+
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -226,45 +333,100 @@
 
 .kh-cart-toolbar-button svg {
   display: block;
-  width: 20px;
-  height: 20px;
+
+  width: var(--kh-header-menu-icon-size, 20px);
+  height: var(--kh-header-menu-icon-size, 20px);
+
   stroke: currentColor;
   stroke-width: 2;
 }
 
-/* Jumlah item keranjang */
+
+/* =========================================================
+   4A. JUMLAH ITEM KERANJANG
+========================================================= */
 
 .kh-cart-toolbar-count {
   position: absolute;
+
   top: -2px;
   right: -3px;
+
   display: grid;
   place-items: center;
+
   min-width: 17px;
   height: 17px;
+
   box-sizing: border-box;
+
   padding: 0 4px;
-  border: 1.5px solid #FFFFFF;
-  border-radius: 99px;
-  background: #E99A48;
-  color: #123B2C;
+
+  border: 1.5px solid var(--kh-toolbar-background, #FFFFFF);
+  border-radius: var(--kh-radius-pill, 999px);
+
+  background: var(--kh-color-accent, #E99A48);
+  color: var(--kh-color-primary, #123B2C);
+
+  font-family: var(--kh-font-family);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: var(--kh-font-weight-extra-bold, 800);
+
   line-height: 1;
 }
 
 
 /* =========================================================
-   5. RESPONSIVE — IPHONE
+   5. DARK MODE
+   Mengikuti token global design-system.css.
+========================================================= */
+
+html[data-theme="dark"] .kh-global-toolbar,
+body.dark-mode .kh-global-toolbar {
+  background: var(--kh-toolbar-background, #17231C);
+  color: var(--kh-toolbar-text, #F1F4EF);
+}
+
+html[data-theme="dark"] .kh-toolbar-back,
+body.dark-mode .kh-toolbar-back {
+  color: var(--kh-toolbar-text, #F1F4EF);
+}
+
+html[data-theme="dark"] .kh-toolbar-title,
+body.dark-mode .kh-toolbar-title {
+  color: var(--kh-toolbar-text, #F1F4EF);
+}
+
+html[data-theme="dark"] .kh-cart-toolbar-button,
+body.dark-mode .kh-cart-toolbar-button {
+  color: var(--kh-toolbar-text, #F1F4EF);
+}
+
+
+/* =========================================================
+   6. ACCESSIBILITY — FOCUS
+========================================================= */
+
+.kh-header-menu-button:focus-visible,
+.kh-toolbar-back:focus-visible,
+.kh-cart-toolbar-button:focus-visible {
+  outline: 2px solid var(--kh-focus-color, #E99A48);
+  outline-offset: 3px;
+}
+
+
+/* =========================================================
+   7. RESPONSIVE — IPHONE
 ========================================================= */
 
 @media (max-width: 480px) {
+
   .kh-header-identity-line {
     gap: 0;
   }
 
   .kh-header-wordmark {
-    font-size: 20px;
+    font-size: var(--kh-header-brand-font-size, 20px);
   }
 
   .kh-header-separator {
@@ -273,10 +435,39 @@
   }
 
   .kh-header-identity-name {
-    font-size: 20px;
+    font-size: var(--kh-font-size-xl, 20px);
   }
 
   .kh-header-tagline {
-    font-size: 13px;
+    font-size: var(--kh-font-size-sm, 13px);
   }
+
 }
+
+
+/* =========================================================
+   SELESAI
+   KOPIHUB GLOBAL HEADER & TOOLBAR v1.7.0
+
+   TERINTEGRASI DENGAN:
+   css/design-system.css v1.6.0
+
+   FILE INI BERTANGGUNG JAWAB ATAS:
+   - Identitas visual header
+   - Tombol hamburger
+   - Tampilan toolbar global
+   - Tombol kembali
+   - Judul toolbar
+   - Tombol keranjang pelanggan
+   - Konsistensi warna dan tipografi
+   - Radius toolbar
+   - Dukungan Mode Gelap
+
+   BUKAN TANGGUNG JAWAB FILE INI:
+   - Struktur HTML header
+   - Pengelolaan menu JavaScript
+   - Navigasi halaman
+   - Pengaturan data dan transaksi
+   - Scroll khusus halaman
+   - Posisi layout setiap halaman
+========================================================= */

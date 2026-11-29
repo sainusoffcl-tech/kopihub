@@ -39,7 +39,7 @@
 (() => {
   "use strict";
   const HEADER_VERSION = "2.0.0";
-  const CSS_VERSION = "1.9.0";
+  const CSS_VERSION = "2.0.0";
   const BASE_PATH = "/kopihub/";
   const HEADER_SELECTOR = "[data-kopihub-header]";
   const ROOT_SELECTOR = "[data-kh-header-root]";

@@ -10282,10 +10282,9 @@ if (logoutButton) {
   });
 }
 
-
 /* =========================================
    INTEGRASI GLOBAL HEADER — OWNER
-   SUSUNAN MENU BARU
+   NAVIGASI TANPA DUPLIKASI
 ========================================= */
 
 document.addEventListener("kopihub:navigate", event => {
@@ -10293,66 +10292,80 @@ document.addEventListener("kopihub:navigate", event => {
 
   if (detail.role !== "owner") return;
 
-  switch (detail.action || detail.page) {
+  const action = String(
+    detail.action || detail.page || ""
+  ).trim().toLowerCase();
+
+  const skipNavigation =
+    detail.navigationManaged === true;
+
+  switch (action) {
 
     /* DASHBOARD */
 
     case "home":
     case "dashboard":
-      navigateToPage("home");
+      navigateToPage("home", { skipNavigation });
       break;
 
     /* MANAJEMEN MENU */
 
     case "menu":
-      navigateToPage("menu");
+      navigateToPage("menu", { skipNavigation });
       break;
 
     /* TRANSAKSI */
 
     case "transactions":
     case "transaksi":
-      navigateToPage("transaksi");
+      navigateToPage("transaksi", { skipNavigation });
       break;
 
     /* LAPORAN PENJUALAN */
 
     case "reports":
     case "laporan":
-      navigateToPage("laporan");
+      navigateToPage("laporan", { skipNavigation });
       break;
 
     /* PENGATURAN KEDAI */
 
     case "settings":
-      if (currentPage !== "lainnya") {
-        navigateToPage("lainnya");
-      } else {
-        showSettingsPanel("settings-home-panel");
-      }
+      navigateToPage("lainnya", { skipNavigation });
+
+      ownerNavigation.replacePanel(
+        "owner",
+        OWNER_PANEL_GROUPS.lainnya,
+        "settings-home-panel"
+      );
+
+      showSettingsPanel(
+        "settings-home-panel",
+        true,
+        true
+      );
       break;
 
     /* PENGATURAN AKUN */
 
-    case "account-settings": {
-      const alreadyOnSettingsPage =
-        currentPage === "lainnya";
-
-      navigateToPage("lainnya");
+    case "account-settings":
+      navigateToPage("lainnya", { skipNavigation });
 
       showSettingsPanel(
         "pengaturan-akun",
-        !alreadyOnSettingsPage,
+        false,
         true
       );
 
       loadOwnerAccount();
       break;
-    }
   }
 });
 
-/* LOGOUT DARI GLOBAL HEADER */
+
+/* =========================================
+   LOGOUT DARI GLOBAL HEADER
+========================================= */
 
 document.addEventListener("kopihub:logout", async event => {
   if (event.detail?.role !== "owner") return;
@@ -10376,7 +10389,10 @@ document.addEventListener("kopihub:logout", async event => {
 });
 
 
-<!-- MULAI DASHBOARD OWNER -->
+/* =========================================
+   MULAI DASHBOARD OWNER
+========================================= */
+
 navigateToPage("home");
 loadShops();
 

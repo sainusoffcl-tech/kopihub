@@ -1,7 +1,7 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 1.6.0
+   Versi: 1.7.0
 
    GLOBAL HEADER STANDARD
 
@@ -16,11 +16,18 @@
    Tanggung jawab:
    1. Memuat komponen header global.
    2. Mengatur identitas berdasarkan peran.
-   3. Mengatur identitas dan logo kedai.
+   3. Mengatur nama kedai secara dinamis.
    4. Mengatur toolbar global.
    5. Mengelola menu navigasi.
    6. Menyediakan event navigasi global.
    7. Menyediakan API untuk halaman lain.
+
+   ATURAN IDENTITAS:
+   - Header hanya menggunakan wordmark teks KopiHub.
+   - Kopi berwarna putih.
+   - Hub berwarna oranye.
+   - Logo foto resmi KopiHub hanya ditampilkan di Footer.
+   - Foto/logo kedai tidak ditampilkan di Header.
 
    Tidak mengubah:
    - Sistem autentikasi.
@@ -33,16 +40,10 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "1.6.0";
+  const HEADER_VERSION = "1.7.0";
   const CSS_VERSION = "1.7.0";
 
   const BASE_PATH = "/kopihub/";
-
-  const SUPABASE_URL =
-    "https://ozcliasebeydgyvgluht.supabase.co";
-
-  const SUPABASE_PUBLIC_KEY =
-    "sb_publishable_X3z6XFroL-eNdwB14y6dYw_81dvj1yN";
 
 
   /* =====================================================
@@ -430,6 +431,11 @@
     }
   }
 
+
+  /* =====================================================
+     MENGUBAH NAMA KEDAI
+  ===================================================== */
+
   function setShopName(
     root,
     value,
@@ -453,129 +459,6 @@
         root,
         targetRole,
         name
-      );
-    }
-  }
-
-
-  /* =====================================================
-     FOTO PROFIL KEDAI
-  ===================================================== */
-
-  function setShopLogo(root, value) {
-    const image = root?.querySelector(
-      "[data-kh-shop-logo]"
-    );
-
-    const fallback = root?.querySelector(
-      "[data-kh-shop-logo-fallback]"
-    );
-
-    if (!image || !fallback) return;
-
-    const logoUrl = String(value || "").trim();
-
-    if (!logoUrl) {
-      image.removeAttribute("src");
-      image.hidden = true;
-      fallback.hidden = false;
-      return;
-    }
-
-    image.onload = () => {
-      image.hidden = false;
-      fallback.hidden = true;
-    };
-
-    image.onerror = () => {
-      image.hidden = true;
-      fallback.hidden = false;
-    };
-
-    image.hidden = true;
-    fallback.hidden = false;
-
-    image.src = logoUrl;
-  }
-
-
-  /* =====================================================
-     LOGO RESMI KOPIHUB
-  ===================================================== */
-
-  async function loadOfficialLogo(root) {
-    const image = root.querySelector(
-      "[data-kh-logo]"
-    );
-
-    const fallback = root.querySelector(
-      "[data-kh-logo-fallback]"
-    );
-
-    if (!image || !fallback) return;
-
-    function showFallback() {
-      image.hidden = true;
-      fallback.hidden = false;
-    }
-
-    try {
-      const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/rpc/kh_get_platform_logo_path`,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_PUBLIC_KEY,
-            "Authorization": `Bearer ${SUPABASE_PUBLIC_KEY}`
-          },
-
-          body: "{}"
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          "Logo platform belum dapat dimuat."
-        );
-      }
-
-      const path = await response.json();
-
-      if (
-        typeof path !== "string" ||
-        !path.trim()
-      ) {
-        throw new Error(
-          "Path logo belum tersedia."
-        );
-      }
-
-      const safePath = path
-        .split("/")
-        .map(segment =>
-          encodeURIComponent(segment)
-        )
-        .join("/");
-
-      const logoUrl =
-        `${SUPABASE_URL}/storage/v1/object/public/platform-assets/${safePath}`;
-
-      image.onload = () => {
-        image.hidden = false;
-        fallback.hidden = true;
-      };
-
-      image.onerror = showFallback;
-      image.src = logoUrl;
-
-    } catch (error) {
-      showFallback();
-
-      console.warn(
-        "[KopiHub Header] Logo:",
-        error.message
       );
     }
   }
@@ -921,33 +804,6 @@
   ===================================================== */
 
   function bindIdentityEvents(root, role) {
-    if (role === "owner") {
-      root.classList.add(
-        "kh-header-owner-layout"
-      );
-
-      setShopLogo(
-        root,
-        window.KopiHubOwnerShopLogo
-      );
-
-      const profileButton = root.querySelector(
-        "[data-kh-profile-open]"
-      );
-
-      if (profileButton) {
-        profileButton.hidden = false;
-
-        profileButton.addEventListener(
-          "click",
-          event => {
-            event.preventDefault();
-            event.stopPropagation();
-          }
-        );
-      }
-    }
-
     applyIdentity(root, role);
 
     document.addEventListener(
@@ -964,17 +820,13 @@
       }
     );
 
-    document.addEventListener(
-      "kopihub:shop-logo",
-      event => {
-        const logo =
-          event.detail?.url || "";
+    /*
+      Event kopihub:shop-logo tidak lagi
+      digunakan untuk menampilkan logo di Header.
 
-        window.KopiHubOwnerShopLogo = logo;
-
-        setShopLogo(root, logo);
-      }
-    );
+      Logo kedai dan logo resmi KopiHub
+      tidak ditampilkan pada komponen Header.
+    */
   }
 
 
@@ -1173,13 +1025,6 @@
       );
 
 
-      /* LOGO RESMI */
-
-      if (role !== "owner") {
-        loadOfficialLogo(root);
-      }
-
-
       /* ICON */
 
       refreshIcons(root);
@@ -1320,23 +1165,18 @@
     },
 
 
-    /* MENGUBAH LOGO KEDAI */
+    /* KOMPATIBILITAS LOGO KEDAI */
 
     setShopLogo(url) {
+      /*
+        Disimpan untuk kompatibilitas dengan
+        pemanggilan dari halaman lama.
+
+        Logo kedai tidak ditampilkan di Header.
+      */
+
       window.KopiHubOwnerShopLogo =
         String(url || "");
-
-      const root = document.querySelector(
-        "[data-kh-header-root]"
-      );
-
-      if (
-        root?.classList.contains(
-          "kh-header-owner-layout"
-        )
-      ) {
-        setShopLogo(root, url);
-      }
     },
 
 

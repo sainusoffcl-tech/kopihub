@@ -2569,60 +2569,437 @@ button {
         <span class="kh-ui-nav-icon">🏪</span>
         <span class="kh-ui-nav-content">
           <span class="kh-ui-nav-title">Identitas Kedai</span>
-          <span class="kh-ui-nav-description">Nama, deskripsi, dan logo kedai</span>
+          <span class="kh-ui-nav-description">Nama dan deskripsi kedai</span>
         </span>
         <span class="kh-ui-nav-arrow">›</span>
       </button>
 
     </div>
 
-    <!-- SELURUH PANEL PENGATURAN ASLI -->
-    <!-- Isi panel di bawah ini dipertahankan tanpa perubahan:
-         profil-kedai
-         pengaturan-jam-operasional
-         pengaturan-pbjt
-         tagihan-kopihub
-         manajemen-kasir
-         pengaturan-waktu-pembayaran
-         pengaturan-akun
-    -->
+    
+<!-- =====================================================
+     PANEL 1 — IDENTITAS KEDAI
+===================================================== -->
+<section class="panel" id="profil-kedai" hidden>
+  <div class="identity-tabs">
+    <button type="button" id="identity-tab-profile" class="active">
+      Identitas Kedai
+    </button>
+    <button type="button" id="identity-tab-hours">
+      Waktu Operasional
+    </button>
+  </div>
 
-    <!-- PANEL IDENTITAS KEDAI -->
-    <section class="panel" id="profil-kedai" hidden>
-      <!-- Pertahankan isi panel profil kedai dari kode asli -->
-    </section>
+  <div id="identity-profile-content">
+    <h2>Identitas Kedai</h2>
+    <p class="muted">
+      Kelola nama dan deskripsi kedai yang ditampilkan kepada pelanggan.
+    </p>
 
-    <!-- PANEL WAKTU OPERASIONAL -->
-    <section class="panel" id="pengaturan-jam-operasional" hidden>
-      <!-- Pertahankan isi panel waktu operasional dari kode asli -->
-    </section>
+    <form id="shop-profile-form">
+      <div class="field">
+        <label for="profile-shop-name">Nama Kedai</label>
+        <input
+          type="text"
+          id="profile-shop-name"
+          maxlength="100"
+          placeholder="Masukkan nama kedai"
+          required
+        >
+      </div>
 
-    <!-- PANEL PBJT -->
-    <section class="panel" id="pengaturan-pbjt" hidden>
-      <!-- Pertahankan isi panel PBJT dari kode asli -->
-    </section>
+      <div class="field">
+        <label for="profile-shop-description">Deskripsi Kedai</label>
+        <textarea
+          id="profile-shop-description"
+          rows="4"
+          maxlength="500"
+          placeholder="Ceritakan tentang kedai Anda"
+        ></textarea>
+      </div>
 
-    <!-- PANEL TAGIHAN -->
-    <section class="panel" id="tagihan-kopihub" hidden>
-      <!-- Pertahankan isi panel tagihan dari kode asli -->
-    </section>
+      <button
+        type="submit"
+        class="primary"
+        id="save-shop-profile"
+      >
+        Simpan Identitas Kedai
+      </button>
 
-    <!-- PANEL MANAJEMEN KARYAWAN -->
-    <section class="panel" id="manajemen-kasir" hidden>
-      <!-- Pertahankan isi panel kasir dari kode asli -->
-    </section>
+      <p id="profile-message" class="muted" role="status"></p>
+    </form>
+  </div>
+</section>
 
-    <!-- PANEL WAKTU PEMBAYARAN -->
-    <section class="panel" id="pengaturan-waktu-pembayaran" hidden>
-      <!-- Pertahankan isi panel waktu pembayaran dari kode asli -->
-    </section>
 
-    <!-- PANEL AKUN OWNER -->
-    <section class="panel" id="pengaturan-akun" hidden>
-      <!-- Pertahankan isi panel akun dari kode asli -->
-    </section>
+<!-- =====================================================
+     PANEL 2 — WAKTU OPERASIONAL
+===================================================== -->
+<section class="panel" id="pengaturan-jam-operasional" hidden>
+  <h2>Waktu Operasional</h2>
+  <p class="muted">
+    Atur jadwal buka dan tutup kedai untuk setiap hari.
+  </p>
 
-  </section>
+  <div class="report-note" id="operating-hours-timezone">
+    Zona waktu kedai akan ditampilkan di sini.
+  </div>
+
+  <form id="operating-hours-form">
+    <div id="operating-hours-list"></div>
+
+    <p id="operating-hours-message" class="muted" role="status"></p>
+
+    <button
+      type="submit"
+      class="primary"
+      id="save-operating-hours"
+    >
+      Simpan Jadwal Operasional
+    </button>
+  </form>
+</section>
+
+
+<!-- =====================================================
+     PANEL 3 — PAJAK PBJT
+===================================================== -->
+<section class="panel" id="pengaturan-pbjt" hidden>
+  <h2>Pengaturan Pajak PBJT</h2>
+
+  <p class="muted">
+    Atur tarif PBJT yang berlaku untuk transaksi kedai.
+  </p>
+
+  <div class="report-note">
+    Pengaturan ini khusus untuk PBJT. PPN dan PPh tidak termasuk
+    dalam pengaturan pajak kedai KopiHub.
+  </div>
+
+  <form id="shop-pbjt-form">
+    <div class="field">
+      <label for="shop-pbjt-percent">Tarif PBJT (%)</label>
+      <input
+        type="number"
+        id="shop-pbjt-percent"
+        min="0"
+        max="100"
+        step="0.01"
+        placeholder="Contoh: 10"
+        required
+      >
+      <p class="muted">
+        Masukkan tarif sesuai ketentuan yang berlaku di daerah kedai.
+      </p>
+    </div>
+
+    <p id="shop-pbjt-message" class="muted" role="status"></p>
+
+    <button
+      type="submit"
+      class="primary"
+      id="save-shop-pbjt"
+    >
+      Simpan Tarif PBJT
+    </button>
+  </form>
+</section>
+
+
+<!-- =====================================================
+     PANEL 4 — TAGIHAN KOPIHUB
+===================================================== -->
+<section class="panel" id="tagihan-kopihub" hidden>
+  <h2>Tagihan KopiHub</h2>
+
+  <p class="muted">
+    Lihat tagihan biaya layanan dan riwayat pembayaran kedai.
+  </p>
+
+  <div class="report-note">
+    Biaya layanan sebesar Rp3.000 untuk setiap pesanan Online/QR
+    dan Kasir POS yang memenuhi ketentuan pembayaran.
+    Tagihan diterbitkan setiap tanggal 1 dan jatuh tempo tanggal 10.
+  </div>
+
+  <div class="cashier-list-heading">
+    <h3>Riwayat Tagihan</h3>
+    <button
+      type="button"
+      class="secondary"
+      id="refresh-owner-invoices"
+    >
+      Muat Ulang
+    </button>
+  </div>
+
+  <p
+    id="owner-invoice-message"
+    class="muted"
+    role="status"
+  ></p>
+
+  <div id="owner-invoice-list">
+    <div class="invoice-empty">
+      Riwayat tagihan akan ditampilkan di sini.
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================
+     PANEL 5 — MANAJEMEN KASIR
+===================================================== -->
+<section class="panel" id="manajemen-kasir" hidden>
+  <h2>Manajemen Kasir</h2>
+
+  <p class="muted">
+    Kelola identitas dan akses kasir yang bekerja di kedai Anda.
+  </p>
+
+  <div class="cashier-intro">
+    Setiap kasir memiliki identitas dan kode aktivasi sendiri.
+    PIN kasir bersifat rahasia dan tidak ditampilkan kepada Owner.
+  </div>
+
+  <div class="cashier-card">
+    <h3>Buat Identitas Kasir</h3>
+
+    <form id="cashier-create-form">
+      <div class="field">
+        <label for="cashier-name">Nama Kasir</label>
+        <input
+          type="text"
+          id="cashier-name"
+          maxlength="100"
+          placeholder="Masukkan nama kasir"
+          required
+        >
+      </div>
+
+      <button
+        type="submit"
+        class="primary"
+        id="create-cashier-button"
+      >
+        + Buat Identitas Kasir
+      </button>
+    </form>
+
+    <p
+      id="cashier-message"
+      class="cashier-message"
+      role="status"
+    ></p>
+  </div>
+
+  <div
+    id="cashier-setup-panel"
+    class="cashier-card"
+    hidden
+  >
+    <h3>Identitas Kasir Berhasil Dibuat</h3>
+
+    <div class="field">
+      <label>ID Kasir</label>
+      <strong id="cashier-created-id"></strong>
+    </div>
+
+    <div class="field">
+      <label>Kode Aktivasi</label>
+      <strong id="cashier-created-code"></strong>
+    </div>
+
+    <p
+      id="cashier-code-expiry"
+      class="muted"
+    ></p>
+
+    <div class="report-note">
+      Berikan ID dan kode aktivasi kepada kasir yang bersangkutan.
+      Kode aktivasi bersifat rahasia.
+    </div>
+  </div>
+
+  <div class="cashier-list-heading">
+    <h3>Daftar Kasir</h3>
+    <button
+      type="button"
+      class="secondary"
+      id="refresh-cashiers"
+    >
+      Muat Ulang
+    </button>
+  </div>
+
+  <p
+    id="cashier-list-status"
+    class="muted"
+    role="status"
+  ></p>
+
+  <div id="cashier-list">
+    <div class="cashier-empty">
+      Daftar kasir akan ditampilkan di sini.
+    </div>
+  </div>
+
+  <p class="owner-only-note">
+    Owner dapat melakukan Reset PIN kasir aktif atau menonaktifkan
+    identitas kasir.
+  </p>
+</section>
+
+
+<!-- =====================================================
+     PANEL 6 — WAKTU PEMBAYARAN
+===================================================== -->
+<section class="panel" id="pengaturan-waktu-pembayaran" hidden>
+  <h2>Pengaturan Waktu Pembayaran</h2>
+
+  <p class="muted">
+    Tentukan kapan pelanggan harus menyelesaikan pembayaran
+    dalam alur pesanan kedai.
+  </p>
+
+  <div class="field">
+    <label for="owner-payment-timing">
+      Waktu Pembayaran
+    </label>
+
+    <select id="owner-payment-timing">
+      <option value="false">Bayar di Awal</option>
+      <option value="true">Bayar di Akhir</option>
+    </select>
+  </div>
+
+  <div class="report-note">
+    <strong>Bayar di Awal</strong>
+    <p>
+      Pembayaran harus dikonfirmasi sebelum pesanan dipersiapkan.
+    </p>
+
+    <strong>Bayar di Akhir</strong>
+    <p>
+      Pesanan dapat dipersiapkan sebelum pembayaran dikonfirmasi.
+    </p>
+  </div>
+
+  <p
+    id="owner-payment-timing-message"
+    class="muted"
+    role="status"
+  ></p>
+</section>
+
+
+<!-- =====================================================
+     PANEL 7 — PENGATURAN AKUN
+===================================================== -->
+<section class="panel" id="pengaturan-akun" hidden>
+  <h2>Pengaturan Akun</h2>
+
+  <p class="muted">
+    Informasi akun dan keamanan akses Owner.
+  </p>
+
+  <div class="cashier-card">
+    <h3>Informasi Akun</h3>
+
+    <div class="field">
+      <label>Email Akun</label>
+      <strong id="owner-account-email">
+        Memuat...
+      </strong>
+    </div>
+
+    <div class="field">
+      <label>ID Akun</label>
+      <strong id="owner-account-id">
+        Memuat...
+      </strong>
+    </div>
+
+    <p
+      id="owner-account-message"
+      class="muted"
+      role="status"
+    ></p>
+  </div>
+
+  <div class="cashier-card">
+    <h3>Ubah Kata Sandi</h3>
+
+    <form id="owner-change-password-form">
+      <div class="field">
+        <label for="owner-current-password">
+          Kata Sandi Lama
+        </label>
+        <input
+          type="password"
+          id="owner-current-password"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="owner-new-password">
+          Kata Sandi Baru
+        </label>
+        <input
+          type="password"
+          id="owner-new-password"
+          minlength="8"
+          autocomplete="new-password"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="owner-confirm-password">
+          Konfirmasi Kata Sandi Baru
+        </label>
+        <input
+          type="password"
+          id="owner-confirm-password"
+          minlength="8"
+          autocomplete="new-password"
+          required
+        >
+      </div>
+
+      <p
+        id="owner-password-message"
+        class="muted"
+        role="status"
+      ></p>
+
+      <button
+        type="submit"
+        class="primary"
+        id="owner-save-password"
+      >
+        Simpan Kata Sandi Baru
+      </button>
+    </form>
+  </div>
+
+  <div class="cashier-card">
+    <h3>Keluar dari Akun</h3>
+    <p class="muted">
+      Akhiri sesi penggunaan Dashboard Owner pada perangkat ini.
+    </p>
+
+    <button
+      type="button"
+      class="danger"
+      id="owner-account-logout"
+    >
+      Keluar
+    </button>
+  </div>
+</section>
 
 </main>
 

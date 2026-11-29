@@ -313,19 +313,25 @@ main,
   overflow-wrap: anywhere;
 }
 
-/* TOMBOL KEMBALI */
+/* =====================================
+   TOMBOL KEMBALI ADMIN
+===================================== */
 
 .admin-back-button {
   order: 2;
 
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 
-  display: grid;
-  place-items: center;
+  width: auto;
+  min-width: 108px;
+  height: 40px;
+  min-height: 40px;
+  flex: 0 0 auto;
 
-  padding: 0;
+  padding: 0 13px;
   margin: 0;
 
   border: 0;
@@ -334,13 +340,24 @@ main,
   color: var(--green);
   background: #EDF2E9;
 
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .admin-back-button svg {
-  width: 18px;
-  height: 18px;
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
   stroke-width: 2;
+}
+
+.admin-back-button span {
+  white-space: nowrap;
 }
 
 .admin-back-button:active {
@@ -350,7 +367,6 @@ main,
 .admin-back-button[hidden] {
   display: none !important;
 }
-
 /* =====================================
    KOMISI & PENDAPATAN
 ===================================== */
@@ -6827,13 +6843,13 @@ document.getElementById("reload-users")
     loadUsers
   );
 
-/* =========================================
-   MULAI APLIKASI
-========================================= */
+<!-- =====================================
+     MULAI APLIKASI
+===================================== -->
 
-refreshIcons();
-initAdmin();
-
+<script>
+  refreshIcons();
+  initAdmin();
 </script>
 
 <!-- GLOBAL HEADER KOPIHUB -->

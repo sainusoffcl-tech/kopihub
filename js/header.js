@@ -1,13 +1,13 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.2.0
+   Versi: 2.3.0
 
    TERINTEGRASI DENGAN:
    - js/navigation.js v1.2.0
    - components/header.html v1.4.0
-   - css/header.css v2.1.0
-   - css/design-system.css v1.8.0
+   - css/header.css v2.2.0
+   - css/design-system.css v1.9.0
 
    CAKUPAN GLOBAL:
    - Dashboard Admin
@@ -47,8 +47,8 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.2.0";
-  const CSS_VERSION = "2.1.0";
+  const HEADER_VERSION = "2.3.0";
+  const CSS_VERSION = "2.2.0";
 
   const BASE_PATH = "/kopihub/";
 
@@ -978,12 +978,6 @@
 
   /* =====================================================
      NAVIGASI KEMBALI GLOBAL
-
-     PRIORITAS:
-     1. Kembali ke panel/submenu sebelumnya.
-     2. Kembali ke halaman sebelumnya.
-
-     Tidak menggunakan Toolbar.
   ===================================================== */
 
   function handleBack(role, group = null) {

@@ -3,9 +3,9 @@
    Versi: 2.0.0
    TERINTEGRASI DENGAN:
    - js/navigation.js v1.1.0
-   - components/header.html v1.2.0
-   - css/header.css v1.9.0
-   - css/design-system.css v1.7.0
+   - components/header.html v1.3.0
+   - css/header.css v2.0.0
+   - css/design-system.css v1.8.0
    CAKUPAN GLOBAL:
    - Dashboard Admin
    - Dashboard Owner

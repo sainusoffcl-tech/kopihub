@@ -1,72 +1,217 @@
-
 /* =========================================================
    KOPIHUB — GLOBAL NAVIGATION SYSTEM
-   Versi: 1.0.0
+   Versi: 1.1.0
 
-   Fungsi:
+   INTEGRASI:
+   - js/header.js
+   - components/header.html
+   - css/header.css
+
+   FUNGSI:
    1. Mengelola riwayat halaman setiap peran.
    2. Mengelola riwayat panel secara terpisah.
    3. Mendukung kembali ke halaman sebelumnya.
    4. Mencegah riwayat antarperan bercampur.
-   5. Tidak mengubah fungsi atau data dashboard.
+   5. Mengirim event navigasi kepada halaman.
+   6. Menyinkronkan status tombol Kembali Toolbar.
+   7. Menyediakan API global untuk seluruh halaman.
+
+   TIDAK MENGUBAH:
+   - Autentikasi
+   - Database
+   - Transaksi
+   - Pembayaran
+   - Hak akses backend
 ========================================================= */
 
 (() => {
   "use strict";
 
-  const VERSION = "1.0.0";
+  const VERSION = "1.1.0";
 
   const roles = new Map();
+
+  let activeRole = null;
+
+  /* =====================================================
+     UTILITAS
+  ===================================================== */
+
+  function normalizeRole(role) {
+    const value = String(role || "").trim().toLowerCase();
+
+    return value || null;
+  }
+
+  function dispatch(name, detail = {}) {
+    document.dispatchEvent(
+      new CustomEvent(name, { detail })
+    );
+  }
 
   /* =====================================================
      MEMBUAT RUANG NAVIGASI SETIAP PERAN
   ===================================================== */
 
-  function createRoleState(initialPage) {
+  function createRoleState(initialPage = null) {
     return {
-      currentPage: initialPage || null,
+      currentPage: initialPage,
       pageHistory: [],
       panels: new Map()
     };
   }
 
-  function getRole(role) {
-    const key = String(role || "").toLowerCase();
+  function getRoleState(role) {
+    const key = normalizeRole(role);
 
     if (!key) {
-      console.warn("[KopiHub Navigation] Peran tidak valid.");
+      console.warn(
+        "[KopiHub Navigation] Peran tidak valid."
+      );
+
       return null;
     }
 
     if (!roles.has(key)) {
-      roles.set(key, createRoleState(null));
+      roles.set(key, createRoleState());
     }
 
     return roles.get(key);
   }
 
   /* =====================================================
-     INISIALISASI NAVIGASI
+     STATUS TOOLBAR
   ===================================================== */
 
-  function init(role, initialPage) {
-    const state = getRole(role);
+  function updateToolbar(role) {
+    const key = normalizeRole(role);
 
-    if (!state) return null;
+    if (!key) return;
 
-    if (!state.currentPage && initialPage) {
-      state.currentPage = initialPage;
+    const state = getRoleState(key);
+
+    if (!state) return;
+
+    const previousToolbar =
+      window.KopiHubToolbarState || {};
+
+    const toolbarRole = normalizeRole(
+      previousToolbar.role
+    );
+
+    // Jangan mengubah Toolbar milik peran lain.
+    if (
+      activeRole &&
+      activeRole !== key
+    ) {
+      return;
     }
 
-    return getState(role);
+    if (
+      toolbarRole &&
+      toolbarRole !== key
+    ) {
+      return;
+    }
+
+    dispatch("kopihub:toolbar-update", {
+      role: key,
+      title:
+        previousToolbar.title ||
+        (key === "owner"
+          ? "Dashboard Owner"
+          : "Dashboard"),
+      canGoBack: state.pageHistory.length > 0,
+      currentPage: state.currentPage
+    });
   }
 
   /* =====================================================
-     RIWAYAT HALAMAN
+     EVENT PERUBAHAN HALAMAN
+  ===================================================== */
+
+  function emitPageChange(role, page, previousPage, options = {}) {
+    dispatch("kopihub:navigation-change", {
+      role,
+      page,
+      previousPage,
+      direction: options.direction || "forward",
+      replace: Boolean(options.replace)
+    });
+  }
+
+  /* =====================================================
+     INISIALISASI NAVIGASI
+  ===================================================== */
+
+  function init(role, initialPage, options = {}) {
+    const key = normalizeRole(role);
+
+    const state = getRoleState(key);
+
+    if (!state) return null;
+
+    const page = initialPage
+      ? String(initialPage)
+      : null;
+
+    const previousPage = state.currentPage;
+
+    if (page && !state.currentPage) {
+      state.currentPage = page;
+    }
+
+    if (options.activate !== false) {
+      activeRole = key;
+    }
+
+    if (
+      page &&
+      previousPage !== page
+    ) {
+      emitPageChange(
+        key,
+        page,
+        previousPage,
+        { direction: "init", replace: true }
+      );
+    }
+
+    updateToolbar(key);
+
+    return getState(key);
+  }
+
+  /* =====================================================
+     AKTIFKAN PERAN
+  ===================================================== */
+
+  function setActiveRole(role) {
+    const key = normalizeRole(role);
+
+    if (!key) return false;
+
+    getRoleState(key);
+
+    activeRole = key;
+
+    updateToolbar(key);
+
+    dispatch("kopihub:navigation-role-change", {
+      role: key
+    });
+
+    return true;
+  }
+
+  /* =====================================================
+     NAVIGASI HALAMAN
   ===================================================== */
 
   function navigate(role, page, options = {}) {
-    const state = getRole(role);
+    const key = normalizeRole(role);
+
+    const state = getRoleState(key);
 
     if (!state || !page) return false;
 
@@ -85,6 +230,22 @@
 
     state.currentPage = target;
 
+    if (options.activate !== false) {
+      activeRole = key;
+    }
+
+    emitPageChange(
+      key,
+      target,
+      current,
+      {
+        direction: "forward",
+        replace: options.replace
+      }
+    );
+
+    updateToolbar(key);
+
     return true;
   }
 
@@ -102,27 +263,40 @@
      KEMBALI KE HALAMAN SEBELUMNYA
   ===================================================== */
 
-  function backPage(role) {
-    const state = getRole(role);
+  function backPage(role = activeRole) {
+    const key = normalizeRole(role);
+
+    const state = getRoleState(key);
 
     if (!state || state.pageHistory.length === 0) {
+      updateToolbar(key);
       return null;
     }
 
+    const currentPage = state.currentPage;
     const previousPage = state.pageHistory.pop();
 
     state.currentPage = previousPage;
+    activeRole = key;
+
+    emitPageChange(
+      key,
+      previousPage,
+      currentPage,
+      { direction: "back" }
+    );
+
+    updateToolbar(key);
 
     return previousPage;
   }
 
   /* =====================================================
      RIWAYAT PANEL / SUBMENU
-     Setiap kelompok memiliki riwayat sendiri.
   ===================================================== */
 
   function getPanelState(role, group) {
-    const state = getRole(role);
+    const state = getRoleState(role);
 
     if (!state || !group) return null;
 
@@ -150,9 +324,7 @@
     const target = String(panel);
     const current = state.currentPanel;
 
-    if (target === current) {
-      return true;
-    }
+    if (target === current) return true;
 
     if (options.replace === true) {
       state.history = [];
@@ -161,6 +333,15 @@
     }
 
     state.currentPanel = target;
+
+    dispatch("kopihub:panel-navigation-change", {
+      role: normalizeRole(role),
+      group: String(group),
+      panel: target,
+      previousPanel: current,
+      direction: "forward",
+      replace: Boolean(options.replace)
+    });
 
     return true;
   }
@@ -176,9 +357,19 @@
       return null;
     }
 
+    const currentPanel = state.currentPanel;
     const previousPanel = state.history.pop();
 
     state.currentPanel = previousPanel;
+
+    dispatch("kopihub:panel-navigation-change", {
+      role: normalizeRole(role),
+      group: String(group),
+      panel: previousPanel,
+      previousPanel: currentPanel,
+      direction: "back",
+      replace: false
+    });
 
     return previousPanel;
   }
@@ -197,11 +388,12 @@
      PEMERIKSAAN RIWAYAT
   ===================================================== */
 
-  function canGoBackPage(role) {
-    const state = getRole(role);
+  function canGoBackPage(role = activeRole) {
+    const state = getRoleState(role);
 
     return Boolean(
-      state && state.pageHistory.length > 0
+      state &&
+      state.pageHistory.length > 0
     );
   }
 
@@ -209,7 +401,8 @@
     const state = getPanelState(role, group);
 
     return Boolean(
-      state && state.history.length > 0
+      state &&
+      state.history.length > 0
     );
   }
 
@@ -218,7 +411,9 @@
   ===================================================== */
 
   function getState(role) {
-    const state = getRole(role);
+    const key = normalizeRole(role);
+
+    const state = getRoleState(key);
 
     if (!state) return null;
 
@@ -232,27 +427,54 @@
     });
 
     return {
-      role: String(role).toLowerCase(),
+      role: key,
       currentPage: state.currentPage,
       pageHistory: [...state.pageHistory],
+      canGoBack: state.pageHistory.length > 0,
+      isActive: activeRole === key,
       panels
     };
   }
 
   /* =====================================================
      RESET RIWAYAT
-     Digunakan saat logout atau inisialisasi ulang.
   ===================================================== */
 
   function reset(role, initialPage = null) {
-    const key = String(role || "").toLowerCase();
+    const key = normalizeRole(role);
 
-    if (!key) return;
+    if (!key) return false;
 
     roles.set(
       key,
-      createRoleState(initialPage)
+      createRoleState(
+        initialPage ? String(initialPage) : null
+      )
     );
+
+    if (activeRole === key) {
+      updateToolbar(key);
+    }
+
+    dispatch("kopihub:navigation-reset", {
+      role: key,
+      initialPage: initialPage || null
+    });
+
+    return true;
+  }
+
+  /* =====================================================
+     RESET SEMUA PERAN
+  ===================================================== */
+
+  function resetAll() {
+    roles.clear();
+    activeRole = null;
+
+    window.KopiHubToolbarState = null;
+
+    dispatch("kopihub:navigation-reset-all");
   }
 
   /* =====================================================
@@ -263,6 +485,8 @@
     version: VERSION,
 
     init,
+    setActiveRole,
+
     navigate,
     replace,
     backPage,
@@ -275,7 +499,8 @@
     canGoBackPanel,
 
     getState,
-    reset
+    reset,
+    resetAll
   };
 
   console.info(

@@ -3798,9 +3798,208 @@ $("open-settings-invoices")?.addEventListener("click", () => {
   showSettingsPanel("tagihan-kopihub");
 });
 
-$("open-settings-account")?.addEventListener("click", () => {
+
+/* =========================================
+   PENGATURAN AKUN OWNER
+========================================= */
+
+async function loadOwnerAccountSettings() {
+  const message = $("owner-email-message");
+
+  try {
+    const { data, error } = await client.auth.getUser();
+
+    if (error) throw error;
+
+    const user = data.user;
+
+    if (!user) {
+      throw new Error("Sesi akun tidak ditemukan.");
+    }
+
+    const ownerName =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      "";
+
+    $("owner-account-name").value = ownerName;
+    $("owner-current-email").value = user.email || "";
+    $("owner-new-email").value = "";
+
+  } catch (error) {
+    message.textContent =
+      "Gagal memuat informasi akun: " + error.message;
+  }
+}
+
+
+/* BUKA PENGATURAN AKUN */
+
+$("open-settings-account")?.addEventListener("click", async () => {
   showSettingsPanel("pengaturan-akun");
+  await loadOwnerAccountSettings();
 });
+
+
+/* =========================================
+   UBAH EMAIL LOGIN
+========================================= */
+
+$("owner-email-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("save-owner-email");
+  const message = $("owner-email-message");
+
+  const newEmail =
+    $("owner-new-email").value.trim().toLowerCase();
+
+  if (!client || !newEmail) return;
+
+  button.disabled = true;
+  message.textContent = "Memproses perubahan email...";
+
+  try {
+    const { data, error } = await client.auth.updateUser({
+      email: newEmail
+    });
+
+    if (error) throw error;
+
+    message.textContent =
+      "Permintaan perubahan email berhasil. " +
+      "Silakan periksa email untuk menyelesaikan konfirmasi.";
+
+    $("owner-new-email").value = "";
+
+  } catch (error) {
+    message.textContent =
+      "Gagal mengubah email: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+/* =========================================
+   UBAH KATA SANDI
+========================================= */
+
+$("owner-password-form")?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("save-owner-password");
+  const message = $("owner-password-message");
+
+  const currentPassword =
+    $("owner-password-current").value;
+
+  const newPassword =
+    $("owner-password-new").value;
+
+  const confirmPassword =
+    $("owner-password-confirm").value;
+
+  if (!client) return;
+
+  if (newPassword.length < 8) {
+    message.textContent =
+      "Kata sandi baru minimal 8 karakter.";
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    message.textContent =
+      "Konfirmasi kata sandi baru tidak cocok.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Memverifikasi kata sandi...";
+
+  try {
+    const { data, error } = await client.auth.getUser();
+
+    if (error) throw error;
+
+    const user = data.user;
+
+    if (!user?.email) {
+      throw new Error("Email akun tidak ditemukan.");
+    }
+
+    const { error: verifyError } =
+      await client.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword
+      });
+
+    if (verifyError) {
+      throw new Error("Kata sandi saat ini tidak benar.");
+    }
+
+    const { error: updateError } =
+      await client.auth.updateUser({
+        password: newPassword
+      });
+
+    if (updateError) throw updateError;
+
+    $("owner-password-form").reset();
+
+    message.textContent =
+      "Kata sandi berhasil diperbarui.";
+
+  } catch (error) {
+    message.textContent =
+      "Gagal mengubah kata sandi: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+/* =========================================
+   MODE TAMPILAN GLOBAL
+========================================= */
+
+function loadOwnerThemeSetting() {
+  const selector = $("owner-theme-select");
+
+  if (!selector || !window.KopiHubTheme) return;
+
+  selector.value = window.KopiHubTheme.getTheme();
+}
+
+$("owner-theme-select")?.addEventListener("change", event => {
+  const message = $("owner-theme-message");
+
+  if (!window.KopiHubTheme) {
+    message.textContent =
+      "Pengaturan tema global tidak tersedia.";
+    return;
+  }
+
+  const selectedTheme = event.target.value;
+
+  window.KopiHubTheme.setTheme(selectedTheme);
+
+  message.textContent =
+    selectedTheme === "dark"
+      ? "Mode Gelap berhasil diterapkan."
+      : "Mode Terang berhasil diterapkan.";
+});
+
+/* Sinkronisasi apabila tema berubah dari halaman lain */
+
+window.addEventListener("kopihub:theme-change", event => {
+  const selector = $("owner-theme-select");
+
+  if (selector && event.detail?.theme) {
+    selector.value = event.detail.theme;
+  }
+});
+
   
   
 /* WAKTU OPERASIONAL */

@@ -1424,44 +1424,52 @@ button {
   line-height: 1.4;
 }
 
+
 /* =========================================
-   TOOLBAR HALAMAN OWNER
+   JUDUL DAN TOMBOL KEMBALI DI AREA KONTEN
 ========================================= */
 
-.owner-page-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 90;
+.owner-page-navigation {
+  position: static;
   display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   width: 100%;
-  min-height: 54px;
-  height: auto;
-  margin: 0;
-  padding: 8px 17px;
-  background: var(--kh-color-surface);
-  border-bottom: 1px solid var(--border);
+  min-height: 0;
+  margin: 0 0 20px;
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 
-.owner-page-toolbar[hidden] {
+.owner-page-navigation[hidden] {
   display: none !important;
 }
 
-.owner-page-toolbar .header-back-button {
+.owner-page-navigation .owner-sticky-title {
+  order: 0;
+  width: 100%;
+  margin: 0 0 4px;
+  color: var(--kh-color-primary);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.owner-page-navigation .header-back-button {
+  order: 1;
   display: inline-flex;
-  flex: 0 0 auto;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 6px;
   width: auto;
-  height: auto;
   min-height: 38px;
   margin: 0;
   padding: 6px 0;
-  color: var(--green);
+  color: var(--kh-color-secondary);
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -1469,10 +1477,9 @@ button {
   font-size: 13px;
   font-weight: 700;
   text-align: left;
-  cursor: pointer;
 }
 
-.owner-page-toolbar .header-back-button svg {
+.owner-page-navigation .header-back-button svg {
   display: block;
   width: 18px;
   height: 18px;
@@ -1484,22 +1491,9 @@ button {
   stroke-linejoin: round;
 }
 
-.owner-sticky-title {
-  flex: 1;
-  min-width: 0;
-  height: auto;
-  margin: 0;
-  color: var(--green);
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.3;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.page > .page-heading,
-.page > .page-description {
-  display: none !important;
+/* JARAK HEADER KE KONTEN */
+main {
+  padding: 20px 16px 0;
 }
 
 /* =========================================
@@ -1543,6 +1537,64 @@ a,
     font-size: 13px;
   }
 }
+   
+/* =========================================
+   KOPIHUB — STANDAR KARTU GLOBAL OWNER
+========================================= */
+
+.panel,
+.stat,
+.summary-card,
+.chart-panel,
+.home-kpi-card,
+.owner-order-card,
+.cashier-card,
+.invoice-card,
+.operating-day-card,
+.availability-card {
+  border: 1px solid #E5E8DF !important;
+  border-radius: 16px !important;
+  padding: 20px !important;
+}
+
+/* Kartu KPI */
+.home-kpi-grid {
+  width: 100%;
+  max-width: none;
+  gap: 16px;
+  margin: 0 0 16px;
+}
+
+/* Jarak antarkartu */
+.owner-order-list {
+  gap: 16px;
+}
+
+/* Tampilan iPhone */
+@media (max-width: 649px) {
+  .panel,
+  .stat,
+  .summary-card,
+  .chart-panel,
+  .home-kpi-card,
+  .owner-order-card,
+  .cashier-card,
+  .invoice-card,
+  .operating-day-card,
+  .availability-card {
+    padding: 16px !important;
+    border-radius: 12px !important;
+  }
+
+  .home-kpi-grid {
+    gap: 12px;
+  }
+
+  .owner-order-list {
+    gap: 12px;
+  }
+}
+
 </style>
 </head>
 

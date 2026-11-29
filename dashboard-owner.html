@@ -4416,8 +4416,10 @@ $("operating-hours-form")?.addEventListener(
 );
 
   
+
 /* =========================================
    IDENTITAS DAN PENGATURAN KEDAI
+   GLOBAL KOPIHUB
 ========================================= */
 
 function renderSelectedShop() {
@@ -4455,8 +4457,8 @@ function renderSelectedShop() {
   if (paymentTimingMessage) {
     paymentTimingMessage.textContent =
       shop?.preparation_before_payment === true
-        ? "Pesanan dapat dipersiapkan sebelum pembayaran dikonfirmasi."
-        : "Pembayaran harus dikonfirmasi sebelum pesanan dipersiapkan.";
+        ? "Bayar di Akhir: kasir menerima dan memproses pesanan terlebih dahulu. Pembayaran dikonfirmasi sebelum pesanan diselesaikan."
+        : "Bayar di Awal: pelanggan membayar terlebih dahulu sebelum pesanan diproses kasir.";
   }
 
   /* NAMA KEDAI UNTUK GLOBAL HEADER */
@@ -4473,24 +4475,6 @@ function renderSelectedShop() {
     new CustomEvent("kopihub:shop-name", {
       detail: {
         name: shopName
-      }
-    })
-  );
-
-  /* FOTO PROFIL KEDAI UNTUK GLOBAL HEADER */
-
-  const shopLogo = shop?.logo_url || "";
-
-  window.KopiHubOwnerShopLogo = shopLogo;
-
-  if (window.KopiHubHeader?.setShopLogo) {
-    window.KopiHubHeader.setShopLogo(shopLogo);
-  }
-
-  document.dispatchEvent(
-    new CustomEvent("kopihub:shop-logo", {
-      detail: {
-        url: shopLogo
       }
     })
   );
@@ -4526,11 +4510,10 @@ function renderSelectedShop() {
       : "Pilih kedai terlebih dahulu."
   );
 
-  /* FORM PROFIL KEDAI */
+  /* FORM IDENTITAS KEDAI */
 
   const profileName = $("profile-shop-name");
   const profileDescription = $("profile-shop-description");
-  const profileLogo = $("profile-shop-logo");
   const profileMessage = $("profile-message");
 
   if (profileName) {
@@ -4541,38 +4524,11 @@ function renderSelectedShop() {
     profileDescription.value = shop?.description || "";
   }
 
-  if (profileLogo) {
-    profileLogo.value = "";
-  }
-
   if (profileMessage) {
     profileMessage.textContent = "";
   }
 
-  /* PRATINJAU FOTO PROFIL DI FORM */
-
-  const profileLogoImage = $("profile-logo-image");
-  const profileLogoPreview = $("profile-logo-preview");
-
-  if (shop?.logo_url) {
-    if (profileLogoImage) {
-      profileLogoImage.src = shop.logo_url;
-    }
-
-    if (profileLogoPreview) {
-      profileLogoPreview.hidden = false;
-    }
-  } else {
-    if (profileLogoImage) {
-      profileLogoImage.removeAttribute("src");
-    }
-
-    if (profileLogoPreview) {
-      profileLogoPreview.hidden = true;
-    }
-  }
-
-  /* TOMBOL SIMPAN PROFIL */
+  /* TOMBOL SIMPAN IDENTITAS */
 
   const saveProfileButton = $("save-shop-profile");
 

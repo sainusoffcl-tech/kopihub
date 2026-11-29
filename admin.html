@@ -1,14 +1,25 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Admin KopiHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123b2c">
 
+  <title>Dashboard Admin | KopiHub</title>
+
+  <!-- GLOBAL THEME KOPIHUB -->
+  <script src="/kopihub/js/theme.js"></script>
+
+  <!-- LIBRARY -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- CSS GLOBAL KOPIHUB -->
+  <link rel="stylesheet" href="/kopihub/css/design-system.css">
+  <link rel="stylesheet" href="/kopihub/css/header.css">
+  <link rel="stylesheet" href="/kopihub/css/footer.css">
+
+  <!-- CSS KHUSUS DASHBOARD ADMIN -->
   <style>
 
 :root {
@@ -26,7 +37,7 @@
 }
 
 /* =====================================
-   RESET GLOBAL
+   RESET GLOBAL KOPIHUB ADMIN
 ===================================== */
 
 * {
@@ -37,6 +48,7 @@ html,
 body {
   width: 100%;
   height: 100%;
+  min-height: 100%;
   max-width: 100%;
   margin: 0;
   overflow: hidden;
@@ -46,9 +58,19 @@ body {
 body {
   position: fixed;
   inset: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: var(--green);
+
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+  background: var(--cream);
   color: var(--text);
+
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 button {
@@ -72,7 +94,6 @@ video,
 canvas {
   max-width: 100%;
 }
-
 /* =====================================
    LOADING DAN AKSES DITOLAK
 ===================================== */
@@ -138,18 +159,19 @@ canvas {
 
 #app {
   display: none;
+
   position: fixed;
   inset: 0;
 
-  width: auto;
-  height: auto;
-  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
 
   min-width: 0;
   min-height: 0;
 
   overflow: hidden;
-  background: var(--green);
+  background: var(--cream);
 }
 
 #app.layout {
@@ -180,7 +202,7 @@ canvas {
   display: none !important;
 }
 
-  /* =====================================
+/* =====================================
    AREA MAIN
 ===================================== */
 
@@ -189,18 +211,22 @@ main,
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+
   width: 100%;
-  height: auto;
+  height: 100%;
   max-width: 100%;
+
   min-width: 0;
   min-height: 0;
+
   margin: 0;
   padding: 0;
+
   overflow: hidden;
   border-radius: 0;
+
   background: var(--cream);
 }
-
 
 /* =====================================
    HEADER GLOBAL KOPIHUB ADMIN
@@ -246,24 +272,25 @@ main,
 
 
 /* =========================================
-   AREA KONTEN YANG BOLEH SCROLL
+   AREA KONTEN ADMIN
+   HEADER DI LUAR AREA SCROLL
 ========================================= */
 
 .admin-content-scroll {
   display: block;
-
   flex: 1 1 0;
 
   width: 100%;
   max-width: 100%;
-  height: auto;
+  height: 0;
 
   min-width: 0;
   min-height: 0;
 
   box-sizing: border-box;
 
-  padding: 0 18px 30px;
+  padding: 0 16px
+    calc(30px + env(safe-area-inset-bottom, 0px));
 
   overflow-x: hidden;
   overflow-y: auto;
@@ -281,6 +308,13 @@ main,
   scrollbar-color: #C7D0C6 transparent;
 }
 
+.admin-content-scroll > * {
+  width: 100%;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .admin-content-scroll::-webkit-scrollbar {
   width: 6px;
 }
@@ -290,8 +324,9 @@ main,
   border-radius: 10px;
 }
 
-/* =========================================
-   JUDUL HALAMAN DI AREA KREM
+    /* =========================================
+   TOOLBAR GLOBAL ADMIN
+   PUTIH — JUDUL RATA KANAN
 ========================================= */
 
 .admin-page-heading {
@@ -301,34 +336,75 @@ main,
 
   display: flex;
   align-items: center;
+  justify-content: space-between;
 
-  gap: 10px;
+  gap: 12px;
 
   width: 100%;
-  max-width: 100%;
+  max-width: 1000px;
   min-width: 0;
+  min-height: 56px;
 
-  min-height: 54px;
-
-  margin: 0 0 18px;
-  padding: 8px 0;
+  margin: 0 auto 16px;
+  padding: 10px 16px;
 
   box-sizing: border-box;
 
-  background: #FAF9F5;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5E8DF;
 }
 
-.admin-page-heading h1 {
-  min-width: 0;
+/* TOMBOL KEMBALI DI KIRI */
 
+.admin-back-button {
+  width: 34px;
+  height: 34px;
+
+  flex: 0 0 34px;
+
+  display: grid;
+  place-items: center;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 9px;
+
+  color: #123B2C;
+  background: #EDF2E9;
+
+  cursor: pointer;
+}
+
+.admin-back-button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+.admin-back-button:active {
+  background: #DCE7DC;
+}
+
+.admin-back-button[hidden] {
+  display: none !important;
+}
+
+/* JUDUL DI KANAN */
+
+.admin-page-heading h1 {
+  flex: 1 1 auto;
+
+  min-width: 0;
   margin: 0;
 
   color: #123B2C;
 
-  font-size: 25px;
-  line-height: 1.25;
-  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 750;
 
+  text-align: right;
   overflow-wrap: anywhere;
 }
     
@@ -1167,17 +1243,6 @@ main,
     padding: 0 15px 25px;
   }
 
-  /* JUDUL HALAMAN */
-  .admin-page-heading {
-    min-height: 76px;
-    padding-top: 24px;
-    margin-bottom: 18px;
-  }
-
-  .admin-page-heading h1 {
-    font-size: 24px;
-  }
-
   /* KARTU STATISTIK */
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1217,12 +1282,6 @@ main,
     padding: 0 28px 35px;
   }
 
-  .admin-page-heading {
-    min-height: 80px;
-    padding-top: 26px;
-    margin-bottom: 20px;
-  }
-}
 
 /* =====================================
    KOPIHUB ADMIN — TRANSAKSI PLATFORM

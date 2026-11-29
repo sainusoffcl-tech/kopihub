@@ -1,10 +1,11 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER & TOOLBAR
-   Versi: 1.9.0
+   Versi: 2.0.0
 
    TERINTEGRASI DENGAN:
    css/design-system.css v1.8.0
+   js/header.js v1.9.0
 
    SUMBER STANDAR VISUAL GLOBAL KOPIHUB
 
@@ -68,7 +69,7 @@
    2. HEADER BAR
 
    Tinggi Header visual: 88px.
-   Safe area atas iPhone ditambahkan di bagian atas.
+   Safe area atas iPhone ditambahkan terpisah.
 ========================================================= */
 
 .kh-header-bar {
@@ -320,11 +321,6 @@
 
 /* =========================================================
    8. GLOBAL TOOLBAR
-
-   Toolbar:
-   - Background putih pada mode terang.
-   - Judul rata kanan.
-   - Tombol Kembali di kiri.
 ========================================================= */
 
 .kh-global-toolbar {
@@ -343,9 +339,7 @@
   height: var(--kh-toolbar-height, 44px);
 
   margin: 0;
-  padding:
-    0
-    var(--kh-toolbar-padding-x, 16px);
+  padding: 0 var(--kh-toolbar-padding-x, 16px);
 
   gap: var(--kh-toolbar-icon-gap, 8px);
 
@@ -427,8 +421,6 @@
 
 /* =========================================================
    10. TOOLBAR TITLE
-
-   Judul halaman selalu rata kanan.
 ========================================================= */
 
 .kh-toolbar-title {
@@ -558,7 +550,7 @@
   margin: 0;
   padding: 0;
 
-  background: var(--kh-color-overlay, rgba(10, 25, 17, 0.56));
+  background: var(--kh-header-menu-overlay, var(--kh-color-overlay, rgba(10, 25, 17, 0.56)));
 
   opacity: 0;
   visibility: hidden;
@@ -574,12 +566,9 @@
   display: none !important;
 }
 
-.kh-header-overlay.kh-active,
-.kh-header-overlay.active,
-.kh-header-overlay.is-open {
+.kh-header-overlay.kh-active {
   opacity: 1;
   visibility: visible;
-
   pointer-events: auto;
 }
 
@@ -600,9 +589,12 @@
   display: flex;
   flex-direction: column;
 
-  width: min(320px, 85vw);
-  max-width: 100%;
+  width: min(
+    var(--kh-header-menu-width, 320px),
+    var(--kh-header-menu-max-width, 88vw)
+  );
 
+  max-width: 100%;
   height: 100%;
   height: 100dvh;
 
@@ -619,8 +611,8 @@
   overflow-x: hidden;
   overflow-y: auto;
 
-  background: var(--kh-color-surface, #FFFFFF);
-  color: var(--kh-color-text, #26372D);
+  background: var(--kh-header-menu-background, var(--kh-color-surface, #FFFFFF));
+  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
 
   box-shadow: var(--kh-shadow-lg, 0 12px 32px rgba(18, 59, 44, 0.12));
 
@@ -638,9 +630,7 @@
   display: none !important;
 }
 
-.kh-header-menu.kh-active,
-.kh-header-menu.active,
-.kh-header-menu.is-open {
+.kh-header-menu.kh-active {
   transform: translateX(0);
   visibility: visible;
 }
@@ -662,7 +652,7 @@
 
   border-radius: var(--kh-radius-pill, 999px);
 
-  background: var(--kh-color-border, #E5E8DF);
+  background: var(--kh-header-menu-border, var(--kh-color-border, #E5E8DF));
 }
 
 
@@ -694,7 +684,7 @@
 
   margin: 0 0 5px;
 
-  color: var(--kh-color-muted, #788278);
+  color: var(--kh-header-menu-muted, var(--kh-color-text-muted, #788278));
 
   font-family: var(--kh-font-family);
   font-size: 11px;
@@ -707,10 +697,10 @@
   margin: 0;
   padding: 0;
 
-  color: var(--kh-color-text, #26372D);
+  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
 
   font-family: var(--kh-font-family);
-  font-size: 18px;
+  font-size: var(--kh-header-menu-title-size, 18px);
   font-weight: var(--kh-font-weight-semibold, 600);
 
   line-height: 1.35;
@@ -739,7 +729,7 @@
   border-radius: 10px;
 
   background: var(--kh-color-background, #FAF9F5);
-  color: var(--kh-color-text, #26372D);
+  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
 
   cursor: pointer;
 
@@ -775,10 +765,13 @@
 
   box-sizing: border-box;
 
-  gap: 4px;
+  gap: var(--kh-header-menu-list-gap, 8px);
 }
 
-/* Item navigasi dinamis */
+
+/* =========================================================
+   19. MENU ITEM
+========================================================= */
 
 .kh-header-menu-item {
   display: flex;
@@ -788,20 +781,20 @@
   min-width: 0;
 
   margin: 0;
-  padding: 13px 14px;
+  padding: var(--kh-header-menu-item-padding, 12px);
 
   box-sizing: border-box;
 
-  gap: 12px;
+  gap: var(--kh-header-menu-item-gap, 12px);
 
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kh-header-menu-item-radius, 12px);
 
-  background: transparent;
-  color: var(--kh-color-text, #26372D);
+  background: var(--kh-header-menu-item-background, var(--kh-color-surface, #FFFFFF));
+  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
 
   font-family: var(--kh-font-family);
-  font-size: 14px;
+  font-size: var(--kh-font-size-sm, 13px);
   font-weight: var(--kh-font-weight-medium, 500);
 
   line-height: 1.4;
@@ -812,15 +805,43 @@
   cursor: pointer;
 
   -webkit-tap-highlight-color: transparent;
+
+  transition:
+    background-color var(--kh-transition-fast, 0.15s ease),
+    color var(--kh-transition-fast, 0.15s ease);
 }
 
 .kh-header-menu-item:hover,
 .kh-header-menu-item:focus-visible {
-  background: var(--kh-color-background, #FAF9F5);
+  background: var(--kh-header-menu-item-hover, var(--kh-color-surface-hover, #F5F6F2));
 }
 
-.kh-header-menu-item svg {
-  flex: 0 0 auto;
+.kh-header-menu-item:active,
+.kh-header-menu-item.kh-active,
+.kh-header-menu-item[aria-current="page"] {
+  background: var(--kh-header-menu-item-active, var(--kh-color-surface-muted, #EDF2E9));
+}
+
+
+/* IKON MENU */
+
+.kh-header-menu-item-icon {
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 var(--kh-header-menu-icon-size, 40px);
+
+  width: var(--kh-header-menu-icon-size, 40px);
+  height: var(--kh-header-menu-icon-size, 40px);
+
+  border-radius: var(--kh-header-menu-icon-radius, 12px);
+
+  color: var(--kh-color-primary-light, #24543E);
+  background: var(--kh-color-surface-muted, #EDF2E9);
+}
+
+.kh-header-menu-item-icon svg {
+  display: block;
 
   width: 20px;
   height: 20px;
@@ -828,14 +849,78 @@
   stroke: currentColor;
 }
 
-.kh-header-menu-item:focus-visible {
-  outline: 2px solid var(--kh-focus-color, #E99A48);
-  outline-offset: 2px;
+
+/* AREA JUDUL DAN DESKRIPSI */
+
+.kh-header-menu-item-content {
+  display: flex;
+  flex: 1 1 auto;
+
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 4px;
+
+  min-width: 0;
+}
+
+.kh-header-menu-item-label {
+  display: block;
+
+  min-width: 0;
+
+  color: var(--kh-header-menu-text, var(--kh-color-text, #26372D));
+
+  font-size: var(--kh-font-size-md, 14px);
+  font-weight: var(--kh-font-weight-semibold, 600);
+
+  line-height: var(--kh-line-height-tight, 1.2);
+
+  overflow-wrap: anywhere;
+}
+
+.kh-header-menu-item-description {
+  display: block;
+
+  min-width: 0;
+
+  color: var(--kh-header-menu-muted, var(--kh-color-text-muted, #788278));
+
+  font-size: var(--kh-header-menu-description-size, 11px);
+  font-weight: var(--kh-font-weight-normal, 400);
+
+  line-height: var(--kh-line-height-normal, 1.5);
+
+  overflow-wrap: anywhere;
+}
+
+
+/* PANAH KANAN */
+
+.kh-header-menu-item-arrow {
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 18px;
+
+  width: 18px;
+  height: 18px;
+
+  color: var(--kh-color-text-muted, #788278);
+}
+
+.kh-header-menu-item-arrow svg {
+  display: block;
+
+  width: 18px;
+  height: 18px;
+
+  stroke: currentColor;
 }
 
 
 /* =========================================================
-   19. MENU FOOTER
+   20. MENU FOOTER
 ========================================================= */
 
 .kh-header-menu-footer {
@@ -846,9 +931,9 @@
   margin: 0;
   padding: 18px;
 
-  border-top: 1px solid var(--kh-color-border, #E5E8DF);
+  border-top: 1px solid var(--kh-header-menu-border, var(--kh-color-border, #E5E8DF));
 
-  color: var(--kh-color-muted, #788278);
+  color: var(--kh-header-menu-muted, var(--kh-color-text-muted, #788278));
 
   font-family: var(--kh-font-family);
   font-size: 11px;
@@ -861,7 +946,7 @@
 
 
 /* =========================================================
-   20. DARK MODE
+   21. DARK MODE
 ========================================================= */
 
 html[data-theme="dark"] .kh-global-header,
@@ -898,52 +983,83 @@ body.dark-mode .kh-cart-toolbar-button {
 
 html[data-theme="dark"] .kh-header-menu,
 body.dark-mode .kh-header-menu {
-  background: var(--kh-color-surface, #17231C);
-  color: var(--kh-color-text, #F1F4EF);
+  background: var(--kh-header-menu-background, #17231C);
+  color: var(--kh-header-menu-text, #F1F4EF);
 }
 
 html[data-theme="dark"] .kh-header-menu-heading h2,
 body.dark-mode .kh-header-menu-heading h2 {
-  color: var(--kh-color-text, #F1F4EF);
+  color: var(--kh-header-menu-text, #F1F4EF);
 }
 
 html[data-theme="dark"] .kh-header-menu-eyebrow,
 body.dark-mode .kh-header-menu-eyebrow {
-  color: var(--kh-color-muted, #A4AEA5);
+  color: var(--kh-header-menu-muted, #89968D);
 }
 
 html[data-theme="dark"] .kh-header-close-button,
 body.dark-mode .kh-header-close-button {
-  background: var(--kh-color-background, #202D25);
-  color: var(--kh-color-text, #F1F4EF);
+  background: var(--kh-color-background, #101A15);
+  color: var(--kh-header-menu-text, #F1F4EF);
 }
 
 html[data-theme="dark"] .kh-header-menu-item,
 body.dark-mode .kh-header-menu-item {
-  color: var(--kh-color-text, #F1F4EF);
+  background: var(--kh-header-menu-item-background, #17231C);
+  color: var(--kh-header-menu-text, #F1F4EF);
 }
 
 html[data-theme="dark"] .kh-header-menu-item:hover,
 html[data-theme="dark"] .kh-header-menu-item:focus-visible,
 body.dark-mode .kh-header-menu-item:hover,
 body.dark-mode .kh-header-menu-item:focus-visible {
-  background: var(--kh-color-background, #202D25);
+  background: var(--kh-header-menu-item-hover, #2B3D31);
+}
+
+html[data-theme="dark"] .kh-header-menu-item:active,
+html[data-theme="dark"] .kh-header-menu-item.kh-active,
+html[data-theme="dark"] .kh-header-menu-item[aria-current="page"],
+body.dark-mode .kh-header-menu-item:active,
+body.dark-mode .kh-header-menu-item.kh-active,
+body.dark-mode .kh-header-menu-item[aria-current="page"] {
+  background: var(--kh-header-menu-item-active, #26372C);
+}
+
+html[data-theme="dark"] .kh-header-menu-item-icon,
+body.dark-mode .kh-header-menu-item-icon {
+  background: var(--kh-color-surface-muted, #26372C);
+  color: var(--kh-color-text, #F1F4EF);
+}
+
+html[data-theme="dark"] .kh-header-menu-item-label,
+body.dark-mode .kh-header-menu-item-label {
+  color: var(--kh-header-menu-text, #F1F4EF);
+}
+
+html[data-theme="dark"] .kh-header-menu-item-description,
+body.dark-mode .kh-header-menu-item-description {
+  color: var(--kh-header-menu-muted, #89968D);
+}
+
+html[data-theme="dark"] .kh-header-menu-item-arrow,
+body.dark-mode .kh-header-menu-item-arrow {
+  color: var(--kh-header-menu-muted, #89968D);
 }
 
 html[data-theme="dark"] .kh-header-menu-handle,
 body.dark-mode .kh-header-menu-handle {
-  background: var(--kh-color-border, #36463A);
+  background: var(--kh-header-menu-border, #304238);
 }
 
 html[data-theme="dark"] .kh-header-menu-footer,
 body.dark-mode .kh-header-menu-footer {
-  border-top-color: var(--kh-color-border, #36463A);
-  color: var(--kh-color-muted, #A4AEA5);
+  border-top-color: var(--kh-header-menu-border, #304238);
+  color: var(--kh-header-menu-muted, #89968D);
 }
 
 
 /* =========================================================
-   21. ACCESSIBILITY — FOCUS
+   22. ACCESSIBILITY — FOCUS
 ========================================================= */
 
 .kh-header-menu-button:focus-visible,
@@ -956,7 +1072,7 @@ body.dark-mode .kh-header-menu-footer {
 
 
 /* =========================================================
-   22. RESPONSIVE — IPHONE & MOBILE
+   23. RESPONSIVE — IPHONE & MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -997,13 +1113,16 @@ body.dark-mode .kh-header-menu-footer {
   }
 
   .kh-header-menu {
-    width: min(320px, 85vw);
+    width: min(
+      var(--kh-header-menu-width, 320px),
+      var(--kh-header-menu-max-width, 88vw)
+    );
   }
 }
 
 
 /* =========================================================
-   23. RESPONSIVE — LAYAR SANGAT KECIL
+   24. RESPONSIVE — LAYAR SANGAT KECIL
 ========================================================= */
 
 @media (max-width: 360px) {
@@ -1032,7 +1151,7 @@ body.dark-mode .kh-header-menu-footer {
 
 
 /* =========================================================
-   24. REDUCED MOTION
+   25. REDUCED MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1047,10 +1166,11 @@ body.dark-mode .kh-header-menu-footer {
 
 /* =========================================================
    SELESAI
-   KOPIHUB GLOBAL HEADER & TOOLBAR v1.9.0
+   KOPIHUB GLOBAL HEADER & TOOLBAR v2.0.0
 
    TERINTEGRASI DENGAN:
-   css/design-system.css v1.7.0
+   css/design-system.css v1.8.0
+   js/header.js v1.9.0
 
    STANDAR GLOBAL:
    - Header 88px + safe area

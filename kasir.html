@@ -4448,6 +4448,7 @@ function openCashierSettings(){
   });
 }
 
+
 /* =========================================
    KETERSEDIAAN MENU KASIR
 ========================================= */
@@ -4464,6 +4465,9 @@ function openMenuAvailability(){
   activePage = "menu-availability";
   menuAvailabilityFilter = "all";
 
+  const notice = el("menu-availability-notice");
+  if(notice) notice.hidden = true;
+
   renderMenuAvailabilityFilters();
   loadMenuAvailability();
 
@@ -4479,9 +4483,7 @@ function showMenuAvailabilityNotice(message, isError = false){
 
   notice.hidden = false;
   notice.textContent = message;
-  notice.className = isError
-    ? "notice error"
-    : "notice";
+  notice.className = isError ? "notice error" : "notice";
 }
 
 function renderMenuAvailabilityFilters(){
@@ -4526,7 +4528,7 @@ function renderMenuAvailability(){
       '<div class="empty">' +
       (
         total
-          ? "Tidak ada menu pada kategori ini."
+          ? "Tidak ada menu pada filter ini."
           : "Belum ada menu pada kedai ini."
       ) +
       '</div>';
@@ -4550,7 +4552,6 @@ function renderMenuAvailability(){
         '</div>' +
 
         '<div class="menu-availability-item-side">' +
-
           '<span class="menu-availability-status ' +
             (isAvailable ? "available" : "unavailable") +
           '">' +
@@ -4573,7 +4574,6 @@ function renderMenuAvailability(){
             'data-menu-toggle="' + escapeHTML(item.id) + '" ' +
             (busy ? "disabled" : "") +
           '></button>' +
-
         '</div>' +
 
       '</article>'
@@ -4597,14 +4597,26 @@ async function loadMenuAvailability(){
       }
     );
 
-    if(!Array.isArray(result.products)){
+    if(
+      !Array.isArray(result.products) ||
+      !Array.isArray(result.categories)
+    ){
       throw new Error("Format daftar menu dari server tidak valid.");
     }
+
+    const categoryMap = new Map(
+      result.categories.map(category => [
+        String(category.id),
+        category.name
+      ])
+    );
 
     menuAvailabilityItems = result.products.map(product => ({
       id: product.id,
       name: product.name,
-      category_name: product.category_name || "Tanpa Kategori",
+      category_name:
+        categoryMap.get(String(product.category_id)) ||
+        "Tanpa Kategori",
       is_available: product.is_available === true
     }));
 
@@ -4631,18 +4643,22 @@ async function toggleMenuAvailability(productId){
     item => String(item.id) === String(productId)
   );
 
-  if(!product || menuAvailabilityBusyIds.has(String(productId))){
+  if(
+    !product ||
+    menuAvailabilityBusyIds.has(String(productId))
+  ){
     return;
   }
 
-  const newStatus = product.is_available !== true;
+  const previousStatus = product.is_available === true;
+  const newStatus = !previousStatus;
 
   menuAvailabilityBusyIds.add(String(productId));
   renderMenuAvailability();
 
   try{
     const result = await cashierAPI(
-      "update_menu_availability",
+      "update_product_availability",
       {
         sessionToken: cashierSession.sessionToken,
         productId: product.id,
@@ -4651,19 +4667,24 @@ async function toggleMenuAvailability(productId){
     );
 
     if(
+      !result.success ||
       !result.product ||
       result.product.is_available !== newStatus
     ){
-      throw new Error("Konfirmasi perubahan menu tidak valid.");
+      throw new Error(
+        result.error || "Konfirmasi perubahan menu tidak valid."
+      );
     }
 
     product.is_available = newStatus;
 
     showMenuAvailabilityNotice(
       result.message ||
-      (newStatus
-        ? "Menu berhasil ditandai Tersedia."
-        : "Menu berhasil ditandai Habis.")
+      (
+        newStatus
+          ? "Menu berhasil ditandai Tersedia."
+          : "Menu berhasil ditandai Habis."
+      )
     );
 
   }catch(error){
@@ -6851,6 +6872,43 @@ document.addEventListener("kopihub:navigate",event=>{
 
 });
 
+
+/* =========================================
+   EVENT KETERSEDIAAN MENU
+========================================= */
+
+el("open-menu-availability-btn").addEventListener(
+  "click",
+  openMenuAvailability
+);
+
+el("menu-availability-back-btn").addEventListener(
+  "click",
+  returnToDashboardHome
+);
+
+el("menu-availability-filters").addEventListener(
+  "click",
+  event => {
+    const button = event.target.closest("[data-menu-filter]");
+    if(!button) return;
+
+    menuAvailabilityFilter = button.dataset.menuFilter;
+
+    renderMenuAvailabilityFilters();
+    renderMenuAvailability();
+  }
+);
+
+el("menu-availability-list").addEventListener(
+  "click",
+  event => {
+    const button = event.target.closest("[data-menu-toggle]");
+    if(!button || button.disabled) return;
+
+    toggleMenuAvailability(button.dataset.menuToggle);
+  }
+);
 
 /* =========================================
    EVENT LOGOUT GLOBAL HEADER

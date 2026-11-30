@@ -2403,6 +2403,7 @@ async function callCreateOrder(payload) {
   return result;
 }
 
+
 /* =========================================
    HITUNG QUOTE PBJT
 ========================================= */
@@ -2413,8 +2414,21 @@ async function loadQuote() {
   }
 
   quoteReady = false;
+
+  availablePaymentMethods = [];
+  availablePaymentTimings = [];
+
   submitBtn.disabled = true;
   submitBtn.textContent = "Menyiapkan Pesanan...";
+
+  document.getElementById("paymentMethodList").innerHTML =
+    '<p class="payment-loading">Memuat metode pembayaran...</p>';
+
+  document.getElementById("paymentTimingList").innerHTML =
+    '<p class="payment-loading">Memuat waktu pembayaran...</p>';
+
+  document.getElementById("paymentNotice").textContent =
+    "Memuat pengaturan pembayaran kedai...";
 
   try {
     const result = await callCreateOrder({
@@ -2433,11 +2447,17 @@ async function loadQuote() {
     );
 
     const serverTax = validMoney(
-      getResponseValue(result,["tax_amount","taxAmount"])
+      getResponseValue(result,[
+        "tax_amount",
+        "taxAmount"
+      ])
     );
 
     const serverTotal = validMoney(
-      getResponseValue(result,["total_amount","totalAmount"])
+      getResponseValue(result,[
+        "total_amount",
+        "totalAmount"
+      ])
     );
 
     const serverPercent = validPercent(
@@ -2460,25 +2480,31 @@ async function loadQuote() {
       );
     }
 
-const methods = getResponseValue(result, [
-  "available_payment_methods"
-]);
+    /* PENGATURAN METODE PEMBAYARAN */
 
-const timings = getResponseValue(result, [
-  "available_payment_timings"
-]);
+    const methods = getResponseValue(result,[
+      "available_payment_methods"
+    ]);
 
-if (
-  !Array.isArray(methods) ||
-  !Array.isArray(timings)
-) {
-  throw new Error(
-    "Pengaturan pembayaran kedai belum dapat dimuat. Silakan muat ulang halaman."
-  );
-}
+    const timings = getResponseValue(result,[
+      "available_payment_timings"
+    ]);
 
-renderPaymentSettings(methods, timings);
-renderPaymentNotice();
+    if (
+      !Array.isArray(methods) ||
+      !Array.isArray(timings) ||
+      methods.length === 0 ||
+      timings.length === 0
+    ) {
+      throw new Error(
+        "Pengaturan pembayaran kedai belum lengkap. Silakan hubungi kedai."
+      );
+    }
+
+    renderPaymentSettings(methods,timings);
+    renderPaymentNotice();
+
+    /* VALIDASI TOTAL */
 
     if (
       serverSubtotal !== subtotal ||
@@ -2489,12 +2515,16 @@ renderPaymentNotice();
       );
     }
 
+    /* SIMPAN QUOTE */
+
     quoteData = {
       subtotal:serverSubtotal,
       tax:serverTax,
       percent:serverPercent,
       total:serverTotal
     };
+
+    /* TAMPILKAN RINGKASAN */
 
     document.getElementById("subtotal").textContent =
       rupiah(quoteData.subtotal);
@@ -2516,8 +2546,24 @@ renderPaymentNotice();
   } catch (error) {
     console.error("Quote error:",error);
 
+    quoteData = null;
+    quoteReady = false;
+
+    availablePaymentMethods = [];
+    availablePaymentTimings = [];
+
+    document.getElementById("subtotal").textContent = "-";
     document.getElementById("tax").textContent = "-";
     document.getElementById("grandTotal").textContent = "-";
+
+    document.getElementById("paymentMethodList").innerHTML =
+      '<p class="payment-loading">Metode pembayaran belum tersedia.</p>';
+
+    document.getElementById("paymentTimingList").innerHTML =
+      '<p class="payment-loading">Waktu pembayaran belum tersedia.</p>';
+
+    document.getElementById("paymentNotice").textContent =
+      "Pengaturan pembayaran belum dapat dimuat.";
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Periksa Koneksi";
@@ -2529,8 +2575,8 @@ renderPaymentNotice();
   }
 }
 
+/* MUAT QUOTE */
 loadQuote();
-
 
 /* =========================================
    TAMPILKAN BUKTI PESANAN

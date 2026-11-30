@@ -2799,6 +2799,7 @@ function showReceipt(data) {
 }
 
 
+
 /* =========================================
    KIRIM PESANAN
 ========================================= */
@@ -2806,9 +2807,9 @@ function showReceipt(data) {
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
-  if (submitBtn.disabled) {
-    return;
-  }
+  if (submitBtn.disabled) return;
+
+  /* 1. VALIDASI KERANJANG */
 
   if (!items.length || invalidCart) {
     showStatus(
@@ -2817,6 +2818,8 @@ form.addEventListener("submit", async event => {
     return;
   }
 
+  /* 2. VALIDASI RINGKASAN PEMBAYARAN */
+
   if (!quoteReady || !quoteData) {
     showStatus(
       "Ringkasan pembayaran belum siap. Silakan tunggu sebentar."
@@ -2824,17 +2827,7 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  const payment = document.querySelector(
-    'input[name="paymentMethod"]:checked'
-  );
-
-  const timing = document.querySelector(
-    'input[name="paymentTiming"]:checked'
-  );
-
-  const table = document.querySelector(
-    'input[name="tableNumber"]:checked'
-  );
+  /* 3. AMBIL DATA FORM */
 
   const customerName =
     document.getElementById("customerName").value.trim();
@@ -2845,20 +2838,37 @@ form.addEventListener("submit", async event => {
   const orderNote =
     document.getElementById("orderNote").value.trim();
 
-  if (!customerName || !table || !payment || !timing) {
-    showStatus(
-      "Lengkapi nama pelanggan, pilih meja, waktu pembayaran, dan metode pembayaran."
-    );
+  const table = document.querySelector(
+    'input[name="tableNumber"]:checked'
+  );
+
+  const payment = document.querySelector(
+    'input[name="paymentMethod"]:checked'
+  );
+
+  const timing = document.querySelector(
+    'input[name="paymentTiming"]:checked'
+  );
+
+  /* 4. VALIDASI NAMA */
+
+  if (!customerName) {
+    showStatus("Nama pelanggan wajib diisi.");
+    document.getElementById("customerName").focus();
     return;
   }
 
-  if (
-    !Array.isArray(availablePaymentMethods) ||
-    !availablePaymentMethods.includes(payment.value)
-  ) {
-    showStatus(
-      "Metode pembayaran tidak tersedia. Silakan muat ulang Checkout."
-    );
+  /* 5. VALIDASI NOMOR MEJA */
+
+  if (!table) {
+    showStatus("Silakan pilih nomor meja terlebih dahulu.");
+    return;
+  }
+
+  /* 6. VALIDASI WAKTU PEMBAYARAN */
+
+  if (!timing) {
+    showStatus("Silakan pilih waktu pembayaran.");
     return;
   }
 
@@ -2872,33 +2882,51 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  if (!paymentMethodConfig[payment.value]) {
-    showStatus("Metode pembayaran tidak valid.");
-    return;
-  }
-
   if (!paymentTimingConfig[timing.value]) {
     showStatus("Waktu pembayaran tidak valid.");
     return;
   }
 
+  /* 7. VALIDASI METODE PEMBAYARAN */
+
+  if (!payment) {
+    showStatus("Silakan pilih metode pembayaran.");
+    return;
+  }
+
+  if (
+    !Array.isArray(availablePaymentMethods) ||
+    !availablePaymentMethods.includes(payment.value)
+  ) {
+    showStatus(
+      "Metode pembayaran tidak tersedia. Silakan muat ulang Checkout."
+    );
+    return;
+  }
+
+  if (!paymentMethodConfig[payment.value]) {
+    showStatus("Metode pembayaran tidak valid.");
+    return;
+  }
+
+  /* 8. SIAPKAN DATA PESANAN */
+
   const normalizedItems = items.map(item => ({
-    id:item.id,
-    qty:item.qty
+    id: item.id,
+    qty: item.qty
   }));
 
   const payload = {
     shopSlug,
-    orderType:"dine_in",
+    orderType: "dine_in",
     customerName,
     customerPhone,
-    tableNumber:table.value,
-    tableLabel:table.value,
+    tableNumber: table.value,
+    tableLabel: table.value,
     orderNote,
-    items:normalizedItems,
-
-    paymentMethod:payment.value,
-    paymentTiming:timing.value
+    items: normalizedItems,
+    paymentMethod: payment.value,
+    paymentTiming: timing.value
   };
 
   const payloadFingerprint = JSON.stringify(payload);
@@ -2916,47 +2944,51 @@ form.addEventListener("submit", async event => {
     return;
   }
 
+  /* 9. KIRIM PESANAN KE SERVER */
+
   submitBtn.disabled = true;
   submitBtn.textContent = "Mengirim pesanan...";
 
   try {
     const result = await callCreateOrder({
-      orderSource:"qr",
+      orderSource: "qr",
       ...payload,
       idempotencyKey
     });
 
-    const orderCode = getResponseValue(result,[
+    const orderCode = getResponseValue(result, [
       "orderCode",
       "order_code"
     ]);
 
     if (!orderCode) {
       throw new Error(
-        "Server mengonfirmasi respons, tetapi nomor pesanan tidak ditemukan. Jangan membuat pesanan baru. Periksa pesanan melalui dashboard kasir."
+        "Respons server tidak memuat nomor pesanan. Jangan membuat pesanan baru. Periksa pesanan melalui dashboard kasir."
       );
     }
 
+    /* 10. VALIDASI TOTAL DARI SERVER */
+
     const serverSubtotal = validMoney(
-      getResponseValue(result,["subtotal"])
+      getResponseValue(result, ["subtotal"])
     );
 
     const serverTotal = validMoney(
-      getResponseValue(result,[
+      getResponseValue(result, [
         "total_amount",
         "totalAmount"
       ])
     );
 
     const serverTax = validMoney(
-      getResponseValue(result,[
+      getResponseValue(result, [
         "tax_amount",
         "taxAmount"
       ])
     );
 
     const serverTaxPercent = validPercent(
-      getResponseValue(result,[
+      getResponseValue(result, [
         "pbjt_percent",
         "pbjtPercent",
         "tax_percent",
@@ -2971,16 +3003,18 @@ form.addEventListener("submit", async event => {
       serverTaxPercent === null
     ) {
       throw new Error(
-        "Pesanan telah mendapat respons dari server, tetapi rincian pembayaran belum lengkap. Jangan membuat pesanan baru. Periksa pesanan melalui dashboard kasir."
+        "Rincian pembayaran dari server belum lengkap. Jangan membuat pesanan baru. Periksa pesanan melalui dashboard kasir."
       );
     }
 
-    const serverPaymentMethod = getResponseValue(result,[
+    /* 11. VALIDASI PEMBAYARAN DARI SERVER */
+
+    const serverPaymentMethod = getResponseValue(result, [
       "payment_method",
       "paymentMethod"
     ]);
 
-    const serverPaymentTiming = getResponseValue(result,[
+    const serverPaymentTiming = getResponseValue(result, [
       "payment_timing",
       "paymentTiming"
     ]);
@@ -2994,28 +3028,32 @@ form.addEventListener("submit", async event => {
       );
     }
 
-    const serverDate = getResponseValue(result,[
+    /* 12. SIAPKAN STRUK */
+
+    const serverDate = getResponseValue(result, [
       "created_at",
       "createdAt"
     ]);
 
     const receiptData = {
-      orderCode:String(orderCode),
+      orderCode: String(orderCode),
       shopName,
-      date:formatDate(serverDate),
+      date: formatDate(serverDate),
       customerName,
       customerPhone,
-      tableNumber:table.value,
+      tableNumber: table.value,
       items,
 
-      paymentMethod:serverPaymentMethod,
-      paymentTiming:serverPaymentTiming,
+      paymentMethod: serverPaymentMethod,
+      paymentTiming: serverPaymentTiming,
 
-      subtotal:serverSubtotal,
-      tax:serverTax,
-      taxPercent:serverTaxPercent,
-      total:serverTotal
+      subtotal: serverSubtotal,
+      tax: serverTax,
+      taxPercent: serverTaxPercent,
+      total: serverTotal
     };
+
+    /* 13. SIMPAN STRUK DAN TAMPILKAN */
 
     sessionStorage.setItem(
       "kopihubLastReceipt",
@@ -3028,7 +3066,7 @@ form.addEventListener("submit", async event => {
     showReceipt(receiptData);
 
   } catch (error) {
-    console.error("Checkout error:",error);
+    console.error("Checkout error:", error);
 
     showStatus(
       (error.message ||

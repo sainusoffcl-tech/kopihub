@@ -2507,11 +2507,19 @@ async function callCreateOrder(payload) {
 ========================================= */
 
 async function loadQuote() {
-  if (invalidCart || !items.length) {
+  if (invalidCart || !items.length || !shopSlug) {
+    quoteReady = false;
+    submitBtn.disabled = true;
+
+    showStatus(
+      "Keranjang atau identitas kedai tidak valid. Silakan kembali ke menu."
+    );
+
     return;
   }
 
   quoteReady = false;
+  quoteData = null;
 
   availablePaymentMethods = [];
   availablePaymentTimings = [];
@@ -2530,36 +2538,35 @@ async function loadQuote() {
 
   try {
     const result = await callCreateOrder({
-      action:"quote",
+      action: "quote",
       shopSlug,
-      orderType:"dine_in",
-
-      items:items.map(item => ({
-        id:item.id,
-        qty:item.qty
+      orderType: "dine_in",
+      items: items.map(item => ({
+        id: item.id,
+        qty: item.qty
       }))
     });
 
     const serverSubtotal = validMoney(
-      getResponseValue(result,["subtotal"])
+      getResponseValue(result, ["subtotal"])
     );
 
     const serverTax = validMoney(
-      getResponseValue(result,[
+      getResponseValue(result, [
         "tax_amount",
         "taxAmount"
       ])
     );
 
     const serverTotal = validMoney(
-      getResponseValue(result,[
+      getResponseValue(result, [
         "total_amount",
         "totalAmount"
       ])
     );
 
     const serverPercent = validPercent(
-      getResponseValue(result,[
+      getResponseValue(result, [
         "pbjt_percent",
         "pbjtPercent",
         "tax_percent",
@@ -2574,17 +2581,17 @@ async function loadQuote() {
       serverPercent === null
     ) {
       throw new Error(
-        "Perhitungan total belum dapat ditampilkan. Silakan muat ulang halaman."
+        "Data perhitungan PBJT dari server tidak lengkap."
       );
     }
 
-    /* PENGATURAN METODE PEMBAYARAN */
+    /* METODE DAN WAKTU PEMBAYARAN */
 
-    const methods = getResponseValue(result,[
+    const methods = getResponseValue(result, [
       "available_payment_methods"
     ]);
 
-    const timings = getResponseValue(result,[
+    const timings = getResponseValue(result, [
       "available_payment_timings"
     ]);
 
@@ -2595,11 +2602,11 @@ async function loadQuote() {
       timings.length === 0
     ) {
       throw new Error(
-        "Pengaturan pembayaran kedai belum lengkap. Silakan hubungi kedai."
+        "Server tidak mengirim pilihan metode atau waktu pembayaran. Periksa respons Edge Function create-order."
       );
     }
 
-    renderPaymentSettings(methods,timings);
+    renderPaymentSettings(methods, timings);
     renderPaymentNotice();
 
     /* VALIDASI TOTAL */
@@ -2609,17 +2616,17 @@ async function loadQuote() {
       serverTotal !== serverSubtotal + serverTax
     ) {
       throw new Error(
-        "Perhitungan pesanan berubah. Silakan kembali ke menu dan periksa keranjang."
+        "Total pesanan dari server tidak sesuai dengan keranjang."
       );
     }
 
     /* SIMPAN QUOTE */
 
     quoteData = {
-      subtotal:serverSubtotal,
-      tax:serverTax,
-      percent:serverPercent,
-      total:serverTotal
+      subtotal: serverSubtotal,
+      tax: serverTax,
+      percent: serverPercent,
+      total: serverTotal
     };
 
     /* TAMPILKAN RINGKASAN */
@@ -2641,8 +2648,15 @@ async function loadQuote() {
     submitBtn.disabled = false;
     submitBtn.textContent = "Kirim Pesanan";
 
+    console.log("[KopiHub Checkout] Quote berhasil:", {
+      shopSlug,
+      methods: availablePaymentMethods,
+      timings: availablePaymentTimings,
+      quoteData
+    });
+
   } catch (error) {
-    console.error("Quote error:",error);
+    console.error("[KopiHub Checkout] Quote error:", error);
 
     quoteData = null;
     quoteReady = false;
@@ -2660,20 +2674,27 @@ async function loadQuote() {
     document.getElementById("paymentTimingList").innerHTML =
       '<p class="payment-loading">Waktu pembayaran belum tersedia.</p>';
 
+    const errorMessage =
+      error && error.message
+        ? error.message
+        : "Kesalahan tidak diketahui.";
+
     document.getElementById("paymentNotice").textContent =
-      "Pengaturan pembayaran belum dapat dimuat.";
+      "Gagal memuat pembayaran: " + errorMessage;
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Periksa Koneksi";
 
     showStatus(
-      error.message ||
-      "Ringkasan pembayaran belum dapat dihitung. Silakan muat ulang halaman."
+      "Kesalahan Checkout: " + errorMessage
     );
   }
 }
 
-/* MUAT QUOTE */
+/* =========================================
+   MUAT QUOTE
+========================================= */
+
 loadQuote();
 
 /* =========================================

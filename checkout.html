@@ -1972,25 +1972,61 @@ try {
   invalidCart = true;
 }
 
+
 /* =========================================
    IDENTITAS DAN URL KEDAI
 ========================================= */
 
-const shopSlug = (
-  params.get("kedai") ||
-  (checkoutData && checkoutData.shop_slug) ||
-  sessionStorage.getItem("kopihubShop") ||
-  "aroma-coffee"
+const cartShopSlug = (
+  checkoutData &&
+  !Array.isArray(checkoutData) &&
+  typeof checkoutData.shop_slug === "string"
+)
+  ? checkoutData.shop_slug.trim().toLowerCase()
+  : "";
+
+const urlShopSlug = (
+  params.get("kedai") || ""
 ).trim().toLowerCase();
 
-const menuUrl =
-  "menu.html?kedai=" + encodeURIComponent(shopSlug);
+const savedShopSlug = (
+  sessionStorage.getItem("kopihubShop") || ""
+).trim().toLowerCase();
 
-const shopName = shopSlug === "aroma-coffee"
-  ? "Aroma Coffee"
-  : shopSlug
-      .replace(/-/g," ")
-      .replace(/\b\w/g, character => character.toUpperCase());
+/* Validasi kesesuaian identitas kedai */
+if (
+  cartShopSlug &&
+  urlShopSlug &&
+  cartShopSlug !== urlShopSlug
+) {
+  invalidCart = true;
+}
+
+/* Keranjang menjadi acuan utama */
+const shopSlug =
+  cartShopSlug || urlShopSlug || savedShopSlug;
+
+const validShopSlug =
+  /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(shopSlug);
+
+if (!shopSlug || !validShopSlug) {
+  invalidCart = true;
+}
+
+const menuUrl = shopSlug
+  ? "menu.html?kedai=" + encodeURIComponent(shopSlug)
+  : "menu.html";
+
+const shopName = shopSlug
+  ? shopSlug
+      .replace(/-/g, " ")
+      .replace(/\b\w/g, character => character.toUpperCase())
+  : "Kedai";
+
+/* Simpan identitas kedai yang sudah tervalidasi */
+if (shopSlug && validShopSlug) {
+  sessionStorage.setItem("kopihubShop", shopSlug);
+}
 
 /* =========================================
    NAVIGASI CHECKOUT

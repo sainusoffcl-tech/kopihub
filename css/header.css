@@ -1,14 +1,8 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.2.0
+   Versi: 2.3.0
 
-   TERINTEGRASI DENGAN:
-   - css/design-system.css v1.9.0
-   - js/header.js v2.3.0
-   - js/navigation.js v1.2.0
-   - components/header.html v1.5.0
-========================================================= */
    CAKUPAN GLOBAL:
    - Dashboard Admin
    - Dashboard Owner
@@ -19,7 +13,9 @@
    - Seluruh submenu dan halaman lainnya
 
    STANDAR:
-   - Header sticky
+   - Header sticky dan menyatu dengan Safe Area
+   - Tidak ada garis atau celah pemisah
+   - Overscroll iPhone tetap berlatar hijau
    - Tinggi visual 88px + safe area iPhone
    - Identitas teks KopiHub
    - Kopi putih, Hub oranye
@@ -29,9 +25,43 @@
    - Navigasi global
    - Dark mode
    - Responsif
-   - Tidak mengganggu layout halaman
 ========================================================= */
 
+/* =========================================================
+   GLOBAL SAFE AREA & IPHONE OVERSCROLL
+========================================================= */
+
+html {
+  min-height: 100%;
+  background: #123B2C !important;
+  overscroll-behavior-y: auto;
+}
+
+body {
+  min-height: 100%;
+}
+
+/* Pastikan latar header dan Safe Area selalu sama */
+
+.kh-global-header,
+.kh-header-bar {
+  background: #123B2C !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Hindari celah akibat margin atau padding luar */
+
+.kh-global-header {
+  margin-top: 0 !important;
+}
+
+/* Pastikan header berada di atas konten */
+
+.kh-global-header {
+  isolation: isolate;
+  z-index: 1000;
+}
 
 /* =========================================================
    1. GLOBAL HEADER WRAPPER

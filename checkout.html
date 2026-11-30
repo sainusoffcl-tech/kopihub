@@ -2531,6 +2531,7 @@ renderPaymentNotice();
 
 loadQuote();
 
+
 /* =========================================
    TAMPILKAN BUKTI PESANAN
 ========================================= */
@@ -2584,6 +2585,12 @@ function showReceipt(data) {
 
   document.getElementById("receiptTaxLabel").textContent =
     "PBJT (" + data.taxPercent + "%)";
+
+  document.getElementById("receiptPaymentMethod").textContent =
+    paymentMethodConfig[data.paymentMethod]?.title || "-";
+
+  document.getElementById("receiptPaymentTiming").textContent =
+    paymentTimingConfig[data.paymentTiming]?.title || "-";
 
   document.getElementById("receiptPaymentStatus").textContent =
     "Menunggu konfirmasi kasir";

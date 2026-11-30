@@ -2619,11 +2619,12 @@ function showReceipt(data) {
   });
 }
 
+
 /* =========================================
    KIRIM PESANAN
 ========================================= */
 
-form.addEventListener("submit",async event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
 
   if (submitBtn.disabled) {
@@ -2648,6 +2649,10 @@ form.addEventListener("submit",async event => {
     'input[name="paymentMethod"]:checked'
   );
 
+  const timing = document.querySelector(
+    'input[name="paymentTiming"]:checked'
+  );
+
   const table = document.querySelector(
     'input[name="tableNumber"]:checked'
   );
@@ -2661,17 +2666,40 @@ form.addEventListener("submit",async event => {
   const orderNote =
     document.getElementById("orderNote").value.trim();
 
-  if (!customerName || !table || !payment) {
+  if (!customerName || !table || !payment || !timing) {
     showStatus(
-      "Lengkapi nama pelanggan, pilih meja, dan pilih metode pembayaran."
+      "Lengkapi nama pelanggan, pilih meja, waktu pembayaran, dan metode pembayaran."
     );
     return;
   }
 
-  if (payment.value !== "cashier") {
+  if (
+    !Array.isArray(availablePaymentMethods) ||
+    !availablePaymentMethods.includes(payment.value)
+  ) {
     showStatus(
-      "Pembayaran online belum aktif. Pilih Bayar di Kasir."
+      "Metode pembayaran tidak tersedia. Silakan muat ulang Checkout."
     );
+    return;
+  }
+
+  if (
+    !Array.isArray(availablePaymentTimings) ||
+    !availablePaymentTimings.includes(timing.value)
+  ) {
+    showStatus(
+      "Waktu pembayaran tidak diizinkan kedai. Silakan muat ulang Checkout."
+    );
+    return;
+  }
+
+  if (!paymentMethodConfig[payment.value]) {
+    showStatus("Metode pembayaran tidak valid.");
+    return;
+  }
+
+  if (!paymentTimingConfig[timing.value]) {
+    showStatus("Waktu pembayaran tidak valid.");
     return;
   }
 
@@ -2688,7 +2716,10 @@ form.addEventListener("submit",async event => {
     tableNumber:table.value,
     tableLabel:table.value,
     orderNote,
-    items:normalizedItems
+    items:normalizedItems,
+
+    paymentMethod:payment.value,
+    paymentTiming:timing.value
   };
 
   const payloadFingerprint = JSON.stringify(payload);
@@ -2713,7 +2744,6 @@ form.addEventListener("submit",async event => {
     const result = await callCreateOrder({
       orderSource:"qr",
       ...payload,
-      paymentMethod:"cashier",
       idempotencyKey
     });
 
@@ -2724,7 +2754,7 @@ form.addEventListener("submit",async event => {
 
     if (!orderCode) {
       throw new Error(
-        "Server mengonfirmasi respons sukses, tetapi nomor pesanan tidak ditemukan. Jangan membuat pesanan baru. Coba kirim kembali dengan data yang sama."
+        "Server mengonfirmasi respons, tetapi nomor pesanan tidak ditemukan. Jangan membuat pesanan baru. Periksa pesanan melalui dashboard kasir."
       );
     }
 
@@ -2766,6 +2796,25 @@ form.addEventListener("submit",async event => {
       );
     }
 
+    const serverPaymentMethod = getResponseValue(result,[
+      "payment_method",
+      "paymentMethod"
+    ]);
+
+    const serverPaymentTiming = getResponseValue(result,[
+      "payment_timing",
+      "paymentTiming"
+    ]);
+
+    if (
+      serverPaymentMethod !== payment.value ||
+      serverPaymentTiming !== timing.value
+    ) {
+      throw new Error(
+        "Konfirmasi metode atau waktu pembayaran dari server tidak sesuai. Periksa pesanan melalui dashboard kasir."
+      );
+    }
+
     const serverDate = getResponseValue(result,[
       "created_at",
       "createdAt"
@@ -2779,6 +2828,10 @@ form.addEventListener("submit",async event => {
       customerPhone,
       tableNumber:table.value,
       items,
+
+      paymentMethod:serverPaymentMethod,
+      paymentTiming:serverPaymentTiming,
+
       subtotal:serverSubtotal,
       tax:serverTax,
       taxPercent:serverTaxPercent,

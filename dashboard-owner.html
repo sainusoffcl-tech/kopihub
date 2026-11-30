@@ -4023,7 +4023,9 @@ console.log("Status hidden sesudah:", $("pengaturan-akun")?.hidden);
     $("settings-page-description").hidden = !isHome;
   }
 
+
   /* MUAT DATA PANEL */
+
   if (
     panelId === "manajemen-kasir" &&
     selectedShop()
@@ -4038,12 +4040,22 @@ console.log("Status hidden sesudah:", $("pengaturan-akun")?.hidden);
     loadOperatingHours();
   }
 
+  /* METODE PEMBAYARAN */
+  if (
+    panelId === "pengaturan-metode-pembayaran" &&
+    selectedShop()
+  ) {
+    setupPaymentMethodListeners();
+    loadOwnerPaymentMethods();
+  }
+
   if (
     panelId === "tagihan-kopihub" &&
     selectedShop()
   ) {
     loadOwnerInvoices();
   }
+
 
   /* PENGATURAN AKUN */
   if (panelId === "pengaturan-akun") {

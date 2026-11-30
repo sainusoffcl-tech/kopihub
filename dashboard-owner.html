@@ -3997,14 +3997,21 @@ async function loadOwnerAccountSettings() {
     }
   }
 }
-
-
 /* BUKA PENGATURAN AKUN */
 
 $("open-settings-account")?.addEventListener("click", async () => {
+  // Pastikan halaman Pengaturan Kedai aktif
+  if (currentPage !== "lainnya") {
+    navigateToPage("lainnya");
+  }
+
+  // Buka panel Pengaturan Akun
   showSettingsPanel("pengaturan-akun");
+
+  // Muat informasi akun pemilik
   await loadOwnerAccountSettings();
 });
+
 
 
 

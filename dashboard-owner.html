@@ -3810,8 +3810,12 @@ function showSettingsPanel(
   }
 
   currentSettingsPanel = panelId;
-
-  /* TAMPILKAN PANEL */
+console.log("Panel tujuan:", panelId);
+console.log("Elemen panel:", $("pengaturan-akun"));
+console.log("Elemen tombol:", $("open-settings-account"));
+console.log("Status hidden sebelum:", $("pengaturan-akun")?.hidden);
+  
+   /* TAMPILKAN PANEL */
   panels.forEach(id => {
     const element = $(id);
 
@@ -3819,7 +3823,7 @@ function showSettingsPanel(
       element.hidden = id !== panelId;
     }
   });
-
+console.log("Status hidden sesudah:", $("pengaturan-akun")?.hidden);
   /* JUDUL DAN DESKRIPSI HALAMAN */
   const isHome =
     panelId === "settings-home-panel";

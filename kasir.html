@@ -2337,7 +2337,33 @@ textarea:focus-visible {
   flex: 1;
   min-width: 0;
 }
+.menu-availability-photo {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--kh-color-surface-muted, #EDF2E9);
+  border: 1px solid var(--cashier-border);
+}
 
+.menu-availability-photo-placeholder {
+  display: flex;
+  flex: 0 0 64px;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background: var(--kh-color-surface-muted, #EDF2E9);
+  color: var(--cashier-muted);
+  font-size: 25px;
+}
+
+.menu-availability-item-main {
+  flex: 1;
+  min-width: 0;
+}
 .menu-availability-name {
   color: var(--cashier-text);
   font-size: 13px;
@@ -4486,6 +4512,7 @@ function showMenuAvailabilityNotice(message, isError = false){
   notice.className = isError ? "notice error" : "notice";
 }
 
+
 function renderMenuAvailabilityFilters(){
   const container = el("menu-availability-filters");
   if(!container) return;
@@ -4539,8 +4566,25 @@ function renderMenuAvailability(){
     const isAvailable = item.is_available === true;
     const busy = menuAvailabilityBusyIds.has(String(item.id));
 
+    const photo = item.image_url
+      ? '<img class="menu-availability-photo" ' +
+          'src="' + escapeHTML(item.image_url) + '" ' +
+          'alt="' + escapeHTML(item.name) + '" ' +
+          'loading="lazy" ' +
+          'onerror="this.style.display=\'none\';' +
+          'this.nextElementSibling.style.display=\'flex\'">'
+      : '';
+
+    const photoPlaceholder =
+      '<div class="menu-availability-photo-placeholder" ' +
+      (item.image_url ? 'style="display:none"' : '') +
+      '>☕</div>';
+
     return (
       '<article class="menu-availability-item">' +
+
+        photo +
+        photoPlaceholder +
 
         '<div class="menu-availability-item-main">' +
           '<div class="menu-availability-name">' +
@@ -4576,8 +4620,7 @@ function renderMenuAvailability(){
           '></button>' +
         '</div>' +
 
-      '</article>'
-    );
+      '</article>';
   }).join("");
 }
 
@@ -4614,6 +4657,7 @@ async function loadMenuAvailability(){
     menuAvailabilityItems = result.products.map(product => ({
       id: product.id,
       name: product.name,
+      image_url: product.image_url || "",
       category_name:
         categoryMap.get(String(product.category_id)) ||
         "Tanpa Kategori",

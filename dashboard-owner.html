@@ -4428,6 +4428,281 @@ function selectedShop() {
   ) || null;
 }
 
+/* =========================================
+   PENGATURAN METODE PEMBAYARAN KOPIHUB
+========================================= */
+
+let paymentMethodsLoadedShopId = null;
+
+/* AMBIL INPUT METODE PEMBAYARAN */
+function getPaymentMethodControls() {
+  return {
+    cash: $("payment-method-cash"),
+    qris: $("payment-method-qris"),
+    bankTransfer: $("payment-method-transfer")
+  };
+}
+
+/* MUAT METODE PEMBAYARAN */
+async function loadOwnerPaymentMethods() {
+  const shop = selectedShop();
+  const message = $("payment-methods-message");
+  const saveButton = $("save-payment-methods");
+  const controls = getPaymentMethodControls();
+
+  const inputs = [
+    controls.cash,
+    controls.qris,
+    controls.bankTransfer
+  ];
+
+  paymentMethodsLoadedShopId = null;
+
+  inputs.forEach(input => {
+    if (input) input.disabled = true;
+  });
+
+  if (saveButton) saveButton.disabled = true;
+
+  if (!client || !shop) {
+    if (message) {
+      message.textContent = "Pilih kedai terlebih dahulu.";
+    }
+    return;
+  }
+
+  if (message) {
+    message.textContent = "Memuat metode pembayaran...";
+  }
+
+  try {
+    const { data, error } = await client
+      .from("kh_shop_payment_methods")
+      .select("method_code,is_enabled")
+      .eq("shop_id", shop.id);
+
+    if (error) throw error;
+
+    const methods = {
+      cash: null,
+      qris: null,
+      bank_transfer: null
+    };
+
+    (data || []).forEach(row => {
+      if (
+        Object.prototype.hasOwnProperty.call(
+          methods,
+          row.method_code
+        )
+      ) {
+        methods[row.method_code] =
+          row.is_enabled === true;
+      }
+    });
+
+    if (
+      methods.cash === null ||
+      methods.qris === null ||
+      methods.bank_transfer === null
+    ) {
+      throw new Error(
+        "Data metode pembayaran belum lengkap."
+      );
+    }
+
+    if (String(selectedShop()?.id) !== String(shop.id)) {
+      return;
+    }
+
+    controls.cash.checked = methods.cash;
+    controls.qris.checked = methods.qris;
+    controls.bankTransfer.checked = methods.bank_transfer;
+
+    paymentMethodsLoadedShopId = String(shop.id);
+
+    inputs.forEach(input => {
+      if (input) input.disabled = false;
+    });
+
+    if (saveButton) saveButton.disabled = false;
+
+    if (message) {
+      message.textContent =
+        "Pengaturan metode pembayaran berhasil dimuat.";
+    }
+
+  } catch (error) {
+    console.error(
+      "Gagal memuat metode pembayaran:",
+      error
+    );
+
+    if (message) {
+      message.textContent =
+        "Gagal memuat metode pembayaran: " +
+        (error.message || "Terjadi kesalahan.");
+    }
+  }
+}
+
+/* CEGAH SEMUA METODE DINONAKTIFKAN */
+function validatePaymentMethods(event) {
+  const controls = getPaymentMethodControls();
+
+  const activeCount = [
+    controls.cash,
+    controls.qris,
+    controls.bankTransfer
+  ].filter(input => input && input.checked).length;
+
+  if (activeCount === 0) {
+    event.target.checked = true;
+
+    const message = $("payment-methods-message");
+
+    if (message) {
+      message.textContent =
+        "Minimal satu metode pembayaran harus tetap aktif.";
+    }
+  }
+}
+
+/* PASANG LISTENER SWITCH */
+function setupPaymentMethodListeners() {
+  const controls = getPaymentMethodControls();
+
+  [
+    controls.cash,
+    controls.qris,
+    controls.bankTransfer
+  ].forEach(input => {
+    if (
+      input &&
+      input.dataset.paymentListener !== "ready"
+    ) {
+      input.addEventListener(
+        "change",
+        validatePaymentMethods
+      );
+
+      input.dataset.paymentListener = "ready";
+    }
+  });
+}
+
+/* SIMPAN METODE PEMBAYARAN */
+async function saveOwnerPaymentMethods() {
+  const shop = selectedShop();
+  const message = $("payment-methods-message");
+  const saveButton = $("save-payment-methods");
+  const controls = getPaymentMethodControls();
+
+  if (!client || !shop) {
+    if (message) {
+      message.textContent = "Pilih kedai terlebih dahulu.";
+    }
+    return;
+  }
+
+  if (
+    paymentMethodsLoadedShopId !== String(shop.id)
+  ) {
+    if (message) {
+      message.textContent =
+        "Muat ulang pengaturan kedai sebelum menyimpan.";
+    }
+    return;
+  }
+
+  const cashEnabled = controls.cash.checked;
+  const qrisEnabled = controls.qris.checked;
+  const bankTransferEnabled =
+    controls.bankTransfer.checked;
+
+  if (
+    !cashEnabled &&
+    !qrisEnabled &&
+    !bankTransferEnabled
+  ) {
+    if (message) {
+      message.textContent =
+        "Minimal satu metode pembayaran harus aktif.";
+    }
+    return;
+  }
+
+  if (saveButton) saveButton.disabled = true;
+
+  if (message) {
+    message.textContent =
+      "Menyimpan metode pembayaran...";
+  }
+
+  try {
+    const { data, error } = await client.rpc(
+      "kh_owner_update_shop_payment_methods",
+      {
+        p_shop_id: shop.id,
+        p_cash_enabled: cashEnabled,
+        p_qris_enabled: qrisEnabled,
+        p_bank_transfer_enabled: bankTransferEnabled
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true) {
+      throw new Error(
+        data?.message ||
+        "Pengaturan belum berhasil disimpan."
+      );
+    }
+
+    if (message) {
+      message.textContent =
+        "Metode pembayaran berhasil disimpan.";
+    }
+
+  } catch (error) {
+    console.error(
+      "Gagal menyimpan metode pembayaran:",
+      error
+    );
+
+    if (message) {
+      message.textContent =
+        "Gagal menyimpan: " +
+        (error.message || "Terjadi kesalahan.");
+    }
+
+  } finally {
+    if (saveButton) {
+      saveButton.disabled =
+        paymentMethodsLoadedShopId !==
+        String(selectedShop()?.id);
+    }
+  }
+}
+
+/* INISIALISASI */
+setupPaymentMethodListeners();
+
+const paymentSaveButton =
+  $("save-payment-methods");
+
+if (
+  paymentSaveButton &&
+  paymentSaveButton.dataset.paymentListener !== "ready"
+) {
+  paymentSaveButton.addEventListener(
+    "click",
+    saveOwnerPaymentMethods
+  );
+
+  paymentSaveButton.dataset.paymentListener = "ready";
+}
+
 function getMenuUrl(slug) {
   return new URL(
     "menu.html?kedai=" + encodeURIComponent(slug),

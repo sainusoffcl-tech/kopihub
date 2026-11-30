@@ -3178,6 +3178,27 @@ textarea:focus-visible {
 <script>
 "use strict";
 
+/* DIAGNOSTIK ERROR HALAMAN KASIR */
+window.addEventListener("error", function(event){
+  document.body.insertAdjacentHTML(
+    "afterbegin",
+    '<div style="' +
+      'position:fixed;inset:0;z-index:999999;' +
+      'background:#FAF9F5;color:#A52C2C;' +
+      'padding:24px;font:14px monospace;' +
+      'overflow:auto">' +
+      '<h2>Kesalahan Halaman Kasir</h2>' +
+      '<pre style="white-space:pre-wrap">' +
+      String(
+        event.message || "Kesalahan JavaScript"
+      ) +
+      '\nBaris: ' + String(event.lineno || "-") +
+      '\nFile: ' + String(event.filename || "-") +
+      '</pre>' +
+    '</div>'
+  );
+});
+
 /*
   KopiHub Cashier Dashboard V9
   Backend: cashier-access / individual-cashier-v12

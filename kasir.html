@@ -3173,6 +3173,52 @@ textarea:focus-visible {
 </section>
 
 
+<script>
+/* DIAGNOSTIK GLOBAL KASIR */
+(function(){
+
+  function showError(message){
+    var panel = document.getElementById("kasir-debug-panel");
+
+    if(!panel){
+      panel = document.createElement("div");
+      panel.id = "kasir-debug-panel";
+
+      panel.style.cssText =
+        "position:fixed;inset:0;z-index:999999;" +
+        "background:#FAF9F5;color:#A52C2C;" +
+        "padding:24px;overflow:auto;" +
+        "font:14px monospace;";
+
+      document.body.appendChild(panel);
+    }
+
+    panel.innerHTML =
+      "<h2>Diagnostik KopiHub Kasir</h2>" +
+      "<pre style='white-space:pre-wrap'>" +
+      String(message) +
+      "</pre>";
+  }
+
+  window.addEventListener("error",function(event){
+    showError(
+      "JavaScript Error:\n" +
+      event.message +
+      "\nBaris: " + event.lineno +
+      "\nFile: " + event.filename
+    );
+  });
+
+  window.addEventListener("unhandledrejection",function(event){
+    showError(
+      "Promise Error:\n" +
+      String(event.reason)
+    );
+  });
+
+})();
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>

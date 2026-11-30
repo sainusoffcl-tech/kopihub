@@ -2152,6 +2152,11 @@ const paymentTimingConfig = {
 let availablePaymentMethods = [];
 let availablePaymentTimings = [];
 
+
+/* =========================================
+   TAMPILKAN PILIHAN PEMBAYARAN
+========================================= */
+
 function renderPaymentOptions(
   containerId,
   name,
@@ -2160,17 +2165,32 @@ function renderPaymentOptions(
 ) {
   const container = document.getElementById(containerId);
 
+  if (!container) {
+    throw new Error(
+      "Elemen pembayaran tidak ditemukan: " + containerId
+    );
+  }
+
   if (!Array.isArray(values) || values.length === 0) {
     container.innerHTML =
       '<p class="payment-loading">Tidak ada pilihan tersedia.</p>';
+
     return false;
   }
 
-  const validValues = values.filter(value =>
-    Object.prototype.hasOwnProperty.call(config, value)
-  );
+  const validValues = [
+    ...new Set(
+      values.filter(value =>
+        typeof value === "string" &&
+        Object.prototype.hasOwnProperty.call(config, value)
+      )
+    )
+  ];
 
   if (!validValues.length) {
+    container.innerHTML =
+      '<p class="payment-loading">Pilihan pembayaran tidak valid.</p>';
+
     return false;
   }
 
@@ -2210,46 +2230,85 @@ function renderPaymentOptions(
   return true;
 }
 
-function renderPaymentSettings(methods, timings) {
-  availablePaymentMethods = methods.filter(method =>
-    Object.prototype.hasOwnProperty.call(
-      paymentMethodConfig,
-      method
-    )
-  );
+/* =========================================
+   MUAT PENGATURAN PEMBAYARAN
+========================================= */
 
-  availablePaymentTimings = timings.filter(timing =>
-    Object.prototype.hasOwnProperty.call(
-      paymentTimingConfig,
-      timing
+function renderPaymentSettings(methods, timings) {
+  if (!Array.isArray(methods) || !Array.isArray(timings)) {
+    throw new Error(
+      "Data pengaturan pembayaran tidak valid."
+    );
+  }
+
+  const validMethods = [
+    ...new Set(
+      methods.filter(method =>
+        typeof method === "string" &&
+        Object.prototype.hasOwnProperty.call(
+          paymentMethodConfig,
+          method
+        )
+      )
     )
-  );
+  ];
+
+  const validTimings = [
+    ...new Set(
+      timings.filter(timing =>
+        typeof timing === "string" &&
+        Object.prototype.hasOwnProperty.call(
+          paymentTimingConfig,
+          timing
+        )
+      )
+    )
+  ];
+
+  if (!validMethods.length || !validTimings.length) {
+    throw new Error(
+      "Pengaturan pembayaran kedai belum lengkap."
+    );
+  }
 
   const methodsReady = renderPaymentOptions(
     "paymentMethodList",
     "paymentMethod",
-    availablePaymentMethods,
+    validMethods,
     paymentMethodConfig
   );
 
   const timingsReady = renderPaymentOptions(
     "paymentTimingList",
     "paymentTiming",
-    availablePaymentTimings,
+    validTimings,
     paymentTimingConfig
   );
 
   if (!methodsReady || !timingsReady) {
     throw new Error(
-      "Pengaturan pembayaran kedai belum lengkap."
+      "Pilihan pembayaran gagal ditampilkan."
     );
   }
+
+  availablePaymentMethods = validMethods;
+  availablePaymentTimings = validTimings;
 
   return true;
 }
 
+/* =========================================
+   INFORMASI KEBIJAKAN PEMBAYARAN
+========================================= */
+
 function renderPaymentNotice() {
   const notice = document.getElementById("paymentNotice");
+
+  if (!notice) {
+    throw new Error(
+      "Informasi kebijakan pembayaran tidak ditemukan."
+    );
+  }
 
   if (availablePaymentTimings.length === 1) {
     const timing = paymentTimingConfig[
@@ -2257,15 +2316,18 @@ function renderPaymentNotice() {
     ];
 
     notice.textContent =
-      "Kedai menetapkan " + timing.title +
-      ". " + timing.description;
-  } else {
-    notice.textContent =
-      "Kedai mengizinkan Bayar di Awal maupun Bayar di Akhir. " +
-      "Silakan pilih waktu pembayaran yang diinginkan.";
-  }
-}
+      "Kedai menetapkan " +
+      timing.title +
+      ". " +
+      timing.description;
 
+    return;
+  }
+
+  notice.textContent =
+    "Kedai mengizinkan Bayar di Awal maupun Bayar di Akhir. " +
+    "Silakan pilih waktu pembayaran yang diinginkan.";
+}
 
 function renderOrder() {
   if (invalidCart || !items.length) {

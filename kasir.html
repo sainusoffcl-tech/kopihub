@@ -2202,6 +2202,235 @@ textarea:focus-visible {
   }
 }
 
+/* =====================================================
+   KETERSEDIAAN MENU — KOPIHUB
+   ===================================================== */
+
+.menu-availability-entry {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 76px;
+  margin: 0 0 22px;
+  padding: 13px 15px;
+  border: 1px solid var(--cashier-border);
+  border-radius: var(--cashier-radius);
+  background: var(--cashier-surface);
+  color: var(--cashier-text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--cashier-shadow);
+}
+
+.menu-availability-entry-icon {
+  display: flex;
+  flex: 0 0 43px;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  background: var(--kh-color-surface-muted, #EDF2E9);
+  color: var(--cashier-primary);
+  font-size: 23px;
+}
+
+.menu-availability-entry-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-availability-entry-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.menu-availability-entry-copy small {
+  display: block;
+  margin-top: 4px;
+  color: var(--cashier-muted);
+  font-size: 11px;
+}
+
+.menu-availability-entry-arrow {
+  color: var(--cashier-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.menu-availability-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.menu-availability-stat {
+  padding: 15px;
+  border: 1px solid var(--cashier-border);
+  border-radius: 13px;
+  background: var(--cashier-surface);
+}
+
+.menu-availability-stat span {
+  display: block;
+  color: var(--cashier-muted);
+  font-size: 11px;
+}
+
+.menu-availability-stat strong {
+  display: block;
+  margin-top: 7px;
+  color: var(--cashier-primary);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.menu-availability-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  padding-bottom: 3px;
+}
+
+.menu-availability-filter {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid var(--cashier-border);
+  border-radius: 999px;
+  background: var(--cashier-surface);
+  color: var(--cashier-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu-availability-filter.active {
+  border-color: var(--cashier-primary);
+  background: var(--cashier-primary);
+  color: #FFFFFF;
+}
+
+.menu-availability-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+
+.menu-availability-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--cashier-border);
+  border-radius: 14px;
+  background: var(--cashier-surface);
+}
+
+.menu-availability-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-availability-name {
+  color: var(--cashier-text);
+  font-size: 13px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.menu-availability-category {
+  margin-top: 5px;
+  color: var(--cashier-muted);
+  font-size: 11px;
+}
+
+.menu-availability-item-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.menu-availability-status {
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.menu-availability-status.available {
+  background: var(--kh-color-status-success-bg, #EAF5ED);
+  color: var(--kh-color-status-success, #247A4A);
+}
+
+.menu-availability-status.unavailable {
+  background: var(--kh-color-status-danger-bg, #FCE8E6);
+  color: var(--kh-color-status-danger, #A52C2C);
+}
+
+.menu-availability-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 49px;
+  height: 29px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: #AEB7AE;
+  cursor: pointer;
+}
+
+.menu-availability-toggle::before {
+  content: "";
+  display: block;
+  width: 23px;
+  height: 23px;
+  margin-right: auto;
+  border-radius: 50%;
+  background: #FFFFFF;
+  transition: transform .18s ease;
+}
+
+.menu-availability-toggle.is-available {
+  background: var(--cashier-primary);
+}
+
+.menu-availability-toggle.is-available::before {
+  transform: translateX(20px);
+}
+
+.menu-availability-toggle:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.menu-availability-note {
+  margin: 0 0 15px;
+  color: var(--cashier-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 390px) {
+  .menu-availability-item {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .menu-availability-name {
+    font-size: 12px;
+  }
+}
+
 </style>
 
 
@@ -2458,6 +2687,20 @@ textarea:focus-visible {
           Buat Pesanan POS
         </button>
 
+         
+<button
+  class="menu-availability-entry"
+  id="open-menu-availability-btn"
+  type="button"
+>
+  <span class="menu-availability-entry-icon">☷</span>
+  <span class="menu-availability-entry-copy">
+    <strong>Ketersediaan Menu</strong>
+    <small>Atur menu yang tersedia atau habis</small>
+  </span>
+  <span class="menu-availability-entry-arrow">›</span>
+</button>
+
         <!-- RINGKASAN PESANAN -->
         <section class="page-section">
           <div class="section-heading">
@@ -2527,6 +2770,88 @@ textarea:focus-visible {
           <div class="empty">Pesanan akan ditampilkan di sini.</div>
         </section>
       </section>
+
+<!-- HALAMAN KETERSEDIAAN MENU -->
+<section
+  class="content-card kh-ui-card dashboard-subpage"
+  id="menu-availability-page"
+  hidden
+>
+  <button
+    class="auth-back"
+    id="menu-availability-back-btn"
+    type="button"
+  >
+    ← Kembali ke Dashboard
+  </button>
+
+  <div class="section-heading">
+    <h2 class="kh-ui-title">Ketersediaan Menu</h2>
+  </div>
+
+  <p class="menu-availability-note">
+    Tandai menu Tersedia atau Habis sesuai kondisi kedai.
+    Perubahan akan langsung berlaku pada pemesanan pelanggan.
+  </p>
+
+  <div
+    id="menu-availability-notice"
+    class="notice"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
+
+  <div class="menu-availability-stats">
+    <div class="menu-availability-stat">
+      <span>Total Menu</span>
+      <strong id="menu-availability-total">0</strong>
+    </div>
+
+    <div class="menu-availability-stat">
+      <span>Menu Tersedia</span>
+      <strong id="menu-availability-available">0</strong>
+    </div>
+  </div>
+
+  <div
+    class="menu-availability-filters"
+    id="menu-availability-filters"
+    role="group"
+    aria-label="Filter ketersediaan menu"
+  >
+    <button
+      class="menu-availability-filter active"
+      type="button"
+      data-menu-filter="all"
+    >
+      Semua
+    </button>
+
+    <button
+      class="menu-availability-filter"
+      type="button"
+      data-menu-filter="available"
+    >
+      Tersedia
+    </button>
+
+    <button
+      class="menu-availability-filter"
+      type="button"
+      data-menu-filter="unavailable"
+    >
+      Habis
+    </button>
+  </div>
+
+  <div
+    class="menu-availability-list"
+    id="menu-availability-list"
+  >
+    <div class="empty">Daftar menu akan ditampilkan di sini.</div>
+  </div>
+</section>
 
       <!-- HALAMAN PROFIL KASIR -->
       <section class="dashboard-subpage" id="profile-page" hidden>
@@ -2887,7 +3212,10 @@ let loading = false;
 let activeFilter = "all";
 let refreshTimer = null;
 let activePage = "home";
-
+let menuAvailabilityItems = [];
+let menuAvailabilityFilter = "all";
+let menuAvailabilityLoading = false;
+let menuAvailabilityBusyIds = new Set();
 
 /* =========================================
    PREFERENSI PRIBADI KASIR
@@ -4118,6 +4446,236 @@ function openCashierSettings(){
     top:0,
     behavior:"smooth"
   });
+}
+
+/* =========================================
+   KETERSEDIAAN MENU KASIR
+========================================= */
+
+function openMenuAvailability(){
+  if(!cashierSession) return;
+
+  el("dashboard-home-page").hidden = true;
+  el("order-list-panel").hidden = true;
+  el("profile-page").hidden = true;
+  el("settings-page").hidden = true;
+  el("menu-availability-page").hidden = false;
+
+  activePage = "menu-availability";
+  menuAvailabilityFilter = "all";
+
+  renderMenuAvailabilityFilters();
+  loadMenuAvailability();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function showMenuAvailabilityNotice(message, isError = false){
+  const notice = el("menu-availability-notice");
+  if(!notice) return;
+
+  notice.hidden = false;
+  notice.textContent = message;
+  notice.className = isError
+    ? "notice error"
+    : "notice";
+}
+
+function renderMenuAvailabilityFilters(){
+  const container = el("menu-availability-filters");
+  if(!container) return;
+
+  container.querySelectorAll("[data-menu-filter]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.menuFilter === menuAvailabilityFilter
+    );
+  });
+}
+
+function renderMenuAvailability(){
+  const list = el("menu-availability-list");
+  if(!list) return;
+
+  const total = menuAvailabilityItems.length;
+
+  const available = menuAvailabilityItems.filter(
+    item => item.is_available === true
+  ).length;
+
+  el("menu-availability-total").textContent = total;
+  el("menu-availability-available").textContent = available;
+
+  const filtered = menuAvailabilityItems.filter(item => {
+    if(menuAvailabilityFilter === "available"){
+      return item.is_available === true;
+    }
+
+    if(menuAvailabilityFilter === "unavailable"){
+      return item.is_available !== true;
+    }
+
+    return true;
+  });
+
+  if(!filtered.length){
+    list.innerHTML =
+      '<div class="empty">' +
+      (
+        total
+          ? "Tidak ada menu pada kategori ini."
+          : "Belum ada menu pada kedai ini."
+      ) +
+      '</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(item => {
+    const isAvailable = item.is_available === true;
+    const busy = menuAvailabilityBusyIds.has(String(item.id));
+
+    return (
+      '<article class="menu-availability-item">' +
+
+        '<div class="menu-availability-item-main">' +
+          '<div class="menu-availability-name">' +
+            escapeHTML(item.name) +
+          '</div>' +
+          '<div class="menu-availability-category">' +
+            escapeHTML(item.category_name || "Tanpa Kategori") +
+          '</div>' +
+        '</div>' +
+
+        '<div class="menu-availability-item-side">' +
+
+          '<span class="menu-availability-status ' +
+            (isAvailable ? "available" : "unavailable") +
+          '">' +
+            (isAvailable ? "Tersedia" : "Habis") +
+          '</span>' +
+
+          '<button ' +
+            'class="menu-availability-toggle ' +
+              (isAvailable ? "is-available" : "") +
+            '" ' +
+            'type="button" ' +
+            'role="switch" ' +
+            'aria-checked="' + String(isAvailable) + '" ' +
+            'aria-label="' +
+              escapeHTML(
+                (isAvailable ? "Tandai Habis: " : "Tandai Tersedia: ") +
+                item.name
+              ) +
+            '" ' +
+            'data-menu-toggle="' + escapeHTML(item.id) + '" ' +
+            (busy ? "disabled" : "") +
+          '></button>' +
+
+        '</div>' +
+
+      '</article>'
+    );
+  }).join("");
+}
+
+async function loadMenuAvailability(){
+  if(!cashierSession || menuAvailabilityLoading) return;
+
+  menuAvailabilityLoading = true;
+
+  el("menu-availability-list").innerHTML =
+    '<div class="empty">Memuat daftar menu...</div>';
+
+  try{
+    const result = await cashierAPI(
+      "list_menu_availability",
+      {
+        sessionToken: cashierSession.sessionToken
+      }
+    );
+
+    if(!Array.isArray(result.products)){
+      throw new Error("Format daftar menu dari server tidak valid.");
+    }
+
+    menuAvailabilityItems = result.products.map(product => ({
+      id: product.id,
+      name: product.name,
+      category_name: product.category_name || "Tanpa Kategori",
+      is_available: product.is_available === true
+    }));
+
+    renderMenuAvailability();
+
+  }catch(error){
+    el("menu-availability-list").innerHTML =
+      '<div class="empty">Daftar menu belum dapat dimuat.</div>';
+
+    showMenuAvailabilityNotice(
+      error.message || "Gagal mengambil daftar menu.",
+      true
+    );
+
+  }finally{
+    menuAvailabilityLoading = false;
+  }
+}
+
+async function toggleMenuAvailability(productId){
+  if(!cashierSession) return;
+
+  const product = menuAvailabilityItems.find(
+    item => String(item.id) === String(productId)
+  );
+
+  if(!product || menuAvailabilityBusyIds.has(String(productId))){
+    return;
+  }
+
+  const newStatus = product.is_available !== true;
+
+  menuAvailabilityBusyIds.add(String(productId));
+  renderMenuAvailability();
+
+  try{
+    const result = await cashierAPI(
+      "update_menu_availability",
+      {
+        sessionToken: cashierSession.sessionToken,
+        productId: product.id,
+        isAvailable: newStatus
+      }
+    );
+
+    if(
+      !result.product ||
+      result.product.is_available !== newStatus
+    ){
+      throw new Error("Konfirmasi perubahan menu tidak valid.");
+    }
+
+    product.is_available = newStatus;
+
+    showMenuAvailabilityNotice(
+      result.message ||
+      (newStatus
+        ? "Menu berhasil ditandai Tersedia."
+        : "Menu berhasil ditandai Habis.")
+    );
+
+  }catch(error){
+    showMenuAvailabilityNotice(
+      error.message || "Gagal mengubah ketersediaan menu.",
+      true
+    );
+
+  }finally{
+    menuAvailabilityBusyIds.delete(String(productId));
+    renderMenuAvailability();
+  }
 }
 
 /* MASUK DASHBOARD */

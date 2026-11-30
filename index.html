@@ -28,7 +28,7 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 85px;
+      scroll-padding-top: 300px;
     }
 
     body {
@@ -49,7 +49,7 @@
       margin: 0 auto;
     }
 
-    /* HEADER */
+    /* HEADER GABUNGAN — STICKY */
 
     .site-header {
       position: sticky;
@@ -162,18 +162,18 @@
       color: var(--kh-accent);
     }
 
-    /* HERO */
+    /* KONTEN HERO DI DALAM HEADER */
 
     .hero {
       background: var(--kh-primary);
       color: #fff;
-      padding: 86px 0 92px;
+      padding: 20px 0 30px;
     }
 
     .hero-content {
       max-width: 850px;
-      text-align: center;
-      margin: 0 auto;
+      margin: 0;
+      text-align: left;
     }
 
     .eyebrow {
@@ -182,15 +182,16 @@
       font-size: 12px;
       font-weight: 850;
       letter-spacing: 2px;
-      margin-bottom: 15px;
+      margin-bottom: 8px;
     }
 
     .hero h1 {
-      margin: 0 auto 22px;
-      max-width: 850px;
-      font-size: clamp(38px, 6vw, 62px);
-      line-height: 1.12;
-      letter-spacing: -2px;
+      margin: 0 0 12px;
+      max-width: 760px;
+      font-size: clamp(27px, 3.5vw, 38px);
+      line-height: 1.2;
+      letter-spacing: -1px;
+      font-weight: 800;
     }
 
     .hero h1 span {
@@ -199,14 +200,16 @@
 
     .hero p {
       max-width: 690px;
-      margin: 0 auto 28px;
+      margin: 0 0 18px;
       color: #E0EAE3;
-      font-size: 17px;
+      font-size: 15px;
+      line-height: 1.6;
     }
 
     .hero-buttons {
       display: flex;
-      justify-content: center;
+      justify-content: flex-start;
+      align-items: center;
       flex-wrap: wrap;
       gap: 12px;
     }
@@ -426,7 +429,7 @@
 
     @media (max-width: 680px) {
       html {
-        scroll-padding-top: 72px;
+        scroll-padding-top: 285px;
       }
 
       .container {
@@ -461,16 +464,36 @@
       }
 
       .hero {
-        padding: 62px 0 68px;
+        padding: 16px 0 23px;
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        letter-spacing: 1.6px;
+        margin-bottom: 7px;
       }
 
       .hero h1 {
-        font-size: clamp(36px, 10vw, 48px);
-        letter-spacing: -1.5px;
+        font-size: clamp(25px, 7vw, 32px);
+        line-height: 1.22;
+        letter-spacing: -.7px;
+        margin-bottom: 10px;
       }
 
       .hero p {
-        font-size: 15px;
+        font-size: 14px;
+        line-height: 1.55;
+        margin-bottom: 15px;
+      }
+
+      .hero-buttons {
+        gap: 10px;
+      }
+
+      .btn {
+        min-height: 44px;
+        padding: 10px 16px;
+        font-size: 13px;
       }
 
       .section {
@@ -508,14 +531,29 @@
       .nav-actions {
         gap: 12px;
       }
+
+      .hero h1 {
+        font-size: 25px;
+      }
+
+      .hero-buttons {
+        gap: 8px;
+      }
+
+      .btn {
+        padding-left: 13px;
+        padding-right: 13px;
+        font-size: 12px;
+      }
     }
   </style>
 </head>
 
 <body>
 
-  <!-- HEADER -->
+  <!-- HEADER GABUNGAN: NAVIGASI + KONTEN PENGENALAN -->
   <header class="site-header">
+
     <nav class="container nav" aria-label="Navigasi utama">
 
       <!-- IDENTITAS KOPIHUB -->
@@ -566,12 +604,9 @@
 
       </div>
     </nav>
-  </header>
 
-  <main>
-
-    <!-- HERO -->
-    <section class="hero" id="beranda">
+    <!-- KONTEN HERO MENJADI BAGIAN HEADER -->
+    <div class="hero" id="beranda">
       <div class="container">
         <div class="hero-content">
 
@@ -595,7 +630,11 @@
 
         </div>
       </div>
-    </section>
+    </div>
+
+  </header>
+
+  <main>
 
     <!-- KENALI KOPIHUB -->
     <section class="section" id="kenali">

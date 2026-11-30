@@ -1593,6 +1593,117 @@ a,
   }
 }
 
+/* =========================================
+   PENGATURAN METODE PEMBAYARAN
+========================================= */
+
+.payment-method-list {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.payment-method-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--kh-color-surface);
+  cursor: pointer;
+}
+
+.payment-method-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--kh-color-surface-muted);
+  color: var(--dark);
+  font-size: 22px;
+}
+
+.payment-method-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.payment-method-copy strong {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.payment-method-copy small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.payment-switch {
+  position: relative;
+  display: block;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 28px;
+}
+
+.payment-switch input {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0;
+  margin: 0 !important;
+}
+
+.payment-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  background: var(--kh-color-border);
+  transition: background .2s ease;
+}
+
+.payment-switch-track::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.18);
+  transition: transform .2s ease;
+}
+
+.payment-switch input:checked + .payment-switch-track {
+  background: var(--kh-color-primary);
+}
+
+.payment-switch input:checked + .payment-switch-track::before {
+  transform: translateX(20px);
+}
+
+.payment-switch input:focus-visible + .payment-switch-track {
+  outline: 2px solid var(--kh-color-accent);
+  outline-offset: 3px;
+}
+
+.payment-switch input:disabled + .payment-switch-track {
+  opacity: .55;
+}
+
 </style>
 
 </head>
@@ -2581,45 +2692,76 @@ a,
 
   </section>
 
-  <!-- METODE PEMBAYARAN KEDAI -->
-  <section class="panel" id="pengaturan-metode-pembayaran" hidden>
+  
+<!-- METODE PEMBAYARAN KEDAI -->
+<section class="panel" id="pengaturan-metode-pembayaran" hidden>
 
-    <h2>Metode Pembayaran</h2>
+  <h2>Metode Pembayaran</h2>
 
-    <p class="muted">
-      Pengaturan metode pembayaran yang tersedia di kedai Anda.
-    </p>
+  <p class="muted">
+    Pilih metode pembayaran yang tersedia untuk pelanggan kedai Anda.
+    Minimal satu metode harus tetap aktif.
+  </p>
 
-    <div class="field">
-      <label>Metode Pembayaran</label>
+  <div class="payment-method-list">
 
-      <label>
-        <input type="checkbox" id="payment-method-cash">
-        Tunai
-      </label>
+    <label class="payment-method-card">
+      <span class="payment-method-icon">💵</span>
+      <span class="payment-method-copy">
+        <strong>Tunai</strong>
+        <small>Pelanggan membayar secara langsung di kedai.</small>
+      </span>
+      <span class="payment-switch">
+        <input type="checkbox" id="payment-method-cash"
+          aria-label="Aktifkan Tunai">
+        <span class="payment-switch-track"></span>
+      </span>
+    </label>
 
-      <label>
-        <input type="checkbox" id="payment-method-qris">
-        QRIS
-      </label>
+    <label class="payment-method-card">
+      <span class="payment-method-icon">▦</span>
+      <span class="payment-method-copy">
+        <strong>QRIS</strong>
+        <small>Pelanggan membayar menggunakan QRIS.</small>
+      </span>
+      <span class="payment-switch">
+        <input type="checkbox" id="payment-method-qris"
+          aria-label="Aktifkan QRIS">
+        <span class="payment-switch-track"></span>
+      </span>
+    </label>
 
-      <label>
-        <input type="checkbox" id="payment-method-transfer">
-        Transfer Bank
-      </label>
-    </div>
+    <label class="payment-method-card">
+      <span class="payment-method-icon">🏦</span>
+      <span class="payment-method-copy">
+        <strong>Transfer Bank</strong>
+        <small>Pelanggan membayar melalui transfer bank.</small>
+      </span>
+      <span class="payment-switch">
+        <input type="checkbox" id="payment-method-transfer"
+          aria-label="Aktifkan Transfer Bank">
+        <span class="payment-switch-track"></span>
+      </span>
+    </label>
 
-    <button
-      type="button"
-      class="primary"
-      id="save-payment-methods"
-    >
-      Simpan Metode Pembayaran
-    </button>
+  </div>
 
-    <p id="payment-methods-message" class="muted" role="status"></p>
+  <button
+    type="button"
+    class="primary"
+    id="save-payment-methods"
+  >
+    Simpan Metode Pembayaran
+  </button>
 
-  </section>
+  <p
+    id="payment-methods-message"
+    class="muted"
+    role="status"
+    aria-live="polite"
+  ></p>
+
+</section>
 
   <!-- PBJT -->
   <section class="panel" id="pengaturan-pbjt" hidden>

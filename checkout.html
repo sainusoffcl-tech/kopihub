@@ -1695,8 +1695,12 @@ body.dark-mode .receipt-status strong {
 
       <div class="receipt-info">
         <div>
-          <small>Metode pembayaran</small>
-          <strong>Bayar di Kasir</strong>
+   <small>Metode pembayaran</small>
+<strong id="receiptPaymentMethod">-</strong>
+       <div>
+  <small>Waktu pembayaran</small>
+  <strong id="receiptPaymentTiming">-</strong>
+</div>
         </div>
 
         <div>
@@ -1717,7 +1721,7 @@ body.dark-mode .receipt-status strong {
       <p class="receipt-note">
         Tunjukkan nomor pesanan ini kepada staf kedai.
         Terima kasih telah menggunakan KopiHub.
-      </p>
+       </p>
 
       <div class="action-group no-print">
         <button
@@ -2108,9 +2112,157 @@ tableGrid.innerHTML = Array.from(
 const orderItemsEl =
   document.getElementById("orderItems");
 
+
 let subtotal = 0;
 let quoteData = null;
 let quoteReady = false;
+
+const paymentMethodConfig = {
+  cash: {
+    title:"Tunai",
+    description:"Bayar tunai langsung kepada staf kedai.",
+    icon:"💵"
+  },
+  qris: {
+    title:"QRIS",
+    description:"Bayar menggunakan QRIS kedai.",
+    icon:"▦"
+  },
+  bank_transfer: {
+    title:"Transfer Bank",
+    description:"Transfer ke rekening kedai sesuai instruksi staf.",
+    icon:"🏦"
+  }
+};
+
+const paymentTimingConfig = {
+  before: {
+    title:"Bayar di Awal",
+    description:"Pembayaran dilakukan sebelum pesanan diproses."
+  },
+  after: {
+    title:"Bayar di Akhir",
+    description:"Pembayaran dilakukan setelah pesanan diproses."
+  }
+};
+
+let availablePaymentMethods = [];
+let availablePaymentTimings = [];
+
+function renderPaymentOptions(
+  containerId,
+  name,
+  values,
+  config
+) {
+  const container = document.getElementById(containerId);
+
+  if (!Array.isArray(values) || values.length === 0) {
+    container.innerHTML =
+      '<p class="payment-loading">Tidak ada pilihan tersedia.</p>';
+    return false;
+  }
+
+  const validValues = values.filter(value =>
+    Object.prototype.hasOwnProperty.call(config, value)
+  );
+
+  if (!validValues.length) {
+    return false;
+  }
+
+  container.innerHTML = validValues.map((value, index) => {
+    const option = config[value];
+
+    return `
+      <label class="payment-option">
+        <input
+          type="radio"
+          name="${name}"
+          value="${value}"
+          ${index === 0 ? "checked" : ""}
+          required>
+
+        <span class="payment-box">
+          ${option.icon ? `
+            <span class="payment-icon">
+              ${option.icon}
+            </span>
+          ` : ""}
+
+          <span class="payment-content">
+            <span class="payment-title">
+              ${option.title}
+            </span>
+
+            <span class="payment-desc">
+              ${option.description}
+            </span>
+          </span>
+        </span>
+      </label>
+    `;
+  }).join("");
+
+  return true;
+}
+
+function renderPaymentSettings(methods, timings) {
+  availablePaymentMethods = methods.filter(method =>
+    Object.prototype.hasOwnProperty.call(
+      paymentMethodConfig,
+      method
+    )
+  );
+
+  availablePaymentTimings = timings.filter(timing =>
+    Object.prototype.hasOwnProperty.call(
+      paymentTimingConfig,
+      timing
+    )
+  );
+
+  const methodsReady = renderPaymentOptions(
+    "paymentMethodList",
+    "paymentMethod",
+    availablePaymentMethods,
+    paymentMethodConfig
+  );
+
+  const timingsReady = renderPaymentOptions(
+    "paymentTimingList",
+    "paymentTiming",
+    availablePaymentTimings,
+    paymentTimingConfig
+  );
+
+  if (!methodsReady || !timingsReady) {
+    throw new Error(
+      "Pengaturan pembayaran kedai belum lengkap."
+    );
+  }
+
+  return true;
+}
+
+function renderPaymentNotice() {
+  const notice = document.getElementById("paymentNotice");
+
+  if (availablePaymentTimings.length === 1) {
+    const timing = paymentTimingConfig[
+      availablePaymentTimings[0]
+    ];
+
+    notice.textContent =
+      "Kedai menetapkan " + timing.title +
+      ". " + timing.description;
+  } else {
+    notice.textContent =
+      "Kedai mengizinkan Bayar di Awal maupun Bayar di Akhir. " +
+      "Silakan pilih waktu pembayaran yang diinginkan.";
+  }
+}
+
 
 function renderOrder() {
   if (invalidCart || !items.length) {
@@ -2304,6 +2456,26 @@ async function loadQuote() {
         "Perhitungan total belum dapat ditampilkan. Silakan muat ulang halaman."
       );
     }
+
+const methods = getResponseValue(result, [
+  "available_payment_methods"
+]);
+
+const timings = getResponseValue(result, [
+  "available_payment_timings"
+]);
+
+if (
+  !Array.isArray(methods) ||
+  !Array.isArray(timings)
+) {
+  throw new Error(
+    "Pengaturan pembayaran kedai belum dapat dimuat. Silakan muat ulang halaman."
+  );
+}
+
+renderPaymentSettings(methods, timings);
+renderPaymentNotice();
 
     if (
       serverSubtotal !== subtotal ||

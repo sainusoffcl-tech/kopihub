@@ -844,19 +844,59 @@ textarea {
   line-height:1.5;
 }
 
+
 /* PEMBAYARAN */
+
+.payment-group {
+  margin-top:16px;
+}
+
+.payment-group:first-of-type {
+  margin-top:0;
+}
+
+.payment-group-title {
+  display:block;
+  margin-bottom:6px;
+  color:var(--green);
+  font-size:13px;
+  font-weight:850;
+}
+
+.payment-group-help {
+  margin:0 0 12px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
+
+.payment-list {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+}
 
 .payment-option {
   position:relative;
   display:block;
-  margin:10px 0;
+  margin:0;
   cursor:pointer;
 }
 
+.payment-option input {
+  position:absolute;
+  width:1px;
+  height:1px;
+  opacity:0;
+}
+
 .payment-box {
-  display:block;
+  display:flex;
+  align-items:center;
+  gap:12px;
   width:100%;
-  padding:15px;
+  min-height:70px;
+  padding:13px;
   border:1px solid var(--border);
   border-radius:12px;
   background:#fff;
@@ -864,14 +904,33 @@ textarea {
 }
 
 .payment-option input:checked + .payment-box {
-  padding:14px;
   border:2px solid var(--green2);
+  padding:12px;
   background:var(--green-light);
 }
 
-.payment-option input:disabled + .payment-box {
-  opacity:.5;
-  cursor:not-allowed;
+.payment-option input:focus-visible + .payment-box {
+  outline:3px solid rgba(233,154,72,.55);
+  outline-offset:2px;
+}
+
+.payment-icon {
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border-radius:11px;
+  background:var(--green-light);
+  font-size:21px;
+}
+
+.payment-content {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
 }
 
 .payment-title {
@@ -883,10 +942,14 @@ textarea {
 
 .payment-desc {
   display:block;
-  margin-top:5px;
   color:var(--muted);
   font-size:11px;
   line-height:1.5;
+}
+
+.payment-loading {
+  color:var(--muted);
+  font-size:12px;
 }
 
 .notice {
@@ -899,6 +962,34 @@ textarea {
   font-size:11px;
   line-height:1.6;
 }
+
+html[data-theme="dark"] .payment-group-title,
+body.dark-mode .payment-group-title {
+  color:#e8eee9;
+}
+
+html[data-theme="dark"] .payment-box,
+body.dark-mode .payment-box {
+  background:#18251d;
+  border-color:#304137;
+}
+
+html[data-theme="dark"] .payment-option input:checked + .payment-box,
+body.dark-mode .payment-option input:checked + .payment-box {
+  background:#203c2b;
+  border-color:#6caa80;
+}
+
+html[data-theme="dark"] .payment-title,
+body.dark-mode .payment-title {
+  color:#e8eee9;
+}
+
+html[data-theme="dark"] .payment-icon,
+body.dark-mode .payment-icon {
+  background:#203c2b;
+}
+
 
 /* TOMBOL */
 
@@ -1461,51 +1552,55 @@ body.dark-mode .receipt-status strong {
       </div>
     </section>
 
-    <!-- 04 METODE PEMBAYARAN -->
+    
+<!-- 04 WAKTU DAN METODE PEMBAYARAN -->
 
-    <section class="card">
-      <div class="section-heading">
-        <div class="section-number">04</div>
-        <h2>Metode Pembayaran</h2>
-      </div>
+<section class="card">
+  <div class="section-heading">
+    <div class="section-number">04</div>
+    <h2>Pembayaran</h2>
+  </div>
 
-      <label class="payment-option">
-        <input
-          type="radio"
-          name="paymentMethod"
-          value="cashier"
-          required>
+  <div class="payment-group">
+    <strong class="payment-group-title">
+      Waktu Pembayaran
+    </strong>
 
-        <span class="payment-box">
-          <span class="payment-title">Bayar di Kasir</span>
-          <span class="payment-desc">
-            Bayar langsung kepada staf kedai
-            setelah pesanan dikonfirmasi.
-          </span>
-        </span>
-      </label>
+    <p class="payment-group-help">
+      Pilih waktu pembayaran sesuai pilihan yang disediakan kedai.
+    </p>
 
-      <label class="payment-option">
-        <input
-          type="radio"
-          name="paymentMethod"
-          value="online"
-          disabled>
+    <div
+      id="paymentTimingList"
+      class="payment-list">
+      <p class="payment-loading">
+        Memuat kebijakan pembayaran...
+      </p>
+    </div>
+  </div>
 
-        <span class="payment-box">
-          <span class="payment-title">Bayar Online</span>
-          <span class="payment-desc">
-            Belum aktif. Untuk sementara gunakan Bayar di Kasir.
-          </span>
-        </span>
-      </label>
+  <div class="payment-group">
+    <strong class="payment-group-title">
+      Metode Pembayaran
+    </strong>
 
-      <div class="notice">
-        Pesanan akan dikirim ke kedai.
-        Silakan lakukan pembayaran di kasir
-        setelah pesanan dikonfirmasi.
-      </div>
-    </section>
+    <p class="payment-group-help">
+      Pilih salah satu metode pembayaran yang tersedia.
+    </p>
+
+    <div
+      id="paymentMethodList"
+      class="payment-list">
+      <p class="payment-loading">
+        Memuat metode pembayaran...
+      </p>
+    </div>
+  </div>
+
+  <div id="paymentNotice" class="notice">
+    Memuat pengaturan pembayaran kedai...
+  </div>
+</section>
 
     <button
       id="submitBtn"

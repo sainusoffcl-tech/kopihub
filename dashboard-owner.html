@@ -10253,6 +10253,7 @@ if (logoutButton) {
 }
 
 
+
 /* =========================================
    INTEGRASI GLOBAL HEADER — OWNER
 ========================================= */
@@ -10307,6 +10308,12 @@ document.addEventListener("kopihub:navigate", event => {
     case "settings":
       navigateToPage("lainnya");
       showSettingsPanel("settings-home-panel");
+      break;
+
+    case "account-settings":
+      navigateToPage("lainnya");
+      showSettingsPanel("pengaturan-akun");
+      loadOwnerAccountSettings();
       break;
   }
 });

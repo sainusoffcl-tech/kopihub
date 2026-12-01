@@ -2548,6 +2548,163 @@ main,
     gap: 9px;
   }
 }
+  
+/* =====================================
+   DAFTAR KEDAI MITRA AKTIF
+===================================== */
+
+#shops-section,
+#shops-list-view,
+#shops-detail-view,
+#shops-list,
+#partner-detail {
+  width: 100%;
+  min-width: 0;
+}
+
+#shops-list-view .panel {
+  padding: var(--kh-card-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--kh-card-radius);
+  background: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+#shops-message {
+  margin: 12px 0;
+  font-size: 12px;
+}
+
+.partner-shop-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 17px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--green);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.partner-shop-button:last-child {
+  border-bottom: 0;
+}
+
+.partner-shop-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.partner-shop-content strong {
+  color: var(--green);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.partner-shop-content small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.partner-shop-button > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: #9aa99b;
+}
+
+.partner-shop-button:active {
+  background: #f5f7f2;
+}
+
+/* =====================================
+   DETAIL MITRA
+===================================== */
+
+#partner-detail .partner-detail-card {
+  width: 100%;
+  min-width: 0;
+  padding: var(--kh-card-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--kh-card-radius);
+  background: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+#partner-detail .partner-detail-card h3 {
+  margin: 0;
+  padding-bottom: 16px;
+  color: var(--green);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+#partner-detail .partner-detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+
+#partner-detail .partner-detail-label {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+#partner-detail .partner-detail-value {
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+#partner-detail .partner-detail-value.active {
+  color: #236338;
+}
+
+@media (max-width: 600px) {
+  #partner-detail .partner-detail-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  #partner-detail .partner-detail-row {
+    gap: 9px;
+    padding: 12px 0;
+  }
+
+  #partner-detail .partner-detail-label {
+    font-size: 11px;
+  }
+
+  #partner-detail .partner-detail-value {
+    font-size: 12px;
+  }
+}
+
 </style>
 </head>
 
@@ -2641,28 +2798,42 @@ main,
 
         </section>
 
-        <!-- KEDAI MITRA -->
-        <section id="shops-section" hidden>
+        
+<!-- KEDAI MITRA -->
+<section id="shops-section" hidden>
 
-          <p class="muted">
-            Daftar kedai yang terdaftar di platform KopiHub.
-          </p>
+  <!-- DAFTAR KEDAI MITRA -->
+  <div id="shops-list-view">
 
-          <div class="panel">
+    <div class="panel">
 
-            <button type="button" id="reload-shops" class="action-button">
-              <i data-lucide="refresh-cw"></i>
-              Muat Ulang Kedai
-            </button>
+      <button
+        type="button"
+        id="reload-shops"
+        class="action-button">
+        <i data-lucide="refresh-cw"></i>
+        Muat Ulang Kedai
+      </button>
 
-            <p id="shops-message" class="muted" aria-live="polite">
-              Menyiapkan daftar kedai...
-            </p>
+      <p
+        id="shops-message"
+        class="muted"
+        aria-live="polite">
+        Menyiapkan daftar kedai aktif...
+      </p>
 
-            <div id="shops-list"></div>
+      <div id="shops-list"></div>
 
-          </div>
-        </section>
+    </div>
+
+  </div>
+
+  <!-- DETAIL MITRA -->
+  <div id="shops-detail-view" hidden>
+    <div id="partner-detail"></div>
+  </div>
+
+</section>
 
         <!-- PESANAN -->
         <section id="orders-section" hidden>
@@ -4361,14 +4532,17 @@ async function initAdmin() {
   }
 }
 
+
 /* =========================================
-   MEMUAT KEDAI MITRA
+   MEMUAT DAFTAR KEDAI MITRA AKTIF
 ========================================= */
 
 async function loadPartnerShops() {
 
+  if (!shopsMessage || !shopsList) return;
+
   shopsMessage.textContent =
-    "Memuat data kedai...";
+    "Memuat daftar kedai aktif...";
 
   shopsList.replaceChildren();
 
@@ -4377,15 +4551,14 @@ async function loadPartnerShops() {
     .select(
       "id, name, business_type, address, phone, is_active, created_at"
     )
+    .eq("is_active", true)
     .order("created_at", {
       ascending: false
     });
 
   if (error) {
-
     shopsMessage.textContent =
-      "Data kedai gagal dimuat: " + error.message;
-
+      "Daftar kedai gagal dimuat: " + error.message;
     return;
   }
 
@@ -4395,121 +4568,44 @@ async function loadPartnerShops() {
 
     shopsList.innerHTML = `
       <div class="empty-state">
-        <i data-lucide="store"></i>
-        Belum ada kedai yang dapat ditampilkan.
+        Belum ada kedai mitra yang aktif.
       </div>
     `;
 
-    refreshIcons();
     return;
   }
 
   shopsMessage.textContent =
-    "Jumlah kedai: " + data.length;
+    "Jumlah kedai aktif: " +
+    data.length.toLocaleString("id-ID");
 
   data.forEach(shop => {
 
-    const card =
-      document.createElement("div");
+    const card = document.createElement("button");
 
-    card.className = "shop-card";
+    card.type = "button";
+    card.className = "partner-shop-button";
 
-    const name =
-      document.createElement("strong");
+    const content = document.createElement("span");
+    content.className = "partner-shop-content";
 
+    const name = document.createElement("strong");
     name.textContent =
       shop.name || "Kedai tanpa nama";
 
-    const detail =
-      document.createElement("div");
+    const description = document.createElement("small");
+    description.textContent = "Lihat Detail Mitra";
 
-    detail.className = "shop-detail";
+    content.append(name, description);
 
-    detail.textContent = [
-      shop.business_type || "Jenis usaha belum diisi",
-      shop.address || "Alamat belum diisi",
-      shop.phone || "Telepon belum diisi"
-    ].join(" · ");
+    const arrow = document.createElement("i");
+    arrow.setAttribute("data-lucide", "chevron-right");
 
-    const status =
-      document.createElement("div");
+    card.append(content, arrow);
 
-    status.className =
-      "shop-status " +
-      (shop.is_active ? "active" : "inactive");
-
-    status.textContent =
-      shop.is_active ? "Aktif" : "Nonaktif";
-
-    const button =
-      document.createElement("button");
-
-    button.type = "button";
-    button.className = "action-button";
-
-    button.textContent = shop.is_active
-      ? "Nonaktifkan Kedai"
-      : "Aktifkan Kedai";
-
-    button.addEventListener("click", async () => {
-
-      const nextStatus = !shop.is_active;
-
-      const action = nextStatus
-        ? "mengaktifkan"
-        : "menonaktifkan";
-
-      if (!confirm(
-        `Yakin ingin ${action} ${shop.name || "kedai ini"}?`
-      )) {
-        return;
-      }
-
-      button.disabled = true;
-      button.textContent = "Menyimpan...";
-
-      try {
-
-        const { error: updateError } =
-          await client.rpc(
-            "admin_set_shop_active",
-            {
-              p_shop_id: shop.id,
-              p_is_active: nextStatus
-            }
-          );
-
-        if (updateError) {
-          throw updateError;
-        }
-
-        alert(
-          "Status kedai berhasil diperbarui."
-        );
-
-        await loadPartnerShops();
-        await loadDashboardStats();
-
-      } catch (error) {
-
-        alert(
-          "Status gagal diubah: " + error.message
-        );
-
-        button.disabled = false;
-
-        button.textContent = shop.is_active
-          ? "Nonaktifkan Kedai"
-          : "Aktifkan Kedai";
-      }
+    card.addEventListener("click", () => {
+      openPartnerDetail(shop);
     });
-
-    card.append(
-      name,
-      detail,
-      status,
-      button
-    );
 
     shopsList.appendChild(card);
   });
@@ -4517,7 +4613,8 @@ async function loadPartnerShops() {
   refreshIcons();
 }
 
-  function showPartnerShopsList() {
+  
+function showPartnerShopsList() {
 
   shopsListView.hidden = false;
   shopsDetailView.hidden = true;
@@ -4588,9 +4685,23 @@ async function openPartnerDetail(shop) {
 
     let joinedDate = "Belum tersedia";
 
-    if (shopInfo.joined_at) {
-      const date = new Date(shopInfo.joined_at);
+    const joinedAt =
+  shopInfo.joined_at || shopInfo.created_at;
 
+if (joinedAt) {
+  const date = new Date(joinedAt);
+
+  if (!Number.isNaN(date.getTime())) {
+    joinedDate = date.toLocaleDateString(
+      "id-ID",
+      {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }
+    );
+  }
+}
       if (!Number.isNaN(date.getTime())) {
         joinedDate = date.toLocaleDateString(
           "id-ID",
@@ -4666,10 +4777,11 @@ async function openPartnerDetail(shop) {
     );
 
     addField(
-      "Status",
-      shopInfo.status,
-      "active"
-    );
+  "Status",
+  shopInfo.status ||
+    (shopInfo.is_active === true ? "Aktif" : "Nonaktif"),
+  "active"
+);
 
     partnerDetail.replaceChildren(card);
 

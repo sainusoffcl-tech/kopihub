@@ -4753,6 +4753,7 @@ async function loadMenuAvailability(){
   }
 }
 
+
 async function toggleMenuAvailability(productId){
   if(!cashierSession) return;
 
@@ -4769,8 +4770,9 @@ async function toggleMenuAvailability(productId){
 
   const previousStatus = product.is_available === true;
   const newStatus = !previousStatus;
+  const busyId = String(productId);
 
-  menuAvailabilityBusyIds.add(String(productId));
+  menuAvailabilityBusyIds.add(busyId);
   renderMenuAvailability();
 
   try{
@@ -4783,17 +4785,36 @@ async function toggleMenuAvailability(productId){
       }
     );
 
-    if(
-      !result.success ||
-      !result.product ||
-      result.product.is_available !== newStatus
-    ){
+    console.log(
+      "KopiHub update_product_availability:",
+      result
+    );
+
+    if(!result || result.success !== true){
       throw new Error(
-        result.error || "Konfirmasi perubahan menu tidak valid."
+        result?.error ||
+        result?.message ||
+        "Server tidak mengonfirmasi perubahan menu."
       );
     }
 
-    product.is_available = newStatus;
+    const updatedProduct =
+      result.product ||
+      result.data?.product ||
+      result.data ||
+      result;
+
+    if(
+      typeof updatedProduct.is_available !== "boolean" ||
+      updatedProduct.is_available !== newStatus
+    ){
+      throw new Error(
+        "Server berhasil merespons, tetapi status menu belum terkonfirmasi. " +
+        "Silakan muat ulang daftar menu."
+      );
+    }
+
+    product.is_available = updatedProduct.is_available;
 
     showMenuAvailabilityNotice(
       result.message ||
@@ -4805,16 +4826,23 @@ async function toggleMenuAvailability(productId){
     );
 
   }catch(error){
+    console.error(
+      "KopiHub gagal mengubah ketersediaan menu:",
+      error
+    );
+
     showMenuAvailabilityNotice(
-      error.message || "Gagal mengubah ketersediaan menu.",
+      error.message ||
+      "Gagal memperbarui ketersediaan menu.",
       true
     );
 
   }finally{
-    menuAvailabilityBusyIds.delete(String(productId));
+    menuAvailabilityBusyIds.delete(busyId);
     renderMenuAvailability();
   }
 }
+
 
 /* MASUK DASHBOARD */
 async function enterDashboard(){

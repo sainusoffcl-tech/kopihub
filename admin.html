@@ -3812,6 +3812,16 @@ try {
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
   );
+(async function checkAdminAccess() {
+  const { data, error } = await client.rpc(
+    "kh_is_platform_admin"
+  );
+
+  alert(
+    "Status Admin: " + data +
+    (error ? "\nError: " + error.message : "")
+  );
+})();
 
 } catch (error) {
   supabaseInitError = error;

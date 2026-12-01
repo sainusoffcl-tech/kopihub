@@ -5211,9 +5211,14 @@ savePlatformLogoButton?.addEventListener(
     `;
   }).join("");
 }
-  async function createCommissionInvoiceDrafts() {
+  
+async function createCommissionInvoiceDrafts() {
   const button = document.getElementById(
     "create-commission-invoice-draft"
+  );
+
+  const message = document.getElementById(
+    "commission-invoice-message"
   );
 
   if (!confirm(
@@ -5222,14 +5227,26 @@ savePlatformLogoButton?.addEventListener(
     return;
   }
 
-  if (button) button.disabled = true;
-
-  commissionSetMessage(
-    "commission-invoice-message",
-    "Sedang membuat draft invoice..."
-  );
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Memproses...";
+  }
 
   try {
+    if (message) {
+      message.textContent = "Sedang membuat draft invoice...";
+    }
+
+    if (
+      typeof client === "undefined" ||
+      !client ||
+      typeof client.rpc !== "function"
+    ) {
+      throw new Error(
+        "Koneksi Supabase belum tersedia."
+      );
+    }
+
     const { data, error } = await client.rpc(
       "kh_admin_create_monthly_invoice_drafts"
     );
@@ -5242,6 +5259,11 @@ savePlatformLogoButton?.addEventListener(
       );
     }
 
+    if (message) {
+      message.textContent =
+        data.message || "Proses pembuatan draft selesai.";
+    }
+
     alert(
       data.message || "Proses pembuatan draft invoice selesai."
     );
@@ -5251,12 +5273,21 @@ savePlatformLogoButton?.addEventListener(
   } catch (error) {
     console.error("Buat draft invoice:", error);
 
+    if (message) {
+      message.textContent =
+        "Gagal membuat draft: " +
+        (error.message || "Kesalahan tidak diketahui.");
+    }
+
     alert(
       error.message || "Terjadi kesalahan saat membuat draft invoice."
     );
 
   } finally {
-    if (button) button.disabled = false;
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Buat Draft Invoice";
+    }
   }
 }
 

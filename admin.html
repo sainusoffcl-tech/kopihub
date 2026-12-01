@@ -3812,20 +3812,6 @@ try {
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
   );
-(async function testInvoiceProofAccess() {
-  const proofPath =
-    "c794e54b-d1a1-4bbd-9d3b-e6832628e966/e0b3e4fd-3a1c-49de-9b83-3261a72d5277/1796137468750-6c010c42-0021-4a08-86d8-d48b5d51c9a0-IMG_5431.jpeg";
-
-  const { data, error } = await client.storage
-    .from("kh-invoice-proofs")
-    .createSignedUrl(proofPath, 300);
-
-  alert(
-    error
-      ? "Gagal membuat signed URL: " + error.message
-      : "Signed URL berhasil dibuat."
-  );
-})();
 
 } catch (error) {
   supabaseInitError = error;

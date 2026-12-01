@@ -1,7 +1,7 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.5.0
+   Versi: 2.5.1
 
    TERINTEGRASI DENGAN:
    - js/navigation.js v1.2.0
@@ -10,11 +10,12 @@
    - css/design-system.css v1.9.0
 
    REVISI:
+   - Kedai Mitra dan Pendaftaran Mitra dipindahkan
+     ke dalam Pengguna & Akses
+   - Menu Manajemen Mitra dihapus
    - Accordion satu kelompok terbuka pada satu waktu
-   - Pengelompokan menu Admin sesuai struktur terbaru
    - Komisi KopiHub memiliki empat submenu terpisah
    - Seluruh aksi navigasi lama dipertahankan
-   - Mendukung dropdown hamburger global
 
    TIDAK MENGUBAH:
    - Autentikasi
@@ -27,7 +28,7 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.5.0";
+  const HEADER_VERSION = "2.5.1";
   const CSS_VERSION = "2.4.0";
 
   const BASE_PATH = "/kopihub/";
@@ -74,10 +75,15 @@
         },
 
         {
-          id: "group-partners",
-          label: "Manajemen Mitra",
-          icon: "store",
+          id: "group-users",
+          label: "Pengguna & Akses",
+          icon: "users",
           children: [
+            {
+              id: "users",
+              label: "Pengguna",
+              icon: "users"
+            },
             {
               id: "partners",
               label: "Kedai Mitra",
@@ -89,12 +95,6 @@
               icon: "clipboard-check"
             }
           ]
-        },
-
-        {
-          id: "users",
-          label: "Pengguna & Akses",
-          icon: "users"
         },
 
         {
@@ -1500,8 +1500,6 @@
 
     version: HEADER_VERSION,
 
-    /* MEMBUKA MENU */
-
     open() {
 
       const root = getFirstRoot();
@@ -1511,8 +1509,6 @@
       }
 
     },
-
-    /* MENUTUP MENU */
 
     close() {
 
@@ -1524,8 +1520,6 @@
 
     },
 
-    /* MENGUBAH NAMA KEDAI */
-
     setShopName(name, role = null) {
 
       setShopName(
@@ -1536,8 +1530,6 @@
 
     },
 
-    /* MEMPERBARUI IKON */
-
     refreshIcons() {
 
       document
@@ -1545,8 +1537,6 @@
         .forEach(root => refreshIcons(root));
 
     },
-
-    /* MEMBUKA HALAMAN MELALUI NAVIGASI GLOBAL */
 
     navigate(role, page, options = {}) {
 
@@ -1581,8 +1571,6 @@
       return false;
 
     },
-
-    /* KEMBALI MELALUI NAVIGASI GLOBAL */
 
     back(role = null, group = null) {
 

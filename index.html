@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,9 +6,7 @@
   <meta name="theme-color" content="#123B2C">
   <meta name="description" content="KopiHub adalah platform digital untuk membantu pemilik usaha mengelola menu, pesanan, transaksi, kasir, dan laporan penjualan.">
   <title>KopiHub — Satu Platform, Banyak Cerita</title>
-
   <link rel="stylesheet" href="/kopihub/css/design-system.css?v=1.2.0">
-
   <style>
     :root {
       --kh-primary: #123B2C;
@@ -23,16 +20,11 @@
       --kh-muted: #788278;
       --kh-border: #E5E8DF;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     html {
       scroll-behavior: smooth;
       scroll-padding-top: 100px;
     }
-
     body {
       margin: 0;
       color: var(--kh-text);
@@ -41,29 +33,17 @@
       line-height: 1.65;
       overflow-x: hidden;
     }
-
-    body.page-detail {
-      background: var(--kh-bg);
-    }
-
+    body.page-detail { background: var(--kh-bg); }
     a {
       color: inherit;
       text-decoration: none;
     }
-
-    button {
-      font: inherit;
-    }
-
+    button { font: inherit; }
     .container {
       width: min(1120px, calc(100% - 40px));
       margin: 0 auto;
     }
-
-    /* =====================================================
-       HEADER KOPIHUB
-    ===================================================== */
-
+    /* HEADER */
     .site-header {
       position: sticky;
       top: 0;
@@ -72,7 +52,6 @@
       background: var(--kh-primary);
       box-shadow: 0 3px 12px rgba(0,0,0,.12);
     }
-
     .nav {
       min-height: 82px;
       display: flex;
@@ -80,7 +59,6 @@
       justify-content: space-between;
       gap: 15px;
     }
-
     .brand-area {
       display: flex;
       flex-direction: column;
@@ -88,7 +66,6 @@
       gap: 4px;
       min-width: 0;
     }
-
     .brand {
       color: #fff;
       font-size: 29px;
@@ -97,11 +74,7 @@
       letter-spacing: -1.4px;
       white-space: nowrap;
     }
-
-    .brand span {
-      color: var(--kh-accent);
-    }
-
+    .brand span { color: var(--kh-accent); }
     .brand-label {
       display: inline-flex;
       align-items: center;
@@ -116,13 +89,11 @@
       font-weight: 800;
       letter-spacing: 1.2px;
     }
-
     .menu-wrapper {
       position: relative;
       display: flex;
       align-items: center;
     }
-
     .menu-toggle {
       width: 44px;
       height: 44px;
@@ -137,39 +108,33 @@
       line-height: 1;
       cursor: pointer;
     }
-
     .menu-toggle:focus-visible,
     .nav-links button:focus-visible,
     .nav-links a:focus-visible {
       outline: 2px solid var(--kh-accent);
       outline-offset: 3px;
     }
-
     .nav-links {
       display: none;
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
-      width: min(310px, calc(100vw - 36px));
-      max-height: min(75vh, 620px);
+      width: min(320px, calc(100vw - 36px));
+      max-height: min(80vh, 680px);
       overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 9px;
       border: 1px solid rgba(255,255,255,.13);
       border-radius: 15px;
       background: var(--kh-primary);
       box-shadow: 0 14px 35px rgba(0,0,0,.25);
     }
-
-    .nav-links.open {
-      display: block;
-    }
-
+    .nav-links.open { display: block; }
     .menu-item {
       margin-bottom: 4px;
       border-radius: 9px;
       overflow: hidden;
     }
-
     .menu-main,
     .menu-link {
       width: 100%;
@@ -188,38 +153,24 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .menu-main:hover,
     .menu-link:hover,
     .menu-item.expanded > .menu-main {
       background: rgba(255,255,255,.09);
     }
-
     .menu-main .arrow {
       color: var(--kh-accent);
       font-size: 16px;
       transition: transform .2s ease;
     }
-
-    .menu-item.expanded .arrow {
-      transform: rotate(180deg);
-    }
-
-    .menu-login {
-      color: var(--kh-accent);
-    }
-
+    .menu-item.expanded .arrow { transform: rotate(180deg); }
     .submenu {
       display: none;
       padding: 5px 8px 9px;
       border-top: 1px solid rgba(255,255,255,.12);
       background: rgba(0,0,0,.08);
     }
-
-    .menu-item.expanded .submenu {
-      display: block;
-    }
-
+    .menu-item.expanded .submenu { display: block; }
     .submenu a {
       min-height: 39px;
       display: flex;
@@ -231,7 +182,6 @@
       font-size: 13px;
       font-weight: 550;
     }
-
     .submenu a::before {
       content: "";
       width: 6px;
@@ -240,22 +190,29 @@
       border-radius: 50%;
       background: var(--kh-accent);
     }
-
     .submenu a:hover {
       color: var(--kh-accent);
       background: rgba(255,255,255,.07);
     }
-
-    /* =====================================================
-       POSTER UTAMA
-    ===================================================== */
-
+    .menu-divider {
+      height: 1px;
+      margin: 9px 5px;
+      background: rgba(255,255,255,.17);
+    }
+    .menu-login { color: var(--kh-accent); }
+    .menu-register {
+      justify-content: center;
+      margin-top: 5px;
+      color: var(--kh-primary);
+      background: var(--kh-accent);
+    }
+    .menu-register:hover { background: #F1AD66; }
+    /* POSTER UTAMA */
     .poster {
       padding: 30px 0 35px;
       color: #fff;
       background: var(--kh-primary);
     }
-
     .poster-kicker {
       display: inline-block;
       margin-bottom: 10px;
@@ -264,7 +221,6 @@
       font-weight: 850;
       letter-spacing: 1.8px;
     }
-
     .poster h1 {
       max-width: 760px;
       margin: 0 0 13px;
@@ -274,7 +230,6 @@
       letter-spacing: -1.2px;
       font-weight: 850;
     }
-
     .poster-description {
       max-width: 690px;
       margin: 0 0 25px;
@@ -282,34 +237,29 @@
       font-size: 15px;
       line-height: 1.7;
     }
-
     .ecosystem {
       padding: 23px;
       border: 1px solid rgba(255,255,255,.08);
       border-radius: 17px;
       background: var(--kh-secondary);
     }
-
     .ecosystem h2 {
       margin: 0 0 21px;
       color: #fff;
       font-size: 21px;
       line-height: 1.3;
     }
-
     .ecosystem-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px 17px;
     }
-
     .ecosystem-item {
       min-width: 0;
       display: flex;
       align-items: center;
       gap: 11px;
     }
-
     .ecosystem-icon {
       width: 48px;
       height: 48px;
@@ -322,32 +272,20 @@
       font-size: 23px;
       font-weight: 900;
     }
-
     .ecosystem-item strong {
       color: #fff;
       font-size: 13px;
       line-height: 1.4;
     }
-
-    /* =====================================================
-       HALAMAN DETAIL / TENTANG
-    ===================================================== */
-
+    /* HALAMAN DETAIL */
     .detail-page {
       display: none;
       min-height: 55vh;
       padding: 28px 0 55px;
       background: var(--kh-bg);
     }
-
-    .detail-page.active {
-      display: block;
-    }
-
-    .detail-top {
-      margin-bottom: 20px;
-    }
-
+    .detail-page.active { display: block; }
+    .detail-top { margin-bottom: 20px; }
     .back-button {
       display: inline-flex;
       align-items: center;
@@ -362,32 +300,25 @@
       font-weight: 750;
       cursor: pointer;
     }
-
-    .back-button:hover {
-      border-color: var(--kh-accent);
-    }
-
+    .back-button:hover { border-color: var(--kh-accent); }
     .detail-hero {
       padding: 25px;
       border-radius: 16px;
       color: #fff;
       background: var(--kh-primary);
     }
-
     .detail-hero h1 {
       margin: 0 0 9px;
       color: #fff;
       font-size: clamp(26px, 4vw, 35px);
       line-height: 1.25;
     }
-
     .detail-hero p {
       max-width: 700px;
       margin: 0;
       color: #E0EAE3;
       font-size: 14px;
     }
-
     .detail-content {
       margin-top: 18px;
       padding: 23px;
@@ -395,37 +326,31 @@
       border-radius: 15px;
       background: #fff;
     }
-
     .detail-content h2 {
       margin: 0 0 17px;
       color: var(--kh-primary);
       font-size: 20px;
     }
-
     .detail-content h3 {
       margin: 0 0 6px;
       color: var(--kh-primary);
       font-size: 14px;
     }
-
     .detail-content p {
       margin: 0;
       color: #526157;
       font-size: 14px;
       line-height: 1.75;
     }
-
     .detail-list {
       display: grid;
       gap: 17px;
     }
-
     .detail-list-item {
       display: flex;
       align-items: flex-start;
       gap: 13px;
     }
-
     .detail-list-icon {
       width: 42px;
       height: 42px;
@@ -438,119 +363,75 @@
       font-size: 19px;
       font-weight: 900;
     }
-
     .detail-divider {
       height: 1px;
       margin: 20px 0;
       background: var(--kh-border);
     }
-
-    .about-block {
-      margin-bottom: 20px;
-    }
-
-    .about-block:last-child {
-      margin-bottom: 0;
-    }
-
+    .about-block { margin-bottom: 20px; }
+    .about-block:last-child { margin-bottom: 0; }
     .about-block h2 {
       margin: 0 0 9px;
       color: var(--kh-primary);
       font-size: 21px;
     }
-
     .about-block p {
       margin: 0;
       color: #526157;
       font-size: 14px;
       line-height: 1.85;
     }
-
-    /* =====================================================
-       FOOTER GLOBAL
-    ===================================================== */
-
-    #globalFooter {
-      display: block;
-    }
-
-    /* =====================================================
-       RESPONSIVE
-    ===================================================== */
-
+    /* FOOTER GLOBAL */
+    #globalFooter { display: block; }
+    /* RESPONSIVE */
     @media (max-width: 850px) {
       .ecosystem-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
-
     @media (max-width: 600px) {
-      html {
-        scroll-padding-top: 95px;
-      }
-
-      .container {
-        width: calc(100% - 36px);
-      }
-
-      .nav {
-        min-height: 76px;
-      }
-
-      .brand {
-        font-size: 27px;
-      }
-
+      html { scroll-padding-top: 95px; }
+      .container { width: calc(100% - 36px); }
+      .nav { min-height: 76px; }
+      .brand { font-size: 27px; }
       .brand-label {
         min-height: 19px;
         font-size: 8px;
       }
-
       .menu-toggle {
         width: 42px;
         height: 42px;
       }
-
-      .poster {
-        padding: 25px 0 27px;
-      }
-
+      .poster { padding: 25px 0 27px; }
       .poster-kicker {
         font-size: 10px;
         letter-spacing: 1.4px;
       }
-
       .poster h1 {
         font-size: clamp(29px, 8vw, 36px);
         letter-spacing: -.8px;
       }
-
       .poster-description {
         font-size: 13px;
         line-height: 1.65;
         margin-bottom: 20px;
       }
-
       .ecosystem {
         padding: 17px;
         border-radius: 14px;
       }
-
       .ecosystem h2 {
         margin-bottom: 17px;
         font-size: 18px;
       }
-
       .ecosystem-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px 10px;
       }
-
       .ecosystem-item {
         align-items: flex-start;
         gap: 8px;
       }
-
       .ecosystem-icon {
         width: 39px;
         height: 39px;
@@ -558,117 +439,32 @@
         border-radius: 10px;
         font-size: 19px;
       }
-
       .ecosystem-item strong {
         padding-top: 3px;
         font-size: 11px;
       }
-
-      .detail-page {
-        padding-top: 20px;
-      }
-
-      .detail-hero {
-        padding: 21px;
-      }
-
-      .detail-content {
-        padding: 19px;
-      }
+      .detail-page { padding-top: 20px; }
+      .detail-hero { padding: 21px; }
+      .detail-content { padding: 19px; }
     }
-
     @media (max-width: 360px) {
-      .container {
-        width: calc(100% - 30px);
-      }
-
-      .brand {
-        font-size: 25px;
-      }
-
-      .ecosystem-grid {
-        gap: 14px 7px;
-      }
-
-      .ecosystem-item {
-        gap: 7px;
-      }
-
-      .ecosystem-item strong {
-        font-size: 10px;
-      }
+      .container { width: calc(100% - 30px); }
+      .brand { font-size: 25px; }
+      .ecosystem-grid { gap: 14px 7px; }
+      .ecosystem-item { gap: 7px; }
+      .ecosystem-item strong { font-size: 10px; }
     }
-
-    /* =========================================================
-   GABUNG SEBAGAI MITRA
-========================================================= */
-
-.partner-section {
-  padding: 24px 20px;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.partner-section h2 {
-  margin: 0 0 8px;
-  color: #123B2C;
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.partner-section p {
-  margin: 0 0 18px;
-  color: #788278;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.partner-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 999px;
-  background: #123B2C;
-  color: #FFFFFF;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.2s ease;
-}
-
-.partner-button:hover {
-  background: #0D2E22;
-}
-
-/* GARIS PEMISAH SEBELUM FOOTER */
-.partner-footer-divider {
-  width: 100%;
-  height: 2px;
-  background-color: #E5E8DF;
-  opacity: 1;
-}
   </style>
 </head>
-
 <body>
-
-  <!-- ===================================================
-       HEADER GLOBAL
-  ==================================================== -->
-
+  <!-- HEADER GLOBAL -->
   <header class="site-header">
     <nav class="container nav" aria-label="Navigasi utama">
-
       <a href="#beranda" class="brand-area" id="brandHome" aria-label="KopiHub Beranda">
         <span class="brand">Kopi<span>Hub</span></span>
         <span class="brand-label">DIGITAL SOLUTION</span>
       </a>
-
       <div class="menu-wrapper">
-
         <button
           class="menu-toggle"
           id="menuToggle"
@@ -677,148 +473,171 @@
           aria-expanded="false"
           aria-controls="navLinks"
         >☰</button>
-
         <div class="nav-links" id="navLinks">
-
+          <!-- BERANDA -->
           <div class="menu-item">
             <a class="menu-link" href="#beranda" data-home-link>
               Beranda
             </a>
           </div>
-
           <!-- FITUR DAN LAYANAN -->
           <div class="menu-item" data-menu-group>
             <button class="menu-main" type="button" aria-expanded="false">
               <span>Fitur dan Layanan</span>
               <span class="arrow">⌄</span>
             </button>
-
             <div class="submenu">
-              <a href="#beranda" data-home-link>Manajemen Menu</a>
-              <a href="#beranda" data-home-link>Pengelolaan Pesanan</a>
-              <a href="#manajemen-transaksi" data-page="manajemen-transaksi">
-                Manajemen Transaksi
-              </a>
-              <a href="#beranda" data-home-link>Sistem Kasir</a>
-              <a href="#beranda" data-home-link>Laporan Penjualan</a>
+              <a href="#manajemen-menu" data-page="manajemen-menu">Manajemen Menu</a>
+              <a href="#pengelolaan-pesanan" data-page="pengelolaan-pesanan">Pengelolaan Pesanan</a>
+              <a href="#manajemen-transaksi" data-page="manajemen-transaksi">Manajemen Transaksi</a>
+              <a href="#sistem-kasir" data-page="sistem-kasir">Sistem Kasir</a>
+              <a href="#laporan-penjualan" data-page="laporan-penjualan">Laporan Penjualan</a>
             </div>
           </div>
-
-          <!-- LOGIN PEMILIK -->
+          <!-- BIAYA LAYANAN -->
           <div class="menu-item">
-            <a href="akun.html" class="menu-link menu-login">
-              Login sebagai Pemilik Usaha
+            <a class="menu-link" href="#biaya-layanan" data-page="biaya-layanan">
+              Biaya Layanan
             </a>
           </div>
-
-          <!-- LOGIN KASIR -->
-          <div class="menu-item">
-            <a href="kasir.html" class="menu-link menu-login">
-              Login sebagai Kasir
-            </a>
-          </div>
-
           <!-- TENTANG KOPIHUB -->
           <div class="menu-item" data-menu-group>
             <button class="menu-main" type="button" aria-expanded="false">
               <span>Tentang KopiHub</span>
               <span class="arrow">⌄</span>
             </button>
-
             <div class="submenu">
-              <a href="#profil-kopihub" data-page="profil-kopihub">
-                Profil KopiHub
-              </a>
-              <a href="#deskripsi-kopihub" data-page="deskripsi-kopihub">
-                Deskripsi Platform
-              </a>
-              <a href="#visi-misi" data-page="visi-misi">
-                Visi dan Misi
-              </a>
+              <a href="#profil-kopihub" data-page="profil-kopihub">Profil KopiHub</a>
+              <a href="#deskripsi-kopihub" data-page="deskripsi-kopihub">Deskripsi Platform</a>
+              <a href="#visi-misi" data-page="visi-misi">Visi dan Misi</a>
             </div>
           </div>
-
+          <!-- PUSAT BANTUAN -->
+          <div class="menu-item">
+            <a class="menu-link" href="#pusat-bantuan" data-page="pusat-bantuan">
+              Pusat Bantuan
+            </a>
+          </div>
+          <!-- PEMISAH AKSES AKUN -->
+          <div class="menu-divider"></div>
+          <!-- LOGIN PEMILIK USAHA -->
+          <div class="menu-item">
+            <a href="akun.html" class="menu-link menu-login">
+              Login Pemilik Usaha
+            </a>
+          </div>
+          <!-- LOGIN KASIR -->
+          <div class="menu-item">
+            <a href="kasir.html" class="menu-link menu-login">
+              Login Kasir
+            </a>
+          </div>
+          <!-- DAFTAR -->
+          <div class="menu-item">
+            <a href="akun.html" class="menu-link menu-register">
+              Daftar
+            </a>
+          </div>
         </div>
       </div>
     </nav>
   </header>
-
-  <!-- ===================================================
-       HALAMAN UTAMA
-  ==================================================== -->
-
+  <!-- HALAMAN UTAMA -->
   <main id="homePage">
-
-    <!-- POSTER UTAMA -->
     <section class="poster" id="beranda">
       <div class="container">
-
         <span class="poster-kicker">
           SOLUSI DIGITAL UNTUK BISNIS KOPI
         </span>
-
         <h1>
           Satu Sistem untuk Mengelola Bisnis Anda.
         </h1>
-
         <p class="poster-description">
           Pengelolaan menu, pesanan, transaksi, hingga laporan
           bisnis dalam satu platform digital.
         </p>
-
         <div class="ecosystem">
-
           <h2>Ekosistem Operasional KopiHub</h2>
-
           <div class="ecosystem-grid">
-
             <div class="ecosystem-item">
               <div class="ecosystem-icon">▤</div>
               <strong>Manajemen Menu</strong>
             </div>
-
             <div class="ecosystem-item">
               <div class="ecosystem-icon">▣</div>
               <strong>Pengelolaan Pesanan</strong>
             </div>
-
             <div class="ecosystem-item">
               <div class="ecosystem-icon">▧</div>
               <strong>Manajemen Transaksi</strong>
             </div>
-
             <div class="ecosystem-item">
               <div class="ecosystem-icon">▣</div>
               <strong>Sistem Kasir</strong>
             </div>
-
             <div class="ecosystem-item">
               <div class="ecosystem-icon">▥</div>
               <strong>Laporan Penjualan</strong>
             </div>
-
           </div>
         </div>
-
       </div>
     </section>
-
   </main>
-
-  <!-- ===================================================
-       HALAMAN DETAIL MANAJEMEN TRANSAKSI
-  ==================================================== -->
-
-  <main class="detail-page" id="manajemen-transaksi">
-
+  <!-- DETAIL FITUR: MANAJEMEN MENU -->
+  <main class="detail-page" id="manajemen-menu">
     <div class="container">
-
+      <div class="detail-top">
+        <button class="back-button" type="button" data-back-home>← Kembali</button>
+      </div>
+      <div class="detail-hero">
+        <span class="poster-kicker">FITUR DAN LAYANAN KOPIHUB</span>
+        <h1>Manajemen Menu</h1>
+        <p>Pengelolaan produk dan menu usaha melalui satu platform digital.</p>
+      </div>
+      <section class="detail-content">
+        <div class="about-block">
+          <h2>Manajemen Menu KopiHub</h2>
+          <p>
+            KopiHub menyediakan fitur pengelolaan menu untuk membantu
+            pemilik usaha mengatur informasi produk dan menu yang
+            ditampilkan kepada pelanggan.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <!-- DETAIL FITUR: PENGELOLAAN PESANAN -->
+  <main class="detail-page" id="pengelolaan-pesanan">
+    <div class="container">
+      <div class="detail-top">
+        <button class="back-button" type="button" data-back-home>← Kembali</button>
+      </div>
+      <div class="detail-hero">
+        <span class="poster-kicker">FITUR DAN LAYANAN KOPIHUB</span>
+        <h1>Pengelolaan Pesanan</h1>
+        <p>Pengelolaan pesanan pelanggan melalui sistem digital KopiHub.</p>
+      </div>
+      <section class="detail-content">
+        <div class="about-block">
+          <h2>Pengelolaan Pesanan KopiHub</h2>
+          <p>
+            KopiHub membantu menghubungkan pesanan pelanggan dengan
+            aktivitas operasional usaha sehingga pemilik usaha dan
+            kasir dapat mengelola pesanan melalui sistem yang terintegrasi.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <!-- DETAIL FITUR: MANAJEMEN TRANSAKSI -->
+  <main class="detail-page" id="manajemen-transaksi">
+    <div class="container">
       <div class="detail-top">
         <button class="back-button" type="button" data-back-home>
-          <span>←</span> Kembali
+          ← Kembali
         </button>
       </div>
-
       <div class="detail-hero">
         <span class="poster-kicker">FITUR DAN LAYANAN KOPIHUB</span>
         <h1>Manajemen Transaksi</h1>
@@ -826,9 +645,7 @@
           Pengelolaan transaksi bisnis dalam satu sistem digital KopiHub.
         </p>
       </div>
-
       <section class="detail-content">
-
         <div class="detail-list-item">
           <div class="detail-list-icon">▧</div>
           <div>
@@ -840,13 +657,9 @@
             </p>
           </div>
         </div>
-
         <div class="detail-divider"></div>
-
         <h2>Fasilitas Manajemen Transaksi</h2>
-
         <div class="detail-list">
-
           <div class="detail-list-item">
             <div class="detail-list-icon">▤</div>
             <div>
@@ -857,7 +670,6 @@
               </p>
             </div>
           </div>
-
           <div class="detail-list-item">
             <div class="detail-list-icon">▧</div>
             <div>
@@ -869,7 +681,6 @@
               </p>
             </div>
           </div>
-
           <div class="detail-list-item">
             <div class="detail-list-icon">✓</div>
             <div>
@@ -880,7 +691,6 @@
               </p>
             </div>
           </div>
-
           <div class="detail-list-item">
             <div class="detail-list-icon">▦</div>
             <div>
@@ -891,30 +701,87 @@
               </p>
             </div>
           </div>
-
         </div>
-
       </section>
     </div>
   </main>
-
-  <!-- ===================================================
-       HALAMAN TENTANG KOPIHUB
-  ==================================================== -->
-
+  <!-- DETAIL FITUR: SISTEM KASIR -->
+  <main class="detail-page" id="sistem-kasir">
+    <div class="container">
+      <div class="detail-top">
+        <button class="back-button" type="button" data-back-home>← Kembali</button>
+      </div>
+      <div class="detail-hero">
+        <span class="poster-kicker">FITUR DAN LAYANAN KOPIHUB</span>
+        <h1>Sistem Kasir</h1>
+        <p>Sistem kasir digital untuk mendukung aktivitas operasional usaha.</p>
+      </div>
+      <section class="detail-content">
+        <div class="about-block">
+          <h2>Sistem Kasir KopiHub</h2>
+          <p>
+            KopiHub menyediakan sistem kasir untuk membantu aktivitas
+            pencatatan pesanan dan transaksi penjualan di lokasi usaha.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <!-- DETAIL FITUR: LAPORAN PENJUALAN -->
+  <main class="detail-page" id="laporan-penjualan">
+    <div class="container">
+      <div class="detail-top">
+        <button class="back-button" type="button" data-back-home>← Kembali</button>
+      </div>
+      <div class="detail-hero">
+        <span class="poster-kicker">FITUR DAN LAYANAN KOPIHUB</span>
+        <h1>Laporan Penjualan</h1>
+        <p>Pemantauan informasi penjualan melalui laporan digital.</p>
+      </div>
+      <section class="detail-content">
+        <div class="about-block">
+          <h2>Laporan Penjualan KopiHub</h2>
+          <p>
+            KopiHub membantu pemilik usaha memantau informasi penjualan
+            dan perkembangan aktivitas bisnis melalui laporan yang
+            tersedia dalam platform.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <!-- DETAIL BIAYA LAYANAN -->
+  <main class="detail-page" id="biaya-layanan">
+    <div class="container">
+      <div class="detail-top">
+        <button class="back-button" type="button" data-back-home>← Kembali</button>
+      </div>
+      <div class="detail-hero">
+        <span class="poster-kicker">INFORMASI KOPIHUB</span>
+        <h1>Biaya Layanan</h1>
+        <p>Informasi mengenai ketentuan biaya layanan platform KopiHub.</p>
+      </div>
+      <section class="detail-content">
+        <div class="about-block">
+          <h2>Biaya Layanan KopiHub</h2>
+          <p>
+            Bagian ini menyediakan informasi mengenai ketentuan
+            biaya layanan platform yang berlaku bagi pemilik usaha.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <!-- DETAIL TENTANG KOPIHUB: PROFIL -->
   <main class="detail-page" id="profil-kopihub">
     <div class="container">
       <div class="detail-top">
-        <button class="back-button" type="button" data-back-home>
-          ← Kembali
-        </button>
+        <button class="back-button" type="button" data-back-home>← Kembali</button>
       </div>
-
       <div class="detail-hero">
         <h1>Profil KopiHub</h1>
         <p>Mengenal platform digital KopiHub.</p>
       </div>
-
       <section class="detail-content">
         <div class="about-block">
           <h2>Profil KopiHub</h2>
@@ -929,20 +796,16 @@
       </section>
     </div>
   </main>
-
+  <!-- DETAIL TENTANG KOPIHUB: DESKRIPSI -->
   <main class="detail-page" id="deskripsi-kopihub">
     <div class="container">
       <div class="detail-top">
-        <button class="back-button" type="button" data-back-home>
-          ← Kembali
-        </button>
+        <button class="back-button" type="button" data-back-home>← Kembali</button>
       </div>
-
       <div class="detail-hero">
         <h1>Deskripsi Platform</h1>
         <p>Mengenal fungsi dan ekosistem digital KopiHub.</p>
       </div>
-
       <section class="detail-content">
         <div class="about-block">
           <h2>Deskripsi KopiHub</h2>
@@ -981,20 +844,16 @@
       </section>
     </div>
   </main>
-
+  <!-- DETAIL TENTANG KOPIHUB: VISI MISI -->
   <main class="detail-page" id="visi-misi">
     <div class="container">
       <div class="detail-top">
-        <button class="back-button" type="button" data-back-home>
-          ← Kembali
-        </button>
+        <button class="back-button" type="button" data-back-home>← Kembali</button>
       </div>
-
       <div class="detail-hero">
         <h1>Visi dan Misi KopiHub</h1>
         <p>Arah dan tujuan pengembangan platform KopiHub.</p>
       </div>
-
       <section class="detail-content">
         <div class="about-block">
           <h2>Visi</h2>
@@ -1003,9 +862,7 @@
             dan transformasi pengelolaan bisnis kopi.
           </p>
         </div>
-
         <div class="detail-divider"></div>
-
         <div class="about-block">
           <h2>Misi</h2>
           <p>
@@ -1018,125 +875,99 @@
       </section>
     </div>
   </main>
-<!-- GABUNG SEBAGAI MITRA -->
-<section class="partner-section">
-  <h2>Bergabung Bersama KopiHub</h2>
-
-  <p>
-    Kembangkan coffee shop Anda bersama ekosistem KopiHub.
-  </p>
-
-  <a href="akun.html" class="partner-button">
-    Daftar sebagai Mitra
-  </a>
-</section>
+  <!-- DETAIL PUSAT BANTUAN -->
+  <main class="detail-page" id="pusat-bantuan">
+    <div class="container">
+      <div class="detail-top">
+        <button class="back-button" type="button" data-back-home>← Kembali</button>
+      </div>
+      <div class="detail-hero">
+        <span class="poster-kicker">DUKUNGAN KOPIHUB</span>
+        <h1>Pusat Bantuan</h1>
+        <p>Informasi bantuan untuk mengenal dan menggunakan platform KopiHub.</p>
+      </div>
+      <section class="detail-content">
+        <div class="about-block">
+          <h2>Pusat Bantuan KopiHub</h2>
+          <p>
+            Pusat Bantuan merupakan bagian informasi untuk membantu
+            pengguna mengenal platform dan mendapatkan panduan
+            mengenai layanan KopiHub.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
   <!-- FOOTER GLOBAL TETAP -->
   <div data-kopihub-footer id="globalFooter"></div>
-
-  <!-- ===================================================
-       NAVIGASI DAN PERPINDAHAN HALAMAN
-  ==================================================== -->
-
+  <!-- NAVIGASI DAN PERPINDAHAN HALAMAN -->
   <script>
     (function () {
       "use strict";
-
       const menuToggle = document.getElementById("menuToggle");
       const navLinks = document.getElementById("navLinks");
       const menuGroups = document.querySelectorAll("[data-menu-group]");
-
       const homePage = document.getElementById("homePage");
       const detailPages = document.querySelectorAll(".detail-page");
-      const footer = document.getElementById("globalFooter");
-
       function closeMenu() {
         if (!menuToggle || !navLinks) return;
-
         navLinks.classList.remove("open");
         menuToggle.setAttribute("aria-expanded", "false");
         menuToggle.setAttribute("aria-label", "Buka menu");
         menuToggle.textContent = "☰";
       }
-
       function closeSubmenus(exceptGroup) {
         menuGroups.forEach(function (group) {
           if (group === exceptGroup) return;
-
           group.classList.remove("expanded");
-
           const button = group.querySelector(".menu-main");
           if (button) {
             button.setAttribute("aria-expanded", "false");
           }
         });
       }
-
       function showHome(updateHistory) {
         detailPages.forEach(function (page) {
           page.classList.remove("active");
         });
-
         homePage.style.display = "";
-
-        if (footer) {
-          footer.style.display = "";
-        }
-
         document.body.classList.remove("page-detail");
-
         closeMenu();
         closeSubmenus();
-
         if (updateHistory) {
           history.pushState({ page: "home" }, "", "#beranda");
         }
-
         window.scrollTo({
           top: 0,
           behavior: "smooth"
         });
       }
-
       function showPage(pageId, updateHistory) {
         const target = document.getElementById(pageId);
-
         if (!target || !target.classList.contains("detail-page")) {
           return;
         }
-
         homePage.style.display = "none";
-
         detailPages.forEach(function (page) {
           page.classList.remove("active");
         });
-
         target.classList.add("active");
-
-        if (footer) {
-          footer.style.display = "";
-        }
-
         document.body.classList.add("page-detail");
-
         closeMenu();
         closeSubmenus();
-
         if (updateHistory) {
           history.pushState({ page: pageId }, "", "#" + pageId);
         }
-
         window.scrollTo({
           top: 0,
           behavior: "smooth"
         });
       }
-
+      /* BUKA DAN TUTUP HAMBURGER */
       if (menuToggle && navLinks) {
         menuToggle.addEventListener("click", function (event) {
           event.stopPropagation();
-
           const isOpen = navLinks.classList.toggle("open");
-
           menuToggle.setAttribute("aria-expanded", String(isOpen));
           menuToggle.setAttribute(
             "aria-label",
@@ -1144,7 +975,7 @@
           );
           menuToggle.textContent = isOpen ? "×" : "☰";
         });
-
+        /* TUTUP KETIKA KLIK DI LUAR PANEL */
         document.addEventListener("click", function (event) {
           if (
             !navLinks.contains(event.target) &&
@@ -1153,7 +984,7 @@
             closeMenu();
           }
         });
-
+        /* TUTUP DENGAN TOMBOL ESCAPE */
         document.addEventListener("keydown", function (event) {
           if (event.key === "Escape") {
             closeMenu();
@@ -1161,55 +992,41 @@
           }
         });
       }
-
+      /* ACCORDION: SATU KELOMPOK TERBUKA */
       menuGroups.forEach(function (group) {
         const button = group.querySelector(".menu-main");
-
         if (!button) return;
-
         button.addEventListener("click", function () {
           const willExpand = !group.classList.contains("expanded");
-
           closeSubmenus(group);
-
           group.classList.toggle("expanded", willExpand);
           button.setAttribute("aria-expanded", String(willExpand));
         });
       });
-
-      // Navigasi ke halaman detail.
+      /* NAVIGASI HALAMAN DETAIL */
       document.querySelectorAll("[data-page]").forEach(function (link) {
         link.addEventListener("click", function (event) {
           event.preventDefault();
-
           const pageId = link.getAttribute("data-page");
           showPage(pageId, true);
         });
       });
-
-      // Navigasi kembali ke halaman utama.
+      /* KEMBALI KE BERANDA */
       document.querySelectorAll("[data-back-home]").forEach(function (button) {
         button.addEventListener("click", function () {
           showHome(true);
         });
       });
-
-      // Link Beranda dan submenu fitur yang belum memiliki halaman detail.
+      /* LINK BERANDA DAN IDENTITAS KOPIHUB */
       document.querySelectorAll("[data-home-link], #brandHome").forEach(function (link) {
         link.addEventListener("click", function (event) {
-          const href = link.getAttribute("href") || "#beranda";
-
-          if (href.charAt(0) !== "#") return;
-
           event.preventDefault();
           showHome(true);
         });
       });
-
-      // Mendukung tombol kembali browser.
+      /* TOMBOL KEMBALI BROWSER */
       window.addEventListener("popstate", function () {
         const pageId = window.location.hash.replace("#", "");
-
         if (
           pageId &&
           document.getElementById(pageId)?.classList.contains("detail-page")
@@ -1219,10 +1036,8 @@
           showHome(false);
         }
       });
-
-      // Memuat halaman sesuai hash ketika URL dibuka langsung.
+      /* MEMUAT HALAMAN SESUAI URL */
       const initialPage = window.location.hash.replace("#", "");
-
       if (
         initialPage &&
         document.getElementById(initialPage)?.classList.contains("detail-page")
@@ -1231,15 +1046,11 @@
       }
     })();
   </script>
-
   <!-- SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <!-- SCRIPT UTAMA KOPIHUB -->
   <script src="script.js"></script>
-
   <!-- GLOBAL FOOTER LOADER -->
   <script src="/kopihub/js/footer.js"></script>
-
 </body>
 </html>

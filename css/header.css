@@ -1,30 +1,15 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.3.0
+   Versi: 2.4.0
 
-   CAKUPAN GLOBAL:
-   - Dashboard Admin
-   - Dashboard Owner
-   - Dashboard Kasir
-   - Menu Pelanggan
-   - Checkout
-   - Halaman publik
-   - Seluruh submenu dan halaman lainnya
-
-   STANDAR:
-   - Header sticky dan menyatu dengan Safe Area
-   - Tidak ada garis atau celah pemisah
-   - Overscroll iPhone tetap berlatar hijau
-   - Tinggi visual 88px + safe area iPhone
-   - Identitas teks KopiHub
-   - Kopi putih, Hub oranye
-   - Hamburger kanan
-   - Tidak menggunakan Toolbar global
-   - Tidak menggunakan tombol keranjang Header
-   - Navigasi global
-   - Dark mode
-   - Responsif
+   REVISI:
+   - Panel hamburger menjadi dropdown mengikuti index.html
+   - Ukuran maksimal 320px
+   - Tinggi maksimal min(80vh, 680px)
+   - Posisi di bawah header, rata kanan
+   - Mendukung accordion satu kelompok terbuka
+   - Desain item, identitas, warna, dan dark mode dipertahankan
 ========================================================= */
 
 /* =========================================================
@@ -41,8 +26,6 @@ body {
   min-height: 100%;
 }
 
-/* Pastikan latar header dan Safe Area selalu sama */
-
 .kh-global-header,
 .kh-header-bar {
   background: #123B2C !important;
@@ -50,18 +33,12 @@ body {
   box-shadow: none !important;
 }
 
-/* Hindari celah akibat margin atau padding luar */
-
 .kh-global-header {
   margin-top: 0 !important;
-}
-
-/* Pastikan header berada di atas konten */
-
-.kh-global-header {
   isolation: isolate;
   z-index: 1000;
 }
+
 
 /* =========================================================
    1. GLOBAL HEADER WRAPPER
@@ -83,7 +60,6 @@ body {
 
 /* =========================================================
    2. HEADER BAR
-   Tinggi visual 88px + safe area iPhone.
 ========================================================= */
 
 .kh-header-bar {
@@ -91,28 +67,22 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   width: 100%;
   height: calc(
     var(--kh-header-height, 88px) +
     env(safe-area-inset-top, 0px)
   );
-
   min-height: calc(
     var(--kh-header-height, 88px) +
     env(safe-area-inset-top, 0px)
   );
-
   min-width: 0;
   margin: 0;
-
   padding:
     env(safe-area-inset-top, 0px)
     var(--kh-page-gutter, 18px)
     0;
-
   box-sizing: border-box;
-
   background: var(--kh-header-background, #123B2C);
   color: var(--kh-header-text-color, #FFFFFF);
 }
@@ -125,15 +95,12 @@ body {
 .kh-header-identity {
   display: flex;
   align-items: center;
-
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
   max-width: 100%;
-
   margin: 0;
   padding: 0;
-
   overflow: hidden;
 }
 
@@ -146,115 +113,82 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-
   width: 100%;
   min-width: 0;
-
   gap: 3px;
-
   font-family: var(--kh-font-family);
 }
-
 
 .kh-header-identity-line {
   display: flex;
   align-items: center;
-
   width: 100%;
   min-width: 0;
-
   gap: 0;
-
   overflow: hidden;
   white-space: nowrap;
 }
 
-
 .kh-header-wordmark {
   display: inline-flex;
   align-items: center;
-
   flex: 0 0 auto;
-
   font-family: var(--kh-font-family);
   font-size: var(--kh-header-brand-font-size, 20px);
   font-weight: var(--kh-header-brand-font-weight, 700);
   line-height: 1.05;
-
   white-space: nowrap;
 }
-
 
 .kh-header-kopi {
   color: var(--kh-header-text-color, #FFFFFF);
 }
 
-
 .kh-header-hub {
   color: var(--kh-color-accent, #E99A48);
 }
 
-
 .kh-header-separator {
   display: inline-block;
-
   flex: 0 0 auto;
-
   margin: 0 6px;
-
   color: var(--kh-header-text-color, #FFFFFF);
-
   font-family: var(--kh-font-family);
   font-size: 17px;
   font-weight: var(--kh-font-weight-normal, 400);
   line-height: 1;
 }
 
-
 .kh-header-identity-name {
   display: block;
-
   flex: 0 1 auto;
-
   min-width: 0;
   max-width: 100%;
-
   margin: 0;
   padding: 0;
-
   overflow: hidden;
-
   color: var(--kh-header-text-color, #FFFFFF);
-
   font-family: var(--kh-font-family);
   font-size: var(--kh-font-size-xl, 20px);
   font-weight: var(--kh-font-weight-semibold, 600);
   line-height: 1.15;
-
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-
 .kh-header-tagline {
   display: block;
-
   width: 100%;
   min-width: 0;
-
   margin: 0;
   padding: 0;
-
   overflow: hidden;
-
   color: var(--kh-header-text-color, #FFFFFF);
-
   font-family: var(--kh-font-family);
   font-size: var(--kh-font-size-sm, 13px);
   font-weight: var(--kh-font-weight-medium, 500);
   line-height: 1.4;
   letter-spacing: 0.35px;
-
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -262,11 +196,6 @@ body {
 
 /* =========================================================
    5. KOMPATIBILITAS IDENTITAS LAMA
-
-   Header tidak menggunakan:
-   - Logo foto KopiHub
-   - Logo kedai
-   - Foto kedai
 ========================================================= */
 
 .kh-header-shop-name,
@@ -283,12 +212,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-
   flex: 0 0 auto;
-
   width: auto;
   min-width: 0;
-
   margin: 0 0 0 12px;
   padding: 0;
 }
@@ -301,35 +227,24 @@ body {
 .kh-header-menu-button {
   display: grid;
   place-items: center;
-
   flex: 0 0 var(--kh-header-menu-button-size, 36px);
-
   width: var(--kh-header-menu-button-size, 36px);
   height: var(--kh-header-menu-button-size, 36px);
-
   margin: 0;
   padding: 0;
-
   box-sizing: border-box;
-
   border: 0;
   border-radius: 0;
-
   background: transparent;
   color: var(--kh-header-text-color, #FFFFFF);
-
   cursor: pointer;
-
   -webkit-tap-highlight-color: transparent;
 }
 
-
 .kh-header-menu-button svg {
   display: block;
-
   width: var(--kh-header-menu-icon-size, 20px);
   height: var(--kh-header-menu-icon-size, 20px);
-
   stroke: currentColor;
   stroke-width: 2;
 }
@@ -342,39 +257,29 @@ body {
 .kh-header-overlay {
   position: fixed;
   inset: 0;
-
   z-index: var(--kh-z-overlay, 1100);
-
   display: block;
-
   width: 100%;
   height: 100%;
   height: 100dvh;
-
   margin: 0;
   padding: 0;
-
   box-sizing: border-box;
-
   background: var(
     --kh-header-menu-overlay,
     var(--kh-color-overlay, rgba(10, 25, 17, 0.56))
   );
-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-
   transition:
     opacity var(--kh-transition-normal, 0.2s ease),
     visibility var(--kh-transition-normal, 0.2s ease);
 }
 
-
 .kh-header-overlay[hidden] {
   display: none !important;
 }
-
 
 .kh-header-overlay.kh-active {
   opacity: 1;
@@ -384,38 +289,29 @@ body {
 
 
 /* =========================================================
-   9. GLOBAL HEADER MENU
+   9. GLOBAL HEADER MENU — DROPDOWN
+   Mengikuti ukuran panel index.html
 ========================================================= */
 
 .kh-header-menu {
-  position: fixed;
-
-  top: 0;
+  position: absolute;
+  top: calc(100% + 10px);
   right: 0;
-  bottom: 0;
-
+  bottom: auto;
   z-index: calc(var(--kh-z-overlay, 1100) + 1);
 
   display: flex;
   flex-direction: column;
 
-  width: min(
-    var(--kh-header-menu-width, 320px),
-    var(--kh-header-menu-max-width, 88vw)
-  );
-
-  max-width: 100%;
+  width: min(320px, calc(100vw - 36px));
+  max-width: calc(100vw - 36px);
   min-width: 0;
 
-  height: 100%;
-  height: 100dvh;
+  max-height: min(80vh, 680px);
+  max-height: min(80dvh, 680px);
 
   margin: 0;
-
-  padding:
-    env(safe-area-inset-top, 0px)
-    0
-    env(safe-area-inset-bottom, 0px);
+  padding: 9px;
 
   box-sizing: border-box;
 
@@ -432,15 +328,19 @@ body {
     var(--kh-color-text, #26372D)
   );
 
-  box-shadow: var(
-    --kh-shadow-lg,
-    0 12px 32px rgba(18, 59, 44, 0.12)
-  );
+  border: 1px solid rgba(18, 59, 44, 0.13);
+  border-radius: 15px;
 
-  transform: translateX(100%);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+
+  opacity: 0;
   visibility: hidden;
+  pointer-events: none;
+
+  transform: translateY(-6px);
 
   transition:
+    opacity var(--kh-transition-normal, 0.2s ease),
     transform var(--kh-transition-normal, 0.2s ease),
     visibility var(--kh-transition-normal, 0.2s ease);
 
@@ -448,15 +348,15 @@ body {
   overscroll-behavior: contain;
 }
 
-
 .kh-header-menu[hidden] {
   display: none !important;
 }
 
-
 .kh-header-menu.kh-active {
-  transform: translateX(0);
+  opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 
 
@@ -466,16 +366,11 @@ body {
 
 .kh-header-menu-handle {
   display: block;
-
   flex: 0 0 auto;
-
   width: 36px;
   height: 4px;
-
   margin: 12px auto 16px;
-
   border-radius: var(--kh-radius-pill, 999px);
-
   background: var(
     --kh-header-menu-border,
     var(--kh-color-border, #E5E8DF)
@@ -491,49 +386,37 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   flex: 0 0 auto;
-
   min-width: 0;
-
   margin: 0;
-  padding: 0 18px 16px;
-
+  padding: 0 9px 16px;
   gap: 12px;
 }
-
 
 .kh-header-menu-heading > div {
   min-width: 0;
 }
 
-
 .kh-header-menu-eyebrow {
   display: block;
-
   margin: 0 0 5px;
-
   color: var(
     --kh-header-menu-muted,
     var(--kh-color-text-muted, #788278)
   );
-
   font-family: var(--kh-font-family);
   font-size: 11px;
   font-weight: var(--kh-font-weight-semibold, 600);
   letter-spacing: 1px;
 }
 
-
 .kh-header-menu-heading h2 {
   margin: 0;
   padding: 0;
-
   color: var(
     --kh-header-menu-text,
     var(--kh-color-text, #26372D)
   );
-
   font-family: var(--kh-font-family);
   font-size: var(--kh-header-menu-title-size, 18px);
   font-weight: var(--kh-font-weight-semibold, 600);
@@ -548,39 +431,27 @@ body {
 .kh-header-close-button {
   display: grid;
   place-items: center;
-
   flex: 0 0 36px;
-
   width: 36px;
   height: 36px;
-
   margin: 0;
   padding: 0;
-
   box-sizing: border-box;
-
   border: 0;
   border-radius: 10px;
-
   background: var(--kh-color-background, #FAF9F5);
-
   color: var(
     --kh-header-menu-text,
     var(--kh-color-text, #26372D)
   );
-
   cursor: pointer;
-
   -webkit-tap-highlight-color: transparent;
 }
 
-
 .kh-header-close-button svg {
   display: block;
-
   width: 20px;
   height: 20px;
-
   stroke: currentColor;
   stroke-width: 2;
 }
@@ -593,17 +464,12 @@ body {
 .kh-header-menu-list {
   display: flex;
   flex-direction: column;
-
   flex: 1 1 auto;
-
   width: 100%;
   min-width: 0;
-
   margin: 0;
-  padding: 8px 12px;
-
+  padding: 8px 0;
   box-sizing: border-box;
-
   gap: var(--kh-header-menu-list-gap, 8px);
 }
 
@@ -615,49 +481,34 @@ body {
 .kh-header-menu-item {
   display: flex;
   align-items: center;
-
   width: 100%;
   min-width: 0;
-
   margin: 0;
-
   padding: var(--kh-header-menu-item-padding, 12px);
-
   box-sizing: border-box;
-
   gap: var(--kh-header-menu-item-gap, 12px);
-
   border: 0;
-
   border-radius: var(--kh-header-menu-item-radius, 12px);
-
   background: var(
     --kh-header-menu-item-background,
     var(--kh-color-surface, #FFFFFF)
   );
-
   color: var(
     --kh-header-menu-text,
     var(--kh-color-text, #26372D)
   );
-
   font-family: var(--kh-font-family);
   font-size: var(--kh-font-size-sm, 13px);
   font-weight: var(--kh-font-weight-medium, 500);
   line-height: 1.4;
-
   text-align: left;
   text-decoration: none;
-
   cursor: pointer;
-
   -webkit-tap-highlight-color: transparent;
-
   transition:
     background-color var(--kh-transition-fast, 0.15s ease),
     color var(--kh-transition-fast, 0.15s ease);
 }
-
 
 .kh-header-menu-item:hover,
 .kh-header-menu-item:focus-visible {
@@ -667,7 +518,6 @@ body {
   );
 }
 
-
 .kh-header-menu-item:active,
 .kh-header-menu-item.kh-active,
 .kh-header-menu-item[aria-current="page"] {
@@ -676,7 +526,6 @@ body {
     var(--kh-color-surface-muted, #EDF2E9)
   );
 }
-
 
 .kh-header-menu-item:disabled,
 .kh-header-menu-item.kh-menu-disabled {
@@ -690,25 +539,18 @@ body {
 .kh-header-menu-item-icon {
   display: grid;
   place-items: center;
-
   flex: 0 0 var(--kh-header-menu-icon-size, 40px);
-
   width: var(--kh-header-menu-icon-size, 40px);
   height: var(--kh-header-menu-icon-size, 40px);
-
   border-radius: var(--kh-header-menu-icon-radius, 12px);
-
   color: var(--kh-color-primary-light, #24543E);
   background: var(--kh-color-surface-muted, #EDF2E9);
 }
 
-
 .kh-header-menu-item-icon svg {
   display: block;
-
   width: 20px;
   height: 20px;
-
   stroke: currentColor;
 }
 
@@ -718,48 +560,35 @@ body {
 .kh-header-menu-item-content {
   display: flex;
   flex: 1 1 auto;
-
   flex-direction: column;
   justify-content: center;
-
   gap: 4px;
-
   min-width: 0;
 }
 
-
 .kh-header-menu-item-label {
   display: block;
-
   min-width: 0;
-
   color: var(
     --kh-header-menu-text,
     var(--kh-color-text, #26372D)
   );
-
   font-size: var(--kh-font-size-md, 14px);
   font-weight: var(--kh-font-weight-semibold, 600);
   line-height: var(--kh-line-height-tight, 1.2);
-
   overflow-wrap: anywhere;
 }
 
-
 .kh-header-menu-item-description {
   display: block;
-
   min-width: 0;
-
   color: var(
     --kh-header-menu-muted,
     var(--kh-color-text-muted, #788278)
   );
-
   font-size: var(--kh-header-menu-description-size, 11px);
   font-weight: var(--kh-font-weight-normal, 400);
   line-height: var(--kh-line-height-normal, 1.5);
-
   overflow-wrap: anywhere;
 }
 
@@ -769,59 +598,155 @@ body {
 .kh-header-menu-item-arrow {
   display: grid;
   place-items: center;
-
   flex: 0 0 18px;
-
   width: 18px;
   height: 18px;
-
   color: var(--kh-color-text-muted, #788278);
 }
 
-
 .kh-header-menu-item-arrow svg {
   display: block;
-
   width: 18px;
   height: 18px;
-
   stroke: currentColor;
 }
 
 
 /* =========================================================
-   15. MENU FOOTER
+   15. ACCORDION GROUP
+========================================================= */
+
+.kh-header-menu-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 0;
+}
+
+.kh-header-menu-group-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 13px 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 12px;
+  background: var(
+    --kh-header-menu-item-background,
+    var(--kh-color-surface, #FFFFFF)
+  );
+  color: var(
+    --kh-header-menu-text,
+    var(--kh-color-text, #26372D)
+  );
+  font-family: var(--kh-font-family);
+  font-size: var(--kh-font-size-md, 14px);
+  font-weight: var(--kh-font-weight-semibold, 600);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kh-header-menu-group-button:hover,
+.kh-header-menu-group-button:focus-visible {
+  background: var(
+    --kh-header-menu-item-hover,
+    var(--kh-color-surface-hover, #F5F6F2)
+  );
+}
+
+.kh-header-menu-group-button[aria-expanded="true"] {
+  background: var(
+    --kh-header-menu-item-active,
+    var(--kh-color-surface-muted, #EDF2E9)
+  );
+}
+
+.kh-header-menu-group-title {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kh-header-menu-group-arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  color: var(--kh-color-text-muted, #788278);
+}
+
+.kh-header-menu-group-arrow svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+.kh-header-submenu {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 0 5px 12px;
+  box-sizing: border-box;
+  gap: 5px;
+}
+
+.kh-header-submenu[hidden] {
+  display: none !important;
+}
+
+.kh-header-submenu .kh-header-menu-item {
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.kh-header-submenu .kh-header-menu-item-icon {
+  flex-basis: 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.kh-header-submenu .kh-header-menu-item-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+
+/* =========================================================
+   16. MENU FOOTER
 ========================================================= */
 
 .kh-header-menu-footer {
   display: block;
-
   flex: 0 0 auto;
-
   margin: 0;
-  padding: 18px;
-
+  padding: 18px 9px 9px;
   border-top: 1px solid var(
     --kh-header-menu-border,
     var(--kh-color-border, #E5E8DF)
   );
-
   color: var(
     --kh-header-menu-muted,
     var(--kh-color-text-muted, #788278)
   );
-
   font-family: var(--kh-font-family);
   font-size: 11px;
   font-weight: var(--kh-font-weight-medium, 500);
   letter-spacing: 0.6px;
-
   text-align: center;
 }
 
 
 /* =========================================================
-   16. MENU OPEN — BODY
+   17. MENU OPEN — BODY
 ========================================================= */
 
 body.kh-header-menu-open {
@@ -831,7 +756,7 @@ body.kh-header-menu-open {
 
 
 /* =========================================================
-   17. DARK MODE
+   18. DARK MODE
 ========================================================= */
 
 html[data-theme="dark"] .kh-global-header,
@@ -839,13 +764,11 @@ body.dark-mode .kh-global-header {
   background: var(--kh-header-background, #123B2C);
 }
 
-
 html[data-theme="dark"] .kh-header-bar,
 body.dark-mode .kh-header-bar {
   background: var(--kh-header-background, #123B2C);
   color: var(--kh-header-text-color, #FFFFFF);
 }
-
 
 html[data-theme="dark"] .kh-header-menu,
 body.dark-mode .kh-header-menu {
@@ -853,18 +776,15 @@ body.dark-mode .kh-header-menu {
   color: var(--kh-header-menu-text, #F1F4EF);
 }
 
-
 html[data-theme="dark"] .kh-header-menu-heading h2,
 body.dark-mode .kh-header-menu-heading h2 {
   color: var(--kh-header-menu-text, #F1F4EF);
 }
 
-
 html[data-theme="dark"] .kh-header-menu-eyebrow,
 body.dark-mode .kh-header-menu-eyebrow {
   color: var(--kh-header-menu-muted, #89968D);
 }
-
 
 html[data-theme="dark"] .kh-header-close-button,
 body.dark-mode .kh-header-close-button {
@@ -872,31 +792,35 @@ body.dark-mode .kh-header-close-button {
   color: var(--kh-header-menu-text, #F1F4EF);
 }
 
-
 html[data-theme="dark"] .kh-header-menu-item,
-body.dark-mode .kh-header-menu-item {
+body.dark-mode .kh-header-menu-item,
+html[data-theme="dark"] .kh-header-menu-group-button,
+body.dark-mode .kh-header-menu-group-button {
   background: var(--kh-header-menu-item-background, #17231C);
   color: var(--kh-header-menu-text, #F1F4EF);
 }
 
-
 html[data-theme="dark"] .kh-header-menu-item:hover,
 html[data-theme="dark"] .kh-header-menu-item:focus-visible,
 body.dark-mode .kh-header-menu-item:hover,
-body.dark-mode .kh-header-menu-item:focus-visible {
+body.dark-mode .kh-header-menu-item:focus-visible,
+html[data-theme="dark"] .kh-header-menu-group-button:hover,
+html[data-theme="dark"] .kh-header-menu-group-button:focus-visible,
+body.dark-mode .kh-header-menu-group-button:hover,
+body.dark-mode .kh-header-menu-group-button:focus-visible {
   background: var(--kh-header-menu-item-hover, #2B3D31);
 }
-
 
 html[data-theme="dark"] .kh-header-menu-item:active,
 html[data-theme="dark"] .kh-header-menu-item.kh-active,
 html[data-theme="dark"] .kh-header-menu-item[aria-current="page"],
 body.dark-mode .kh-header-menu-item:active,
 body.dark-mode .kh-header-menu-item.kh-active,
-body.dark-mode .kh-header-menu-item[aria-current="page"] {
+body.dark-mode .kh-header-menu-item[aria-current="page"],
+html[data-theme="dark"] .kh-header-menu-group-button[aria-expanded="true"],
+body.dark-mode .kh-header-menu-group-button[aria-expanded="true"] {
   background: var(--kh-header-menu-item-active, #26372C);
 }
-
 
 html[data-theme="dark"] .kh-header-menu-item-icon,
 body.dark-mode .kh-header-menu-item-icon {
@@ -904,30 +828,27 @@ body.dark-mode .kh-header-menu-item-icon {
   color: var(--kh-color-text, #F1F4EF);
 }
 
-
 html[data-theme="dark"] .kh-header-menu-item-label,
 body.dark-mode .kh-header-menu-item-label {
   color: var(--kh-header-menu-text, #F1F4EF);
 }
-
 
 html[data-theme="dark"] .kh-header-menu-item-description,
 body.dark-mode .kh-header-menu-item-description {
   color: var(--kh-header-menu-muted, #89968D);
 }
 
-
 html[data-theme="dark"] .kh-header-menu-item-arrow,
-body.dark-mode .kh-header-menu-item-arrow {
+body.dark-mode .kh-header-menu-item-arrow,
+html[data-theme="dark"] .kh-header-menu-group-arrow,
+body.dark-mode .kh-header-menu-group-arrow {
   color: var(--kh-header-menu-muted, #89968D);
 }
-
 
 html[data-theme="dark"] .kh-header-menu-handle,
 body.dark-mode .kh-header-menu-handle {
   background: var(--kh-header-menu-border, #304238);
 }
-
 
 html[data-theme="dark"] .kh-header-menu-footer,
 body.dark-mode .kh-header-menu-footer {
@@ -937,22 +858,22 @@ body.dark-mode .kh-header-menu-footer {
 
 
 /* =========================================================
-   18. ACCESSIBILITY — FOCUS
+   19. ACCESSIBILITY — FOCUS
 ========================================================= */
 
 .kh-header-menu-button:focus-visible,
-.kh-header-close-button:focus-visible {
+.kh-header-close-button:focus-visible,
+.kh-header-menu-group-button:focus-visible {
   outline: 2px solid var(--kh-focus-color, #E99A48);
   outline-offset: 3px;
 }
 
 
 /* =========================================================
-   19. RESPONSIVE — IPHONE & MOBILE
+   20. RESPONSIVE — IPHONE & MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
-
   .kh-header-bar {
     padding-right: var(--kh-page-gutter, 18px);
     padding-left: var(--kh-page-gutter, 18px);
@@ -984,20 +905,20 @@ body.dark-mode .kh-header-menu-footer {
   }
 
   .kh-header-menu {
-    width: min(
-      var(--kh-header-menu-width, 320px),
-      var(--kh-header-menu-max-width, 88vw)
-    );
+    right: 0;
+    width: min(320px, calc(100vw - 36px));
+    max-width: calc(100vw - 36px);
+    max-height: min(80vh, 680px);
+    max-height: min(80dvh, 680px);
   }
 }
 
 
 /* =========================================================
-   20. RESPONSIVE — LAYAR SANGAT KECIL
+   21. RESPONSIVE — LAYAR SANGAT KECIL
 ========================================================= */
 
 @media (max-width: 360px) {
-
   .kh-header-bar {
     padding-right: 14px;
     padding-left: 14px;
@@ -1022,11 +943,10 @@ body.dark-mode .kh-header-menu-footer {
 
 
 /* =========================================================
-   21. REDUCED MOTION
+   22. REDUCED MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-
   .kh-header-overlay,
   .kh-header-menu {
     transition-duration: 0.01ms !important;
@@ -1036,24 +956,5 @@ body.dark-mode .kh-header-menu-footer {
 
 /* =========================================================
    SELESAI
-   KOPIHUB GLOBAL HEADER v2.2.0
-
-   STANDAR GLOBAL:
-   - Header sticky
-   - Header 88px + safe area
-   - Identitas teks KopiHub
-   - Kopi putih, Hub oranye
-   - Header hijau
-   - Hamburger kanan
-   - Menu navigasi global
-   - Overlay
-   - Dark mode
-   - Responsif
-
-   TIDAK ADA:
-   - Toolbar global
-   - Judul Toolbar
-   - Tombol Kembali Toolbar
-   - Tombol keranjang Toolbar
-   - Logo kedai di Header
+   KOPIHUB GLOBAL HEADER v2.4.0
 ========================================================= */

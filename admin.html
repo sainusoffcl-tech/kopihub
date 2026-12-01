@@ -6369,75 +6369,132 @@ async function issueCommissionInvoice(invoiceId) {
     if (button) button.disabled = false;
   }
 }
-    async function renderCommissionPayments(rows) {
-      const container =
-        document.getElementById("commission-payment-list");
+    
+async function renderCommissionPayments(rows) {
+  const container = document.getElementById("commission-payment-list");
 
-      if (!container) return;
+  if (!container) return;
 
-      if (!rows || !rows.length) {
-        container.innerHTML =
-          '<p class="empty-state">Tidak ada pembayaran yang menunggu verifikasi.</p>';
+  if (!rows || !rows.length) {
+    container.innerHTML =
+      '<p class="empty-state">Tidak ada pembayaran yang menunggu verifikasi.</p>';
+    return;
+  }
 
-        return;
+  const paymentCards = await Promise.all(
+    rows.map(async payment => {
+      let proofUrl = "";
+      let proofType = "";
+
+      if (payment.proof_path) {
+        const {
+          data: signedData,
+          error: signedError
+        } = await client.storage
+          .from("kh-invoice-proofs")
+          .createSignedUrl(payment.proof_path, 300);
+
+        if (!signedError && signedData?.signedUrl) {
+          proofUrl = signedData.signedUrl;
+
+          const extension = payment.proof_path
+            .split(".")
+            .pop()
+            .toLowerCase();
+
+          proofType = extension === "pdf" ? "pdf" : "image";
+        }
       }
 
-      const paymentCards = await Promise.all(
-        rows.map(async payment => {
-          let proofUrl = "";
+      let proofContent = "";
 
-          if (payment.proof_path) {
-            const {
-              data: signedData,
-              error: signedError
-            } = await client.storage
-              .from("kh-invoice-proofs")
-              .createSignedUrl(
-                payment.proof_path,
-                300
-              );
+      if (proofUrl && proofType === "image") {
+        proofContent = `
+          <div class="commission-proof-preview">
+            <small>Bukti Pembayaran:</small>
+            <a
+              href="${commissionEscape(proofUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Perbesar bukti pembayaran"
+            >
+              <img
+                src="${commissionEscape(proofUrl)}"
+                alt="Bukti pembayaran ${commissionEscape(payment.invoice_number || "")}"
+                loading="lazy"
+                style="
+                  display:block;
+                  width:100%;
+                  max-width:320px;
+                  max-height:320px;
+                  object-fit:contain;
+                  margin-top:10px;
+                  border:1px solid #E5E8DF;
+                  border-radius:12px;
+                  background:#FAF9F5;
+                  cursor:zoom-in;
+                "
+              >
+            </a>
+            <small>Ketuk foto untuk memperbesar.</small>
+          </div>
+        `;
+      } else if (proofUrl && proofType === "pdf") {
+        proofContent = `
+          <div class="commission-proof-preview">
+            <small>Bukti Pembayaran:</small>
+            <p>
+              <a
+                href="${commissionEscape(proofUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Buka dokumen PDF</a>
+            </p>
+          </div>
+        `;
+      } else {
+        proofContent = `
+          <small>Bukti pembayaran tidak dapat dibuka.</small>
+        `;
+      }
 
-            if (
-              !signedError &&
-              signedData?.signedUrl
-            ) {
-              proofUrl = signedData.signedUrl;
-            }
-          }
+      return `
+        <div class="commission-record commission-payment-record">
+          <div class="commission-record-main">
+            <strong>${commissionEscape(payment.invoice_number || "Invoice")}</strong>
+            <small>${commissionEscape(payment.shop_name || "Kedai")}</small>
+            <small>Jumlah pembayaran: ${commissionRupiah(payment.payment_amount)}</small>
+            <small>Dikirim: ${commissionDate(payment.submitted_at)}</small>
+            <small>Status: ${commissionEscape(commissionStatus(payment.payment_status))}</small>
 
-          return `
-            <div class="commission-record commission-payment-record">
-              <div class="commission-record-main">
-                <strong>${commissionEscape(payment.invoice_number || "Invoice")}</strong>
-                <small>${commissionEscape(payment.shop_name || "Kedai")}</small>
-                <small>Jumlah pembayaran: ${commissionRupiah(payment.payment_amount)}</small>
-                <small>Dikirim: ${commissionDate(payment.submitted_at)}</small>
-                <small>Status: ${commissionEscape(commissionStatus(payment.payment_status))}</small>
-                ${
-                  proofUrl
-                    ? `<a href="${commissionEscape(proofUrl)}" target="_blank" rel="noopener noreferrer">Lihat bukti pembayaran</a>`
-                    : '<small>Bukti pembayaran tidak dapat dibuka.</small>'
-                }
-              </div>
-              <div class="commission-record-actions">
-                <button type="button"
-                  class="commission-approve-btn"
-                  data-payment-id="${commissionEscape(payment.payment_id)}">
-                  Setujui
-                </button>
-                <button type="button"
-                  class="commission-reject-btn"
-                  data-payment-id="${commissionEscape(payment.payment_id)}">
-                  Tolak
-                </button>
-              </div>
-            </div>
-          `;
-        })
-      );
+            ${proofContent}
+          </div>
 
-      container.innerHTML = paymentCards.join("");
-    }
+          <div class="commission-record-actions">
+            <button
+              type="button"
+              class="commission-approve-btn"
+              data-payment-id="${commissionEscape(payment.payment_id)}"
+            >
+              Setujui
+            </button>
+
+            <button
+              type="button"
+              class="commission-reject-btn"
+              data-payment-id="${commissionEscape(payment.payment_id)}"
+            >
+              Tolak
+            </button>
+          </div>
+        </div>
+      `;
+    })
+  );
+
+  container.innerHTML = paymentCards.join("");
+}
+
   
 
 /* =========================================

@@ -3521,6 +3521,83 @@ main,
             </div>
           </div>
 
+<!-- REKENING PEMBAYARAN PLATFORM -->
+<div class="settings-card" id="platform-bank-accounts-card">
+  <div style="margin-bottom:16px;">
+    <h3>Rekening Pembayaran</h3>
+    <p class="muted">
+      Kelola rekening resmi KopiHub untuk pembayaran tagihan Biaya Layanan oleh kedai mitra.
+    </p>
+  </div>
+
+  <div id="platform-bank-account-message"
+       role="status"
+       style="display:none;margin-bottom:14px;padding:12px;border-radius:10px;">
+  </div>
+
+  <form id="platform-bank-account-form">
+    <input type="hidden" id="platform-bank-account-id">
+
+    <div style="margin-bottom:12px;">
+      <label for="platform-bank-name">Nama Bank</label>
+      <input
+        type="text"
+        id="platform-bank-name"
+        placeholder="Contoh: Bank BCA"
+        required
+        maxlength="100"
+        style="width:100%;"
+      >
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label for="platform-bank-number">Nomor Rekening</label>
+      <input
+        type="text"
+        id="platform-bank-number"
+        placeholder="Masukkan nomor rekening"
+        required
+        maxlength="50"
+        inputmode="numeric"
+        style="width:100%;"
+      >
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label for="platform-bank-holder">Nama Pemilik Rekening</label>
+      <input
+        type="text"
+        id="platform-bank-holder"
+        placeholder="Nama sesuai rekening bank"
+        required
+        maxlength="150"
+        style="width:100%;"
+      >
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="submit" id="platform-bank-save-button">
+        Simpan Rekening
+      </button>
+
+      <button
+        type="button"
+        id="platform-bank-cancel-edit"
+        hidden
+      >
+        Batal Edit
+      </button>
+    </div>
+  </form>
+
+  <div style="margin-top:24px;">
+    <h4>Daftar Rekening</h4>
+    <div id="platform-bank-account-list">
+      <p class="muted">Memuat data rekening...</p>
+    </div>
+  </div>
+</div>
+
           <!-- LOGO RESMI KOPIHUB -->
           <div class="settings-card platform-logo-card">
 
@@ -4131,10 +4208,10 @@ function showPage(page) {
   /* PENGATURAN PLATFORM */
 
   if (page === "settings") {
-    loadPlatformSettings();
-    loadPlatformLogo();
-  }
-
+  loadPlatformSettings();
+  loadPlatformLogo();
+  loadPlatformBankAccounts();
+}
   /* TRANSAKSI PLATFORM */
 
   if (page === "platformTransactions") {
@@ -4778,6 +4855,309 @@ document
     "click",
     showDashboardShopList
   );
+
+  
+// =====================================================
+// REKENING PEMBAYARAN PLATFORM
+// =====================================================
+
+function escapeBankHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function showPlatformBankMessage(message, success = true) {
+  const el = document.getElementById("platform-bank-account-message");
+  if (!el) return;
+
+  el.textContent = message;
+  el.style.display = "block";
+  el.style.background = success ? "#E8F4EC" : "#FCEAEA";
+  el.style.color = success ? "#24543E" : "#A12B2B";
+}
+
+function resetPlatformBankForm() {
+  document.getElementById("platform-bank-account-form").reset();
+  document.getElementById("platform-bank-account-id").value = "";
+  document.getElementById("platform-bank-save-button").textContent =
+    "Simpan Rekening";
+  document.getElementById("platform-bank-cancel-edit").hidden = true;
+}
+
+async function loadPlatformBankAccounts() {
+  const list = document.getElementById("platform-bank-account-list");
+  if (!list) return;
+
+  list.innerHTML = '<p class="muted">Memuat data rekening...</p>';
+
+  const { data, error } = await client
+    .from("kh_platform_bank_accounts")
+    .select("id, bank_name, account_number, account_holder, is_active")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Gagal memuat rekening: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.innerHTML =
+      '<p class="muted">Belum ada rekening pembayaran yang ditambahkan.</p>';
+    return;
+  }
+
+  list.innerHTML = data.map(account => {
+    const id = escapeBankHTML(account.id);
+    const bank = escapeBankHTML(account.bank_name);
+    const number = escapeBankHTML(account.account_number);
+    const holder = escapeBankHTML(account.account_holder);
+
+    const active = account.is_active;
+
+    return `
+      <div style="
+        border:1px solid #E5E8DF;
+        border-radius:12px;
+        padding:14px;
+        margin-bottom:12px;
+        background:#FAF9F5;
+      ">
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:8px;
+          flex-wrap:wrap;
+          margin-bottom:12px;
+        ">
+          <strong>${bank}</strong>
+          <span style="
+            padding:5px 10px;
+            border-radius:20px;
+            font-size:12px;
+            font-weight:600;
+            background:${active ? "#E8F4EC" : "#EEEEEA"};
+            color:${active ? "#24543E" : "#788278"};
+          ">
+            ${active ? "Aktif" : "Nonaktif"}
+          </span>
+        </div>
+
+        <div style="margin-bottom:6px;">
+          <span class="muted">Nomor Rekening</span><br>
+          <strong>${number}</strong>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <span class="muted">Nama Pemilik</span><br>
+          <strong>${holder}</strong>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button
+            type="button"
+            data-bank-action="edit"
+            data-bank-id="${id}"
+          >Edit</button>
+
+          ${
+            active
+              ? `<button
+                   type="button"
+                   data-bank-action="deactivate"
+                   data-bank-id="${id}"
+                 >Nonaktifkan</button>`
+              : `<button
+                   type="button"
+                   data-bank-action="activate"
+                   data-bank-id="${id}"
+                 >Aktifkan</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+}
+
+// TAMBAH DAN EDIT REKENING
+document.getElementById("platform-bank-account-form")
+  ?.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById(
+      "platform-bank-account-id"
+    ).value;
+
+    const bankName = document.getElementById(
+      "platform-bank-name"
+    ).value.trim();
+
+    const accountNumber = document.getElementById(
+      "platform-bank-number"
+    ).value.trim();
+
+    const accountHolder = document.getElementById(
+      "platform-bank-holder"
+    ).value.trim();
+
+    const button = document.getElementById(
+      "platform-bank-save-button"
+    );
+
+    if (!bankName || !accountNumber || !accountHolder) {
+      showPlatformBankMessage("Semua informasi rekening wajib diisi.", false);
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Menyimpan...";
+
+    let result;
+
+    if (id) {
+      result = await client.rpc("kh_admin_update_bank_account", {
+        p_id: id,
+        p_bank_name: bankName,
+        p_account_number: accountNumber,
+        p_account_holder: accountHolder
+      });
+    } else {
+      result = await client.rpc("kh_admin_add_bank_account", {
+        p_bank_name: bankName,
+        p_account_number: accountNumber,
+        p_account_holder: accountHolder
+      });
+    }
+
+    button.disabled = false;
+    button.textContent = id ? "Simpan Perubahan" : "Simpan Rekening";
+
+    if (result.error) {
+      showPlatformBankMessage(
+        "Gagal menyimpan rekening: " + result.error.message,
+        false
+      );
+      return;
+    }
+
+    showPlatformBankMessage(
+      id ? "Informasi rekening berhasil diperbarui." :
+           "Rekening berhasil ditambahkan."
+    );
+
+    resetPlatformBankForm();
+    await loadPlatformBankAccounts();
+  });
+
+// BATAL EDIT
+document.getElementById("platform-bank-cancel-edit")
+  ?.addEventListener("click", resetPlatformBankForm);
+
+// TOMBOL EDIT, AKTIFKAN, NONAKTIFKAN
+document.getElementById("platform-bank-account-list")
+  ?.addEventListener("click", async function(event) {
+    const button = event.target.closest("button[data-bank-action]");
+    if (!button) return;
+
+    const action = button.dataset.bankAction;
+    const id = button.dataset.bankId;
+
+    const { data, error } = await client
+      .from("kh_platform_bank_accounts")
+      .select("id, bank_name, account_number, account_holder, is_active")
+      .eq("id", id)
+      .single();
+
+    if (error || !data) {
+      showPlatformBankMessage("Data rekening tidak ditemukan.", false);
+      return;
+    }
+
+    if (action === "edit") {
+      document.getElementById("platform-bank-account-id").value = data.id;
+      document.getElementById("platform-bank-name").value = data.bank_name;
+      document.getElementById("platform-bank-number").value =
+        data.account_number;
+      document.getElementById("platform-bank-holder").value =
+        data.account_holder;
+
+      document.getElementById("platform-bank-save-button").textContent =
+        "Simpan Perubahan";
+
+      document.getElementById("platform-bank-cancel-edit").hidden = false;
+
+      document.getElementById("platform-bank-accounts-card")
+        .scrollIntoView({ behavior: "smooth", block: "start" });
+
+      return;
+    }
+
+    if (action === "activate") {
+      const confirmed = confirm(
+        "Aktifkan rekening ini? Rekening aktif sebelumnya akan dinonaktifkan."
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+
+      const result = await client.rpc(
+        "kh_admin_activate_bank_account",
+        { p_id: id }
+      );
+
+      button.disabled = false;
+
+      if (result.error) {
+        showPlatformBankMessage(
+          "Gagal mengaktifkan rekening: " + result.error.message,
+          false
+        );
+        return;
+      }
+
+      showPlatformBankMessage("Rekening berhasil diaktifkan.");
+      await loadPlatformBankAccounts();
+      return;
+    }
+
+    if (action === "deactivate") {
+      const confirmed = confirm(
+        "Nonaktifkan rekening ini?"
+      );
+
+      if (!confirmed) return;
+
+      button.disabled = true;
+
+      const result = await client.rpc(
+        "kh_admin_deactivate_bank_account",
+        { p_id: id }
+      );
+
+      button.disabled = false;
+
+      if (result.error) {
+        showPlatformBankMessage(
+          "Gagal menonaktifkan rekening: " + result.error.message,
+          false
+        );
+        return;
+      }
+
+      showPlatformBankMessage("Rekening berhasil dinonaktifkan.");
+      await loadPlatformBankAccounts();
+    }
+  });
 
 /* =========================================
    VERIFIKASI ADMIN

@@ -3100,8 +3100,18 @@ const ordersSection =
 const applicationsSection =
   document.getElementById("applications-section");
 
+
 const commissionSection =
   document.getElementById("commission-section");
+
+const commissionInvoicesSection =
+  document.getElementById("commission-invoices-section");
+
+const commissionVerificationSection =
+  document.getElementById("commission-verification-section");
+
+const commissionPaymentHistorySection =
+  document.getElementById("commission-payment-history-section");
 
 const platformTransactionsSection =
   document.getElementById("platform-transactions-section");
@@ -3162,7 +3172,12 @@ const pageTitles = {
   shops: "Kedai Mitra",
   orders: "Pesanan Platform",
   applications: "Pendaftaran Mitra",
-  commission: "Komisi & Pendapatan",
+
+  commission: "Ringkasan Komisi",
+  "commission-invoices": "Tagihan Mitra KopiHub",
+  "commission-verification": "Verifikasi Pembayaran",
+  "commission-payment-history": "Riwayat Pembayaran Tagihan Mitra",
+
   platformTransactions: "Transaksi Platform",
   users: "Pengguna & Akses",
   settings: "Pengaturan Platform"
@@ -3191,7 +3206,12 @@ function showPage(page) {
     shops: shopsSection,
     orders: ordersSection,
     applications: applicationsSection,
+
     commission: commissionSection,
+    "commission-invoices": commissionInvoicesSection,
+    "commission-verification": commissionVerificationSection,
+    "commission-payment-history": commissionPaymentHistorySection,
+
     platformTransactions: platformTransactionsSection,
     users: usersSection,
     settings: settingsSection
@@ -3226,39 +3246,88 @@ function showPage(page) {
     contentScroll.scrollTop = 0;
   }
 
+  /* RINGKASAN PLATFORM */
+
   if (page === "dashboard") {
     showDashboardShopList();
     loadDashboardShops();
   }
 
+  /* KEDAI MITRA */
+
   if (page === "shops") {
     loadPartnerShops();
   }
+
+  /* PESANAN PLATFORM */
 
   if (page === "orders") {
     loadOrders();
   }
 
+  /* PENDAFTARAN MITRA */
+
   if (page === "applications") {
     loadApplications();
   }
 
-  if (page === "commission") {
+  /* =====================================
+     KOMISI KOPIHUB
+  ===================================== */
+
+  if (
+    page === "commission" ||
+    page === "commission-invoices" ||
+    page === "commission-verification"
+  ) {
     loadCommissionData();
   }
+
+  /* RIWAYAT PEMBAYARAN TAGIHAN MITRA */
+
+  if (page === "commission-payment-history") {
+
+    if (
+      typeof loadCommissionPaymentHistory === "function"
+    ) {
+      loadCommissionPaymentHistory();
+
+    } else {
+
+      const message =
+        document.getElementById(
+          "commission-payment-history-message"
+        );
+
+      if (message) {
+        message.textContent =
+          "Data riwayat pembayaran belum dapat dimuat.";
+      }
+
+      console.warn(
+        "loadCommissionPaymentHistory() belum tersedia."
+      );
+    }
+  }
+
+  /* PENGATURAN PLATFORM */
 
   if (page === "settings") {
     loadPlatformSettings();
     loadPlatformLogo();
   }
 
+  /* TRANSAKSI PLATFORM */
+
   if (page === "platformTransactions") {
+
     if (
       typeof loadPlatformTransactions === "function"
     ) {
       loadPlatformTransactions();
 
     } else {
+
       const message =
         document.getElementById("pt-transactions-message") ||
         document.getElementById("platform-transactions-message");
@@ -3274,11 +3343,15 @@ function showPage(page) {
     }
   }
 
-  /* TAMBAHAN: MEMUAT DATA PENGGUNA */
+  /* PENGGUNA & AKSES */
+
   if (page === "users") {
+
     if (typeof loadUsers === "function") {
       loadUsers();
+
     } else {
+
       const message =
         document.getElementById("users-message");
 

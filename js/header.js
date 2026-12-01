@@ -1,22 +1,24 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.5.2
+   Versi: 2.5.3
 
    TERINTEGRASI DENGAN:
    - js/navigation.js v1.2.0
-   - components/header.html v1.4.0
+   - components/header.html v1.5.0
    - css/header.css v2.4.0
    - css/design-system.css v1.9.0
 
-   REVISI:
-   - Kedai Mitra dan Pendaftaran Mitra dipindahkan
-     ke dalam Pengguna & Akses
-   - Menu Manajemen Mitra dihapus
-   - Accordion satu kelompok terbuka pada satu waktu
-   - Komisi KopiHub memiliki lima submenu terpisah
-   - Menambahkan Pendapatan Platform
-   - Seluruh aksi navigasi lama dipertahankan
+   REVISI v2.5.3:
+   - Pengaturan Platform menjadi kelompok accordion
+   - Menambahkan empat submenu Pengaturan Platform:
+     1. Biaya Layanan
+     2. Rekening Pembayaran
+     3. Logo Resmi KopiHub
+     4. Informasi Resmi Platform
+   - Setiap submenu memiliki tujuan navigasi tersendiri
+   - Mempertahankan accordion satu kelompok terbuka
+   - Mempertahankan seluruh navigasi dan aksi sebelumnya
 
    TIDAK MENGUBAH:
    - Autentikasi
@@ -29,7 +31,7 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.5.2";
+  const HEADER_VERSION = "2.5.3";
   const CSS_VERSION = "2.4.0";
 
   const BASE_PATH = "/kopihub/";
@@ -150,9 +152,31 @@
         },
 
         {
-          id: "settings",
+          id: "group-settings",
           label: "Pengaturan Platform",
-          icon: "settings"
+          icon: "settings",
+          children: [
+            {
+              id: "service-fee",
+              label: "Biaya Layanan",
+              icon: "wallet"
+            },
+            {
+              id: "bank-accounts",
+              label: "Rekening Pembayaran",
+              icon: "landmark"
+            },
+            {
+              id: "platform-logo",
+              label: "Logo Resmi KopiHub",
+              icon: "image"
+            },
+            {
+              id: "platform-info",
+              label: "Informasi Resmi Platform",
+              icon: "info"
+            }
+          ]
         },
 
         {
@@ -318,9 +342,26 @@
       "partner-payment-history":
         "Lihat riwayat pembayaran tagihan kedai mitra",
 
-      settings: "Atur konfigurasi dan pengaturan platform",
-      audit: "Lihat catatan aktivitas sistem",
-      logout: "Keluar dari akun Admin KopiHub"
+      "service-fee":
+        "Atur ketentuan dan tarif biaya layanan KopiHub",
+
+      "bank-accounts":
+        "Kelola rekening resmi untuk pembayaran biaya layanan mitra",
+
+      "platform-logo":
+        "Kelola logo resmi identitas platform KopiHub",
+
+      "platform-info":
+        "Kelola informasi resmi dan identitas platform KopiHub",
+
+      settings:
+        "Atur konfigurasi dan pengaturan platform",
+
+      audit:
+        "Lihat catatan aktivitas sistem",
+
+      logout:
+        "Keluar dari akun Admin KopiHub"
     },
 
     owner: {
@@ -368,6 +409,11 @@
     "partner-invoices": "commission-invoices",
     "payment-verification": "commission-verification",
     "partner-payment-history": "commission-payment-history",
+
+    "service-fee": "settings-service-fee",
+    "bank-accounts": "settings-bank-accounts",
+    "platform-logo": "settings-platform-logo",
+    "platform-info": "settings-platform-info",
 
     settings: "settings"
   };

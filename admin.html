@@ -2704,7 +2704,142 @@ main,
     font-size: 12px;
   }
 }
+/* =====================================
+   PENDAPATAN PLATFORM KOPIHUB
+===================================== */
 
+.platform-income-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.platform-income-section > .panel {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid #e8e9e1;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(18, 59, 44, .055);
+}
+
+.platform-income-section .income-total-card {
+  min-height: 125px;
+  padding: 18px;
+  border-color: #dce8dc;
+  border-radius: 12px;
+  background: #edf3eb;
+}
+
+.platform-income-section .income-total-card span {
+  display: block;
+  color: #788278;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.platform-income-section .income-total-card strong {
+  display: block;
+  margin-top: 12px;
+  color: #123B2C;
+  font-size: 27px;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.platform-income-section .income-filter {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.platform-income-section .income-filter label {
+  margin-top: 5px;
+  color: #405447;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.platform-income-section .income-filter select {
+  width: 100%;
+  min-height: 47px;
+  padding: 11px 13px;
+  border: 1px solid #dfe5dc;
+  border-radius: 11px;
+  color: #26372d;
+  background: #fafbf8;
+  font: inherit;
+  font-size: 14px;
+}
+
+.platform-income-section .income-filter button,
+.platform-income-section .income-history-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 10px;
+  color: #ffffff;
+  background: #123B2C;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.platform-income-section .income-record {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0e9;
+}
+
+.platform-income-section .income-record:last-child {
+  border-bottom: 0;
+}
+
+.platform-income-section .income-record strong {
+  color: #123B2C;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.platform-income-section .income-record small {
+  color: #788278;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.platform-income-section .income-record .income-amount {
+  color: #123B2C;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.platform-income-section .income-verified {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 20px;
+  color: #45634b;
+  background: #edf3eb;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.platform-income-section .income-empty {
+  margin-top: 10px;
+  padding: 20px 12px;
+  border: 1px dashed #dfe5dc;
+  border-radius: 12px;
+  color: #788278;
+  background: #fafbf8;
+  font-size: 12px;
+  line-height: 1.6;
+}
 </style>
 </head>
 
@@ -3047,7 +3182,136 @@ main,
 
 </section>
 
-        
+<!-- =====================================================
+     PENDAPATAN PLATFORM
+===================================================== -->
+
+<section
+  id="platform-income-section"
+  class="platform-income-section"
+  hidden>
+
+  <div class="panel">
+    <strong>Pendapatan Platform</strong>
+    <p class="muted">
+      Pendapatan KopiHub dari pembayaran Biaya Layanan
+      Kedai Mitra yang telah diverifikasi Admin.
+    </p>
+
+    <div class="income-total-card">
+      <span>Total Pendapatan KopiHub</span>
+      <strong id="platform-income-total">Memuat...</strong>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <span>Pembayaran Terverifikasi</span>
+        <strong id="platform-income-payment-count">0</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Kedai Mitra Membayar</span>
+        <strong id="platform-income-shop-count">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <strong>Filter Periode</strong>
+
+    <div class="income-filter">
+      <label for="platform-income-month">Bulan</label>
+      <select id="platform-income-month"></select>
+
+      <label for="platform-income-year">Tahun</label>
+      <select id="platform-income-year"></select>
+
+      <button
+        type="button"
+        id="filter-platform-income">
+        Terapkan Filter
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <strong>Rincian Pendapatan</strong>
+
+    <p
+      id="platform-income-message"
+      class="muted"
+      aria-live="polite">
+      Menyiapkan data pendapatan...
+    </p>
+
+    <div id="platform-income-list"></div>
+
+    <button
+      type="button"
+      id="open-service-fee-payment-history"
+      class="income-history-button">
+      Riwayat Pembayaran Biaya Layanan
+    </button>
+  </div>
+
+</section>
+
+
+<!-- =====================================================
+     RIWAYAT PEMBAYARAN BIAYA LAYANAN
+===================================================== -->
+
+<section
+  id="service-fee-payment-history-section"
+  class="platform-income-section"
+  hidden>
+
+  <div class="panel">
+    <strong>Riwayat Pembayaran Biaya Layanan</strong>
+
+    <p class="muted">
+      Daftar pembayaran Biaya Layanan mitra yang
+      telah diverifikasi dan disetujui Admin.
+    </p>
+
+    <div class="income-total-card">
+      <span>Total Pembayaran Terverifikasi</span>
+      <strong id="service-fee-history-total">Memuat...</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <strong>Filter Periode</strong>
+
+    <div class="income-filter">
+      <label for="service-fee-history-month">Bulan</label>
+      <select id="service-fee-history-month"></select>
+
+      <label for="service-fee-history-year">Tahun</label>
+      <select id="service-fee-history-year"></select>
+
+      <button
+        type="button"
+        id="filter-service-fee-history">
+        Terapkan Filter
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <strong>Daftar Pembayaran</strong>
+
+    <p
+      id="service-fee-history-message"
+      class="muted"
+      aria-live="polite">
+      Menyiapkan riwayat pembayaran...
+    </p>
+
+    <div id="service-fee-history-list"></div>
+  </div>
+
+</section>        
 <!-- TRANSAKSI PLATFORM -->
 <section id="platform-transactions-section" hidden>
 

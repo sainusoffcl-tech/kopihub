@@ -1,40 +1,19 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.3.0
+   Versi: 2.4.0
 
    TERINTEGRASI DENGAN:
    - js/navigation.js v1.2.0
    - components/header.html v1.4.0
-   - css/header.css v2.2.0
+   - css/header.css v2.4.0
    - css/design-system.css v1.9.0
 
-   CAKUPAN GLOBAL:
-   - Dashboard Admin
-   - Dashboard Owner
-   - Dashboard Kasir
-   - Menu Pelanggan
-   - Checkout
-   - Halaman publik
-   - Seluruh submenu
-
-   TANGGUNG JAWAB:
-   1. Memuat komponen Header global.
-   2. Mengatur identitas berdasarkan peran.
-   3. Mengatur nama kedai secara dinamis.
-   4. Mengelola menu navigasi.
-   5. Terintegrasi dengan KopiHubNavigation.
-   6. Menyediakan event navigasi global.
-   7. Menyediakan API untuk halaman lain.
-
-   STANDAR GLOBAL:
-   - Header sticky.
-   - Identitas teks KopiHub.
-   - Kopi putih dan Hub oranye.
-   - Hamburger berada di kanan.
-   - Tidak menggunakan logo kedai.
-   - Tidak menggunakan Toolbar global.
-   - Tombol Kembali berada di area konten halaman.
+   REVISI:
+   - Accordion satu kelompok terbuka pada satu waktu
+   - Pengelompokan menu Admin sesuai simulasi
+   - Seluruh aksi navigasi lama dipertahankan
+   - Mendukung dropdown hamburger global
 
    TIDAK MENGUBAH:
    - Autentikasi
@@ -47,8 +26,8 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.3.0";
-  const CSS_VERSION = "2.2.0";
+  const HEADER_VERSION = "2.4.0";
+  const CSS_VERSION = "2.4.0";
 
   const BASE_PATH = "/kopihub/";
 
@@ -78,6 +57,9 @@
 
   /* =====================================================
      KONFIGURASI MENU BERDASARKAN PERAN
+
+     children digunakan untuk submenu accordion.
+     Item tanpa children tetap menjadi tombol navigasi.
   ===================================================== */
 
   const ROLE_CONFIG = {
@@ -94,46 +76,67 @@
           label: "Dashboard",
           icon: "layout-dashboard"
         },
+
         {
-          id: "partners",
-          label: "Kedai Mitra",
-          icon: "store"
+          id: "group-partners",
+          label: "Manajemen Mitra",
+          icon: "store",
+          children: [
+            {
+              id: "partners",
+              label: "Kedai Mitra",
+              icon: "store"
+            },
+            {
+              id: "applications",
+              label: "Pendaftaran Mitra",
+              icon: "clipboard-check"
+            }
+          ]
         },
-        {
-          id: "applications",
-          label: "Pendaftaran Mitra",
-          icon: "clipboard-check"
-        },
+
         {
           id: "users",
           label: "Pengguna & Akses",
           icon: "users"
         },
+
         {
-          id: "orders",
-          label: "Pesanan Platform",
-          icon: "receipt-text"
+          id: "group-platform",
+          label: "Pengelolaan Platform",
+          icon: "layers",
+          children: [
+            {
+              id: "orders",
+              label: "Pesanan Platform",
+              icon: "receipt-text"
+            },
+            {
+              id: "transactions",
+              label: "Transaksi Platform",
+              icon: "credit-card"
+            }
+          ]
         },
-        {
-          id: "transactions",
-          label: "Transaksi Platform",
-          icon: "credit-card"
-        },
+
         {
           id: "revenue",
           label: "Komisi & Pendapatan",
           icon: "wallet"
         },
+
         {
           id: "settings",
           label: "Pengaturan Platform",
           icon: "settings"
         },
+
         {
           id: "audit",
           label: "Audit Log",
           icon: "history"
         },
+
         {
           id: "logout",
           label: "Keluar dari Admin",
@@ -657,6 +660,197 @@
 
 
   /* =====================================================
+     MEMBUAT SATU ITEM MENU
+  ===================================================== */
+
+  function createMenuItem(item, descriptions) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "kh-header-menu-item";
+    button.dataset.khAction = item.id;
+
+    if (item.danger) {
+      button.classList.add("kh-danger");
+    }
+
+    if (item.disabled) {
+
+      button.disabled = true;
+
+      button.classList.add(
+        "kh-menu-disabled"
+      );
+
+      button.setAttribute(
+        "aria-disabled",
+        "true"
+      );
+
+    }
+
+    const icon = document.createElement("span");
+
+    icon.className =
+      "kh-header-menu-item-icon";
+
+    const iconElement =
+      document.createElement("i");
+
+    iconElement.setAttribute(
+      "data-lucide",
+      item.icon || "circle"
+    );
+
+    icon.appendChild(iconElement);
+
+
+    const content = document.createElement("span");
+
+    content.className =
+      "kh-header-menu-item-content";
+
+
+    const label = document.createElement("span");
+
+    label.className =
+      "kh-header-menu-item-label";
+
+    label.textContent = item.label;
+
+
+    const description =
+      document.createElement("span");
+
+    description.className =
+      "kh-header-menu-item-description";
+
+    description.textContent =
+      descriptions[item.id] ||
+      `Buka fitur ${item.label}`;
+
+
+    content.append(
+      label,
+      description
+    );
+
+
+    const arrow = document.createElement("span");
+
+    arrow.className =
+      "kh-header-menu-item-arrow";
+
+    const arrowIcon =
+      document.createElement("i");
+
+    arrowIcon.setAttribute(
+      "data-lucide",
+      "chevron-right"
+    );
+
+    arrow.appendChild(arrowIcon);
+
+
+    button.append(
+      icon,
+      content,
+      arrow
+    );
+
+    return button;
+
+  }
+
+
+  /* =====================================================
+     MEMBUAT KELOMPOK ACCORDION
+  ===================================================== */
+
+  function createMenuGroup(item, descriptions) {
+
+    const group = document.createElement("section");
+
+    group.className = "kh-header-menu-group";
+
+    group.dataset.khMenuGroup = item.id;
+
+
+    const toggle = document.createElement("button");
+
+    toggle.type = "button";
+
+    toggle.className =
+      "kh-header-menu-group-button";
+
+    toggle.dataset.khAccordion = item.id;
+
+    toggle.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+
+    const title = document.createElement("span");
+
+    title.className =
+      "kh-header-menu-group-title";
+
+    title.textContent = item.label;
+
+
+    const arrow = document.createElement("span");
+
+    arrow.className =
+      "kh-header-menu-group-arrow";
+
+    const arrowIcon =
+      document.createElement("i");
+
+    arrowIcon.setAttribute(
+      "data-lucide",
+      "chevron-down"
+    );
+
+    arrow.appendChild(arrowIcon);
+
+
+    toggle.append(
+      title,
+      arrow
+    );
+
+
+    const submenu = document.createElement("div");
+
+    submenu.className = "kh-header-submenu";
+
+    submenu.dataset.khSubmenu = item.id;
+
+    submenu.hidden = true;
+
+
+    (item.children || []).forEach(child => {
+
+      submenu.appendChild(
+        createMenuItem(child, descriptions)
+      );
+
+    });
+
+
+    group.append(
+      toggle,
+      submenu
+    );
+
+    return group;
+
+  }
+
+
+  /* =====================================================
      MEMBUAT DAFTAR MENU
   ===================================================== */
 
@@ -695,107 +889,118 @@
 
     config.items.forEach(item => {
 
-      const button = document.createElement("button");
+      if (
+        Array.isArray(item.children) &&
+        item.children.length > 0
+      ) {
 
-      button.type = "button";
-
-      button.className = "kh-header-menu-item";
-
-      button.dataset.khAction = item.id;
-
-      if (item.danger) {
-        button.classList.add("kh-danger");
-      }
-
-      if (item.disabled) {
-
-        button.disabled = true;
-
-        button.classList.add(
-          "kh-menu-disabled"
+        list.appendChild(
+          createMenuGroup(item, descriptions)
         );
 
-        button.setAttribute(
-          "aria-disabled",
-          "true"
+      } else {
+
+        list.appendChild(
+          createMenuItem(item, descriptions)
         );
 
       }
-
-      const icon = document.createElement("span");
-
-      icon.className =
-        "kh-header-menu-item-icon";
-
-      const iconElement =
-        document.createElement("i");
-
-      iconElement.setAttribute(
-        "data-lucide",
-        item.icon
-      );
-
-      icon.appendChild(iconElement);
-
-
-      const content = document.createElement("span");
-
-      content.className =
-        "kh-header-menu-item-content";
-
-
-      const label = document.createElement("span");
-
-      label.className =
-        "kh-header-menu-item-label";
-
-      label.textContent = item.label;
-
-
-      const description =
-        document.createElement("span");
-
-      description.className =
-        "kh-header-menu-item-description";
-
-      description.textContent =
-        descriptions[item.id] ||
-        `Buka fitur ${item.label}`;
-
-
-      content.append(
-        label,
-        description
-      );
-
-
-      const arrow = document.createElement("span");
-
-      arrow.className =
-        "kh-header-menu-item-arrow";
-
-      const arrowIcon =
-        document.createElement("i");
-
-      arrowIcon.setAttribute(
-        "data-lucide",
-        "chevron-right"
-      );
-
-      arrow.appendChild(arrowIcon);
-
-
-      button.append(
-        icon,
-        content,
-        arrow
-      );
-
-      list.appendChild(button);
 
     });
 
     refreshIcons(root);
+
+  }
+
+
+  /* =====================================================
+     ACCORDION — SATU KELOMPOK TERBUKA
+  ===================================================== */
+
+  function closeAllSubmenus(list, exceptId = null) {
+
+    if (!list) return;
+
+    list
+      .querySelectorAll("[data-kh-accordion]")
+      .forEach(toggle => {
+
+        const id = toggle.dataset.khAccordion;
+
+        if (id === exceptId) return;
+
+        toggle.setAttribute(
+          "aria-expanded",
+          "false"
+        );
+
+        const submenu = list.querySelector(
+          `[data-kh-submenu="${id}"]`
+        );
+
+        if (submenu) {
+          submenu.hidden = true;
+        }
+
+        const icon = toggle.querySelector(
+          ".kh-header-menu-group-arrow i"
+        );
+
+        if (icon) {
+          icon.setAttribute(
+            "data-lucide",
+            "chevron-down"
+          );
+        }
+
+      });
+
+  }
+
+
+  function toggleSubmenu(list, id) {
+
+    if (!list || !id) return;
+
+    const toggle = list.querySelector(
+      `[data-kh-accordion="${id}"]`
+    );
+
+    const submenu = list.querySelector(
+      `[data-kh-submenu="${id}"]`
+    );
+
+    if (!toggle || !submenu) return;
+
+    const isExpanded =
+      toggle.getAttribute("aria-expanded") === "true";
+
+    closeAllSubmenus(
+      list,
+      isExpanded ? null : id
+    );
+
+    if (isExpanded) {
+
+      toggle.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
+      submenu.hidden = true;
+
+    } else {
+
+      toggle.setAttribute(
+        "aria-expanded",
+        "true"
+      );
+
+      submenu.hidden = false;
+
+    }
+
+    refreshIcons(list);
 
   }
 
@@ -837,11 +1042,9 @@
     if (isMenuOpen(root)) return;
 
     overlay.hidden = false;
-
     menu.hidden = false;
 
     menu.classList.add(MENU_OPEN_CLASS);
-
     overlay.classList.add(MENU_OPEN_CLASS);
 
     menu.setAttribute(
@@ -884,7 +1087,6 @@
     if (!menu || !overlay) return;
 
     menu.classList.remove(MENU_OPEN_CLASS);
-
     overlay.classList.remove(MENU_OPEN_CLASS);
 
     menu.setAttribute(
@@ -908,7 +1110,6 @@
       if (!isMenuOpen(root)) {
 
         overlay.hidden = true;
-
         menu.hidden = true;
 
       }
@@ -1104,11 +1305,30 @@
     );
 
 
-    /* AKSI NAVIGASI */
+    /* ACCORDION DAN AKSI NAVIGASI */
 
     list?.addEventListener(
       "click",
       event => {
+
+        const accordion = event.target.closest(
+          "[data-kh-accordion]"
+        );
+
+        if (
+          accordion &&
+          list.contains(accordion)
+        ) {
+
+          toggleSubmenu(
+            list,
+            accordion.dataset.khAccordion
+          );
+
+          return;
+
+        }
+
 
         const button = event.target.closest(
           "[data-kh-action]"

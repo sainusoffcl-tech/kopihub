@@ -4634,8 +4634,8 @@ function showPartnerShopsList() {
   updateAdminBackButton();
 }
 
-async function openPartnerDetail(shop) {
 
+async function openPartnerDetail(shop) {
   if (!shop || !shop.id) {
     alert("Data kedai tidak valid.");
     return;
@@ -4666,7 +4666,6 @@ async function openPartnerDetail(shop) {
   partnerDetail.appendChild(loadingText);
 
   try {
-
     const { data, error } = await client.rpc(
       "kh_admin_get_shop_detail",
       {
@@ -4686,22 +4685,11 @@ async function openPartnerDetail(shop) {
     let joinedDate = "Belum tersedia";
 
     const joinedAt =
-  shopInfo.joined_at || shopInfo.created_at;
+      shopInfo.joined_at || shopInfo.created_at;
 
-if (joinedAt) {
-  const date = new Date(joinedAt);
+    if (joinedAt) {
+      const date = new Date(joinedAt);
 
-  if (!Number.isNaN(date.getTime())) {
-    joinedDate = date.toLocaleDateString(
-      "id-ID",
-      {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      }
-    );
-  }
-}
       if (!Number.isNaN(date.getTime())) {
         joinedDate = date.toLocaleDateString(
           "id-ID",
@@ -4723,7 +4711,6 @@ if (joinedAt) {
     card.appendChild(heading);
 
     function addField(label, value, extraClass = "") {
-
       const row = document.createElement("div");
       row.className = "partner-detail-row";
 
@@ -4736,7 +4723,9 @@ if (joinedAt) {
         "partner-detail-value " + extraClass;
 
       valueElement.textContent =
-        value === null || value === undefined || value === ""
+        value === null ||
+        value === undefined ||
+        value === ""
           ? "Belum tersedia"
           : String(value);
 
@@ -4777,16 +4766,17 @@ if (joinedAt) {
     );
 
     addField(
-  "Status",
-  shopInfo.status ||
-    (shopInfo.is_active === true ? "Aktif" : "Nonaktif"),
-  "active"
-);
+      "Status",
+      shopInfo.status ||
+        (shopInfo.is_active === true
+          ? "Aktif"
+          : "Nonaktif"),
+      "active"
+    );
 
     partnerDetail.replaceChildren(card);
 
   } catch (error) {
-
     console.error(
       "Gagal memuat Detail Mitra:",
       error
@@ -4804,6 +4794,7 @@ if (joinedAt) {
     partnerDetail.appendChild(errorMessage);
   }
 }
+
  /* =========================================
        MEMUAT PESANAN PLATFORM
        Tidak menampilkan nama pelanggan

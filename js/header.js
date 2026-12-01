@@ -1,7 +1,7 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.5.1
+   Versi: 2.5.2
 
    TERINTEGRASI DENGAN:
    - js/navigation.js v1.2.0
@@ -14,7 +14,8 @@
      ke dalam Pengguna & Akses
    - Menu Manajemen Mitra dihapus
    - Accordion satu kelompok terbuka pada satu waktu
-   - Komisi KopiHub memiliki empat submenu terpisah
+   - Komisi KopiHub memiliki lima submenu terpisah
+   - Menambahkan Pendapatan Platform
    - Seluruh aksi navigasi lama dipertahankan
 
    TIDAK MENGUBAH:
@@ -28,7 +29,7 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.5.1";
+  const HEADER_VERSION = "2.5.2";
   const CSS_VERSION = "2.4.0";
 
   const BASE_PATH = "/kopihub/";
@@ -124,6 +125,11 @@
               id: "commission-summary",
               label: "Ringkasan Komisi",
               icon: "chart-no-axes-combined"
+            },
+            {
+              id: "platform-income",
+              label: "Pendapatan Platform",
+              icon: "wallet"
             },
             {
               id: "partner-invoices",
@@ -300,6 +306,9 @@
       "commission-summary":
         "Ringkasan komisi dan biaya layanan KopiHub",
 
+      "platform-income":
+        "Lihat pendapatan KopiHub dari pembayaran biaya layanan mitra",
+
       "partner-invoices":
         "Kelola draft dan tagihan bulanan kedai mitra",
 
@@ -355,6 +364,7 @@
     transactions: "platformTransactions",
 
     "commission-summary": "commission",
+    "platform-income": "platform-income",
     "partner-invoices": "commission-invoices",
     "payment-verification": "commission-verification",
     "partner-payment-history": "commission-payment-history",

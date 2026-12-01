@@ -9951,6 +9951,7 @@ $("owner-payment-timing").addEventListener(
   }
 );
 
+
 /* =====================================================
    KOPIHUB — OWNER INVOICE / TAGIHAN
    ===================================================== */
@@ -9959,6 +9960,20 @@ let ownerInvoices = [];
 let invoiceSubmitBusy = false;
 
 
+/* FORMAT NOMINAL RUPIAH */
+function invoiceRupiah(value) {
+  const amount = Number(value ?? 0);
+
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(amount);
+}
+
+
+/* FORMAT TANGGAL INVOICE */
 function invoiceDate(value) {
   if (!value) return "-";
 
@@ -9996,6 +10011,7 @@ function invoiceDate(value) {
     year: "numeric"
   });
 }
+
 
 function invoiceStatus(status) {
   const statuses = {

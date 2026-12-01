@@ -1,7 +1,7 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.4.0
+   Versi: 2.5.0
 
    TERINTEGRASI DENGAN:
    - js/navigation.js v1.2.0
@@ -11,7 +11,8 @@
 
    REVISI:
    - Accordion satu kelompok terbuka pada satu waktu
-   - Pengelompokan menu Admin sesuai simulasi
+   - Pengelompokan menu Admin sesuai struktur terbaru
+   - Komisi KopiHub memiliki empat submenu terpisah
    - Seluruh aksi navigasi lama dipertahankan
    - Mendukung dropdown hamburger global
 
@@ -26,7 +27,7 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.4.0";
+  const HEADER_VERSION = "2.5.0";
   const CSS_VERSION = "2.4.0";
 
   const BASE_PATH = "/kopihub/";
@@ -41,7 +42,6 @@
 
   let globalIdentityEventsBound = false;
 
-
   /* =====================================================
      IDENTITAS GLOBAL KEDAI
   ===================================================== */
@@ -54,12 +54,8 @@
     window.KopiHubOwnerShopName ||
     "";
 
-
   /* =====================================================
      KONFIGURASI MENU BERDASARKAN PERAN
-
-     children digunakan untuk submenu accordion.
-     Item tanpa children tetap menjadi tombol navigasi.
   ===================================================== */
 
   const ROLE_CONFIG = {
@@ -120,9 +116,31 @@
         },
 
         {
-          id: "revenue",
-          label: "Komisi & Pendapatan",
-          icon: "wallet"
+          id: "group-commission",
+          label: "Komisi KopiHub",
+          icon: "wallet",
+          children: [
+            {
+              id: "commission-summary",
+              label: "Ringkasan Komisi",
+              icon: "chart-no-axes-combined"
+            },
+            {
+              id: "partner-invoices",
+              label: "Tagihan Mitra KopiHub",
+              icon: "file-text"
+            },
+            {
+              id: "payment-verification",
+              label: "Verifikasi Pembayaran",
+              icon: "clipboard-check"
+            },
+            {
+              id: "partner-payment-history",
+              label: "Riwayat Pembayaran Tagihan Mitra",
+              icon: "history"
+            }
+          ]
         },
 
         {
@@ -145,7 +163,6 @@
         }
       ]
     },
-
 
     owner: {
       identity: "",
@@ -193,7 +210,6 @@
       ]
     },
 
-
     cashier: {
       identity: "",
       tagline: "",
@@ -240,7 +256,6 @@
       ]
     },
 
-
     customer: {
       identity: "",
       tagline: "Pilih Menu Kesukaan Anda",
@@ -268,7 +283,6 @@
 
   };
 
-
   /* =====================================================
      DESKRIPSI MENU
   ===================================================== */
@@ -282,7 +296,19 @@
       users: "Kelola akun pengguna dan hak akses platform",
       orders: "Pantau pesanan dari seluruh kedai mitra",
       transactions: "Pantau transaksi pada platform KopiHub",
-      revenue: "Kelola komisi dan pendapatan platform",
+
+      "commission-summary":
+        "Ringkasan komisi dan biaya layanan KopiHub",
+
+      "partner-invoices":
+        "Kelola draft dan tagihan bulanan kedai mitra",
+
+      "payment-verification":
+        "Periksa dan verifikasi pembayaran tagihan mitra",
+
+      "partner-payment-history":
+        "Lihat riwayat pembayaran tagihan kedai mitra",
+
       settings: "Atur konfigurasi dan pengaturan platform",
       audit: "Lihat catatan aktivitas sistem",
       logout: "Keluar dari akun Admin KopiHub"
@@ -316,7 +342,6 @@
 
   };
 
-
   /* =====================================================
      PEMETAAN HALAMAN ADMIN
   ===================================================== */
@@ -328,10 +353,14 @@
     users: "users",
     orders: "orders",
     transactions: "platformTransactions",
-    revenue: "commission",
+
+    "commission-summary": "commission",
+    "partner-invoices": "commission-invoices",
+    "payment-verification": "commission-verification",
+    "partner-payment-history": "commission-payment-history",
+
     settings: "settings"
   };
-
 
   /* =====================================================
      UTILITAS DASAR
@@ -349,7 +378,6 @@
 
   }
 
-
   function dispatchDocumentEvent(name, detail = {}) {
 
     document.dispatchEvent(
@@ -360,7 +388,6 @@
 
   }
 
-
   function getPlaceholderRole(placeholder) {
 
     return normalizeRole(
@@ -368,7 +395,6 @@
     );
 
   }
-
 
   function getRootFromPlaceholder(placeholder) {
 
@@ -378,7 +404,6 @@
 
   }
 
-
   function getFirstRoot() {
 
     return document.querySelector(
@@ -386,7 +411,6 @@
     );
 
   }
-
 
   /* =====================================================
      URL KOMPONEN
@@ -401,7 +425,6 @@
 
   }
 
-
   function getHeaderUrl() {
 
     return new URL(
@@ -410,7 +433,6 @@
     ).href;
 
   }
-
 
   function getCssUrl() {
 
@@ -427,7 +449,6 @@
     return url.href;
 
   }
-
 
   /* =====================================================
      MEMUAT CSS GLOBAL
@@ -461,7 +482,6 @@
 
   }
 
-
   /* =====================================================
      ICON LUCIDE
   ===================================================== */
@@ -480,7 +500,6 @@
     }
 
   }
-
 
   /* =====================================================
      IDENTITAS DAN TAGLINE GLOBAL
@@ -507,7 +526,6 @@
     ).trim();
 
   }
-
 
   function applyIdentity(
     root,
@@ -559,7 +577,6 @@
     }
 
   }
-
 
   /* =====================================================
      MENGUBAH NAMA KEDAI
@@ -626,7 +643,6 @@
 
   }
 
-
   /* =====================================================
      EVENT IDENTITAS KEDAI GLOBAL
   ===================================================== */
@@ -657,7 +673,6 @@
     );
 
   }
-
 
   /* =====================================================
      MEMBUAT SATU ITEM MENU
@@ -705,12 +720,10 @@
 
     icon.appendChild(iconElement);
 
-
     const content = document.createElement("span");
 
     content.className =
       "kh-header-menu-item-content";
-
 
     const label = document.createElement("span");
 
@@ -718,7 +731,6 @@
       "kh-header-menu-item-label";
 
     label.textContent = item.label;
-
 
     const description =
       document.createElement("span");
@@ -730,12 +742,10 @@
       descriptions[item.id] ||
       `Buka fitur ${item.label}`;
 
-
     content.append(
       label,
       description
     );
-
 
     const arrow = document.createElement("span");
 
@@ -752,7 +762,6 @@
 
     arrow.appendChild(arrowIcon);
 
-
     button.append(
       icon,
       content,
@@ -762,7 +771,6 @@
     return button;
 
   }
-
 
   /* =====================================================
      MEMBUAT KELOMPOK ACCORDION
@@ -775,7 +783,6 @@
     group.className = "kh-header-menu-group";
 
     group.dataset.khMenuGroup = item.id;
-
 
     const toggle = document.createElement("button");
 
@@ -791,14 +798,12 @@
       "false"
     );
 
-
     const title = document.createElement("span");
 
     title.className =
       "kh-header-menu-group-title";
 
     title.textContent = item.label;
-
 
     const arrow = document.createElement("span");
 
@@ -815,12 +820,10 @@
 
     arrow.appendChild(arrowIcon);
 
-
     toggle.append(
       title,
       arrow
     );
-
 
     const submenu = document.createElement("div");
 
@@ -830,7 +833,6 @@
 
     submenu.hidden = true;
 
-
     (item.children || []).forEach(child => {
 
       submenu.appendChild(
@@ -838,7 +840,6 @@
       );
 
     });
-
 
     group.append(
       toggle,
@@ -848,7 +849,6 @@
     return group;
 
   }
-
 
   /* =====================================================
      MEMBUAT DAFTAR MENU
@@ -912,7 +912,6 @@
 
   }
 
-
   /* =====================================================
      ACCORDION — SATU KELOMPOK TERBUKA
   ===================================================== */
@@ -956,7 +955,6 @@
       });
 
   }
-
 
   function toggleSubmenu(list, id) {
 
@@ -1004,7 +1002,6 @@
 
   }
 
-
   /* =====================================================
      STATUS MENU
   ===================================================== */
@@ -1017,7 +1014,6 @@
     );
 
   }
-
 
   /* =====================================================
      MEMBUKA MENU
@@ -1064,7 +1060,6 @@
     );
 
   }
-
 
   /* =====================================================
      MENUTUP MENU
@@ -1117,7 +1112,6 @@
     }, MENU_CLOSE_DELAY);
 
   }
-
 
   /* =====================================================
      INTEGRASI NAVIGASI GLOBAL
@@ -1175,7 +1169,6 @@
     );
 
   }
-
 
   /* =====================================================
      NAVIGASI KEMBALI GLOBAL
@@ -1253,7 +1246,6 @@
 
   }
 
-
   /* =====================================================
      EVENT HEADER DAN MENU
   ===================================================== */
@@ -1282,14 +1274,12 @@
       "[data-kh-menu-list]"
     );
 
-
     /* MEMBUKA MENU */
 
     openButton?.addEventListener(
       "click",
       () => openMenu(root)
     );
-
 
     /* MENUTUP MENU */
 
@@ -1298,12 +1288,10 @@
       () => closeMenu(root)
     );
 
-
     overlay?.addEventListener(
       "click",
       () => closeMenu(root)
     );
-
 
     /* ACCORDION DAN AKSI NAVIGASI */
 
@@ -1329,7 +1317,6 @@
 
         }
 
-
         const button = event.target.closest(
           "[data-kh-action]"
         );
@@ -1352,7 +1339,6 @@
       }
     );
 
-
     /* ESCAPE UNTUK MENUTUP MENU */
 
     document.addEventListener(
@@ -1372,7 +1358,6 @@
     );
 
   }
-
 
   /* =====================================================
      INISIALISASI HEADER
@@ -1477,7 +1462,6 @@
 
   }
 
-
   /* =====================================================
      MENJALANKAN HEADER
   ===================================================== */
@@ -1494,7 +1478,6 @@
 
   }
 
-
   if (document.readyState === "loading") {
 
     document.addEventListener(
@@ -1509,7 +1492,6 @@
 
   }
 
-
   /* =====================================================
      API GLOBAL HEADER
   ===================================================== */
@@ -1517,7 +1499,6 @@
   window.KopiHubHeader = {
 
     version: HEADER_VERSION,
-
 
     /* MEMBUKA MENU */
 
@@ -1531,7 +1512,6 @@
 
     },
 
-
     /* MENUTUP MENU */
 
     close() {
@@ -1543,7 +1523,6 @@
       }
 
     },
-
 
     /* MENGUBAH NAMA KEDAI */
 
@@ -1557,7 +1536,6 @@
 
     },
 
-
     /* MEMPERBARUI IKON */
 
     refreshIcons() {
@@ -1567,7 +1545,6 @@
         .forEach(root => refreshIcons(root));
 
     },
-
 
     /* MEMBUKA HALAMAN MELALUI NAVIGASI GLOBAL */
 
@@ -1605,7 +1582,6 @@
 
     },
 
-
     /* KEMBALI MELALUI NAVIGASI GLOBAL */
 
     back(role = null, group = null) {
@@ -1628,7 +1604,6 @@
     }
 
   };
-
 
   console.info(
     "[KopiHub Header] Header global siap.",

@@ -3924,6 +3924,9 @@ const pageTitles = {
   "commission-verification": "Verifikasi Pembayaran",
   "commission-payment-history": "Riwayat Pembayaran Tagihan Mitra",
 
+  "platform-income": "Pendapatan Platform",
+  "service-fee-payment-history": "Riwayat Pembayaran Biaya Layanan",
+
   platformTransactions: "Transaksi Platform",
   users: "Pengguna & Akses",
   settings: "Pengaturan Platform"
@@ -3941,6 +3944,7 @@ function updateAdminBackButton() {
   adminBackButton.hidden = isDashboardList;
 }
 
+
 /* =========================================
    MENAMPILKAN HALAMAN ADMIN
 ========================================= */
@@ -3957,6 +3961,8 @@ function showPage(page) {
     "commission-invoices": commissionInvoicesSection,
     "commission-verification": commissionVerificationSection,
     "commission-payment-history": commissionPaymentHistorySection,
+    "platform-income": platformIncomeSection,
+    "service-fee-payment-history": serviceFeePaymentHistorySection,
 
     platformTransactions: platformTransactionsSection,
     users: usersSection,
@@ -4054,6 +4060,20 @@ function showPage(page) {
         "loadCommissionPaymentHistory() belum tersedia."
       );
     }
+  }
+
+  /* =====================================
+     PENDAPATAN PLATFORM
+  ===================================== */
+
+  if (page === "platform-income") {
+    loadPlatformIncome();
+  }
+
+  /* RIWAYAT PEMBAYARAN BIAYA LAYANAN */
+
+  if (page === "service-fee-payment-history") {
+    loadServiceFeePaymentHistory();
   }
 
   /* PENGATURAN PLATFORM */
@@ -4172,8 +4192,14 @@ adminBackButton?.addEventListener("click", () => {
     return;
   }
 
+  if (currentAdminPage === "service-fee-payment-history") {
+    showPage("platform-income");
+    return;
+  }
+
   showPage("dashboard");
 });
+
 /* =========================================
    RINGKASAN COFFEE SHOP
 ========================================= */
@@ -6546,6 +6572,294 @@ async function loadCommissionPaymentHistory() {
   }
 }
 
+  /* =========================================
+   PENDAPATAN PLATFORM DAN RIWAYAT PEMBAYARAN
+========================================= */
+
+const platformIncomeMonths = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember"
+];
+
+function initializeIncomePeriod(prefix) {
+  const monthSelect = document.getElementById(
+    `${prefix}-month`
+  );
+
+  const yearSelect = document.getElementById(
+    `${prefix}-year`
+  );
+
+  if (!monthSelect || !yearSelect) return;
+
+  if (monthSelect.options.length === 0) {
+    platformIncomeMonths.forEach((month, index) => {
+      const option = document.createElement("option");
+      option.value = String(index + 1);
+      option.textContent = month;
+      monthSelect.appendChild(option);
+    });
+  }
+
+  if (yearSelect.options.length === 0) {
+    const currentYear = new Date().getFullYear();
+
+    for (let year = currentYear; year >= 2020; year--) {
+      const option = document.createElement("option");
+      option.value = String(year);
+      option.textContent = String(year);
+      yearSelect.appendChild(option);
+    }
+  }
+
+  const now = new Date();
+
+  if (!monthSelect.dataset.initialized) {
+    monthSelect.value = String(now.getMonth() + 1);
+    monthSelect.dataset.initialized = "true";
+  }
+
+  if (!yearSelect.dataset.initialized) {
+    yearSelect.value = String(now.getFullYear());
+    yearSelect.dataset.initialized = "true";
+  }
+}
+
+function getIncomePeriod(prefix) {
+  const month = Number(
+    document.getElementById(`${prefix}-month`)?.value
+  );
+
+  const year = Number(
+    document.getElementById(`${prefix}-year`)?.value
+  );
+
+  if (
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12 ||
+    !Number.isInteger(year) ||
+    year < 2000 ||
+    year > 2200
+  ) {
+    throw new Error("Periode bulan atau tahun tidak valid.");
+  }
+
+  return { month, year };
+}
+
+function formatIncomeDate(value) {
+  if (!value) return "-";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jayapura"
+  }).format(date);
+}
+
+function renderPlatformIncomePayments(
+  container,
+  payments
+) {
+  if (!container) return;
+
+  if (!payments.length) {
+    container.innerHTML = `
+      <div class="income-empty">
+        Belum ada pembayaran Biaya Layanan
+        yang terverifikasi pada periode ini.
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = payments.map(payment => `
+    <div class="income-record">
+      <strong>
+        ${commissionEscape(payment.shop_name || "Kedai Mitra")}
+      </strong>
+
+      <small>
+        Nomor Tagihan:
+        ${commissionEscape(payment.invoice_number || "-")}
+      </small>
+
+      <small>
+        Tanggal Pembayaran:
+        ${formatIncomeDate(payment.reviewed_at)}
+      </small>
+
+      <span class="income-amount">
+        ${commissionRupiah(payment.payment_amount)}
+      </span>
+
+      <span class="income-verified">
+        Terverifikasi
+      </span>
+    </div>
+  `).join("");
+}
+
+async function fetchPlatformIncome(month, year) {
+  const { data, error } = await client.rpc(
+    "kh_admin_get_platform_income",
+    {
+      p_month: month,
+      p_year: year
+    }
+  );
+
+  if (error) throw error;
+
+  if (data?.success !== true) {
+    throw new Error(
+      data?.message || "Data pendapatan gagal dimuat."
+    );
+  }
+
+  return {
+    summary: data.summary || {},
+    payments: Array.isArray(data.payments)
+      ? data.payments
+      : []
+  };
+}
+
+async function loadPlatformIncome() {
+  const message = document.getElementById(
+    "platform-income-message"
+  );
+
+  const container = document.getElementById(
+    "platform-income-list"
+  );
+
+  if (!message || !container) return;
+
+  initializeIncomePeriod("platform-income");
+
+  message.textContent = "Memuat pendapatan platform...";
+  container.replaceChildren();
+
+  try {
+    const { month, year } = getIncomePeriod(
+      "platform-income"
+    );
+
+    const result = await fetchPlatformIncome(month, year);
+
+    document.getElementById(
+      "platform-income-total"
+    ).textContent = commissionRupiah(
+      result.summary.total_income
+    );
+
+    document.getElementById(
+      "platform-income-payment-count"
+    ).textContent = Number(
+      result.summary.payment_count || 0
+    ).toLocaleString("id-ID");
+
+    document.getElementById(
+      "platform-income-shop-count"
+    ).textContent = Number(
+      result.summary.shop_count || 0
+    ).toLocaleString("id-ID");
+
+    renderPlatformIncomePayments(
+      container,
+      result.payments
+    );
+
+    message.textContent =
+      `${result.payments.length.toLocaleString("id-ID")} pembayaran terverifikasi ditemukan.`;
+
+  } catch (error) {
+    console.error("Pendapatan Platform:", error);
+
+    message.textContent =
+      error.message || "Pendapatan platform gagal dimuat.";
+
+    message.style.color = "#b42318";
+  }
+}
+
+async function loadServiceFeePaymentHistory() {
+  const message = document.getElementById(
+    "service-fee-history-message"
+  );
+
+  const container = document.getElementById(
+    "service-fee-history-list"
+  );
+
+  if (!message || !container) return;
+
+  initializeIncomePeriod("service-fee-history");
+
+  message.textContent = "Memuat riwayat pembayaran...";
+  container.replaceChildren();
+
+  try {
+    const { month, year } = getIncomePeriod(
+      "service-fee-history"
+    );
+
+    const result = await fetchPlatformIncome(month, year);
+
+    document.getElementById(
+      "service-fee-history-total"
+    ).textContent = commissionRupiah(
+      result.summary.total_income
+    );
+
+    renderPlatformIncomePayments(
+      container,
+      result.payments
+    );
+
+    message.textContent =
+      `${result.payments.length.toLocaleString("id-ID")} pembayaran terverifikasi ditemukan.`;
+
+  } catch (error) {
+    console.error("Riwayat Pembayaran Biaya Layanan:", error);
+
+    message.textContent =
+      error.message || "Riwayat pembayaran gagal dimuat.";
+
+    message.style.color = "#b42318";
+  }
+}
+
+document
+  .getElementById("filter-platform-income")
+  ?.addEventListener("click", loadPlatformIncome);
+
+document
+  .getElementById("filter-service-fee-history")
+  ?.addEventListener("click", loadServiceFeePaymentHistory);
+
+document
+  .getElementById("open-service-fee-payment-history")
+  ?.addEventListener("click", () => {
+    showPage("service-fee-payment-history");
+  });
     async function loadCommissionData() {
       if (commissionLoading) return;
 

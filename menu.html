@@ -17,10 +17,7 @@
   <style>
     /* =====================================================
        KOPIHUB — CUSTOMER MENU
-       Versi: 1.1.0
-
-       Header dan toolbar mengikuti standar global.
-       CSS di bawah hanya mengatur konten Menu Pelanggan.
+       Versi: 1.2.0
     ===================================================== */
 
     :root {
@@ -87,10 +84,7 @@
       display: none !important;
     }
 
-    /* =====================================================
-       GLOBAL HEADER CONTAINER
-       Ukuran dan tampilan header diatur oleh header.css.
-    ===================================================== */
+    /* GLOBAL HEADER */
 
     [data-kopihub-header] {
       position: fixed;
@@ -101,10 +95,7 @@
       width: 100%;
     }
 
-    /* =====================================================
-       TOOLBAR CART
-       Toolbar utama tetap mengikuti header.css.
-    ===================================================== */
+    /* TOOLBAR CART */
 
     .kh-cart-toolbar-button {
       position: relative;
@@ -144,9 +135,7 @@
       font-weight: 700;
     }
 
-    /* =====================================================
-       PAGE CONTAINER
-    ===================================================== */
+    /* PAGE CONTAINER */
 
     .page-container {
       width: 100%;
@@ -155,9 +144,7 @@
       padding: 0 15px;
     }
 
-    /* =====================================================
-       SHOP SUMMARY
-    ===================================================== */
+    /* SHOP SUMMARY */
 
     .shop-summary {
       padding: 18px 0 15px;
@@ -185,9 +172,7 @@
       font-size: 12px;
     }
 
-    /* =====================================================
-       STICKY SEARCH + CATEGORY
-    ===================================================== */
+    /* STICKY SEARCH + CATEGORY */
 
     .menu-navigation-sticky {
       position: sticky;
@@ -236,9 +221,7 @@
       color: #9AA198;
     }
 
-    /* =====================================================
-       CATEGORY
-    ===================================================== */
+    /* CATEGORY */
 
     .category-section {
       margin: 0;
@@ -279,9 +262,7 @@
       color: #FFFFFF;
     }
 
-    /* =====================================================
-       MENU HEADING
-    ===================================================== */
+    /* MENU HEADING */
 
     .menu-heading {
       display: flex;
@@ -303,9 +284,7 @@
       font-size: 11px;
     }
 
-    /* =====================================================
-       PRODUCT GRID
-    ===================================================== */
+    /* PRODUCT GRID */
 
     .menu-list {
       display: grid;
@@ -346,11 +325,7 @@
       align-items: center;
       justify-content: center;
       color: #A3ACA2;
-    }
-
-    .product-image-fallback svg {
-      width: 34px;
-      height: 34px;
+      font-size: 34px;
     }
 
     .product-info {
@@ -445,6 +420,48 @@
       font-weight: 700;
     }
 
+    /* STATUS KETERSEDIAAN */
+
+    .product-card.is-unavailable .product-image {
+      opacity: .55;
+    }
+
+    .availability-badge {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      z-index: 2;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #A94438;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .4px;
+    }
+
+    .product-availability {
+      margin-top: 7px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .product-availability.available {
+      color: #267348;
+    }
+
+    .product-availability.unavailable {
+      color: #A94438;
+    }
+
+    .product-action .unavailable-action {
+      padding: 0 9px;
+      color: #A94438;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: not-allowed;
+    }
+
     .stock-label {
       margin-top: 7px;
       color: #B56B2C;
@@ -471,9 +488,7 @@
       color: #A0AAA0;
     }
 
-    /* =====================================================
-       FIXED CART BAR
-    ===================================================== */
+    /* FIXED CART BAR */
 
     .cart-bar {
       position: fixed;
@@ -528,9 +543,7 @@
       white-space: nowrap;
     }
 
-    /* =====================================================
-       CART SHEET
-    ===================================================== */
+    /* CART SHEET */
 
     .cart-overlay {
       position: fixed;
@@ -651,13 +664,6 @@
       font-size: 16px;
     }
 
-    .cart-item-controls span {
-      min-width: 14px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
     .cart-summary {
       padding: 14px 18px 17px;
       border-top: 1px solid var(--kh-menu-border);
@@ -702,9 +708,7 @@
       text-align: center;
     }
 
-    /* =====================================================
-       RESPONSIVE
-    ===================================================== */
+    /* RESPONSIVE */
 
     @media (min-width: 600px) {
       .page-container {
@@ -768,23 +772,17 @@
 
 <body>
 
-  <!-- ===================================================
-       GLOBAL KOPIHUB HEADER
-  ==================================================== -->
+  <!-- GLOBAL KOPIHUB HEADER -->
 
   <div
     data-kopihub-header
     data-role="customer"
   ></div>
 
-
-  <!-- ===================================================
-       KONTEN MENU PELANGGAN
-  ==================================================== -->
+  <!-- KONTEN MENU PELANGGAN -->
 
   <main class="page-container">
 
-    <!-- IDENTITAS KEDAI -->
     <section class="shop-summary">
 
       <h1
@@ -803,8 +801,8 @@
 
     </section>
 
-
     <!-- PENCARIAN DAN KATEGORI -->
+
     <div class="menu-navigation-sticky">
 
       <div class="search-wrap">
@@ -825,8 +823,6 @@
 
       </div>
 
-
-      <!-- KATEGORI -->
       <section class="category-section">
 
         <nav
@@ -847,8 +843,8 @@
 
     </div>
 
-
     <!-- DAFTAR MENU -->
+
     <section>
 
       <div class="menu-heading">
@@ -878,10 +874,7 @@
 
   </main>
 
-
-  <!-- ===================================================
-       TOMBOL KERANJANG BAWAH
-  ==================================================== -->
+  <!-- TOMBOL KERANJANG BAWAH -->
 
   <button
     class="cart-bar"
@@ -911,10 +904,7 @@
 
   </button>
 
-
-  <!-- ===================================================
-       OVERLAY KERANJANG
-  ==================================================== -->
+  <!-- OVERLAY KERANJANG -->
 
   <div
     class="cart-overlay"
@@ -922,10 +912,7 @@
     hidden
   ></div>
 
-
-  <!-- ===================================================
-       PANEL KERANJANG
-  ==================================================== -->
+  <!-- PANEL KERANJANG -->
 
   <section
     class="cart-sheet"
@@ -949,7 +936,6 @@
 
     </header>
 
-
     <div
       class="cart-items"
       id="cart-items"
@@ -960,7 +946,6 @@
       </div>
 
     </div>
-
 
     <div class="cart-summary">
 
@@ -989,17 +974,11 @@
 
   </section>
 
-
-  <!-- ===================================================
-       GLOBAL HEADER JAVASCRIPT
-  ==================================================== -->
+  <!-- GLOBAL HEADER JAVASCRIPT -->
 
   <script src="js/header.js?v=1.6.0"></script>
 
-
-  <!-- ===================================================
-       CUSTOMER MENU JAVASCRIPT
-  ==================================================== -->
+  <!-- CUSTOMER MENU JAVASCRIPT -->
 
   <script>
     "use strict";
@@ -1014,13 +993,11 @@
     const SUPABASE_ANON_KEY =
       "sb_publishable_X3z6XFroL-eNdwB14y6dYw_81dvj1yN";
 
-
     const supabaseClient =
       window.supabase.createClient(
         SUPABASE_URL,
         SUPABASE_ANON_KEY
       );
-
 
     /* =====================================================
        STATE MENU
@@ -1039,6 +1016,7 @@
     let toolbarCartButton = null;
     let headerReady = false;
 
+    let menuRefreshBusy = false;
 
     /* =====================================================
        ELEMEN HALAMAN
@@ -1077,7 +1055,6 @@
     const cartItemsEl =
       document.getElementById("cart-items");
 
-
     /* =====================================================
        FORMAT RUPIAH
     ===================================================== */
@@ -1089,7 +1066,6 @@
         maximumFractionDigits: 0
       }).format(Number(value) || 0);
     }
-
 
     /* =====================================================
        ESCAPE HTML
@@ -1110,7 +1086,6 @@
       );
     }
 
-
     /* =====================================================
        ICON LUCIDE
     ===================================================== */
@@ -1123,7 +1098,6 @@
         window.lucide.createIcons();
       }
     }
-
 
     /* =====================================================
        GLOBAL HEADER DAN TOOLBAR
@@ -1195,16 +1169,13 @@
         );
       }
 
-      if (
-        !toolbar.contains(toolbarCartButton)
-      ) {
+      if (!toolbar.contains(toolbarCartButton)) {
         toolbar.appendChild(toolbarCartButton);
       }
 
       refreshIcons();
       renderCartSummary();
     }
-
 
     document.addEventListener(
       "kopihub:header-ready",
@@ -1215,18 +1186,15 @@
       }
     );
 
-
     document.addEventListener(
       "DOMContentLoaded",
       setupCustomerToolbar
     );
 
-
     window.addEventListener(
       "load",
       setupCustomerToolbar
     );
-
 
     /* =====================================================
        NAVIGASI HAMBURGER PELANGGAN
@@ -1266,7 +1234,6 @@
       }
     );
 
-
     /* =====================================================
        MEMUAT DATA KEDAI DAN MENU
     ===================================================== */
@@ -1284,7 +1251,6 @@
 
         const slug =
           params.get("kedai") || "aroma-coffee";
-
 
         /* DATA KEDAI */
 
@@ -1310,7 +1276,6 @@
 
         currentShop = shop;
 
-
         /* KATEGORI */
 
         const {
@@ -1331,7 +1296,6 @@
 
         categories = categoryData || [];
 
-
         /* PRODUK */
 
         const {
@@ -1343,7 +1307,6 @@
             "id,shop_id,category_id,name,description,image_url,item_type,price,stock_quantity,track_stock,is_available"
           )
           .eq("shop_id", shop.id)
-          .eq("is_available", true)
           .order("name", {
             ascending: true
           });
@@ -1361,7 +1324,6 @@
             );
           }
         );
-
 
         /* IDENTITAS KEDAI */
 
@@ -1385,7 +1347,6 @@
             "customer"
           );
         }
-
 
         /* RENDER HALAMAN */
 
@@ -1415,6 +1376,115 @@
       refreshIcons();
     }
 
+    /* =====================================================
+       PEMBARUAN STATUS MENU OTOMATIS
+       Memeriksa perubahan dari Kasir setiap 15 detik.
+    ===================================================== */
+
+    async function refreshMenuAvailability() {
+      if (!currentShop || menuRefreshBusy) return;
+
+      menuRefreshBusy = true;
+
+      try {
+        const {
+          data,
+          error
+        } = await supabaseClient
+          .from("kh_products")
+          .select(
+            "id,is_available,stock_quantity,track_stock"
+          )
+          .eq("shop_id", currentShop.id);
+
+        if (error) {
+          throw error;
+        }
+
+        const latestProducts = data || [];
+
+        const latestMap = new Map(
+          latestProducts.map(function(item) {
+            return [String(item.id), item];
+          })
+        );
+
+        products.forEach(function(product) {
+          const latest = latestMap.get(
+            String(product.id)
+          );
+
+          if (!latest) return;
+
+          product.is_available =
+            latest.is_available === true;
+
+          product.stock_quantity =
+            latest.stock_quantity;
+
+          product.track_stock =
+            latest.track_stock;
+        });
+
+        /* Hapus produk dari keranjang jika sudah tidak tersedia */
+
+        let removedUnavailableItems = [];
+
+        cart.forEach(function(item, productId) {
+          const latest = latestMap.get(
+            String(productId)
+          );
+
+          if (
+            !latest ||
+            latest.is_available !== true
+          ) {
+            removedUnavailableItems.push(item.name);
+            cart.delete(String(productId));
+            return;
+          }
+
+          item.product.is_available =
+            latest.is_available === true;
+
+          item.product.stock_quantity =
+            latest.stock_quantity;
+
+          item.product.track_stock =
+            latest.track_stock;
+
+          const availableStock =
+            getAvailableStock(item.product);
+
+          if (item.qty > availableStock) {
+            item.qty = availableStock;
+
+            if (item.qty <= 0) {
+              removedUnavailableItems.push(item.name);
+              cart.delete(String(productId));
+            }
+          }
+        });
+
+        renderProducts();
+        renderCart();
+
+        if (removedUnavailableItems.length) {
+          alert(
+            "Beberapa menu tidak lagi tersedia dan telah dihapus dari keranjang: " +
+            removedUnavailableItems.join(", ")
+          );
+        }
+
+      } catch (error) {
+        console.error(
+          "Gagal memperbarui status menu:",
+          error
+        );
+      } finally {
+        menuRefreshBusy = false;
+      }
+    }
 
     /* =====================================================
        KATEGORI
@@ -1447,7 +1517,6 @@
       );
 
       categoryStrip.appendChild(allButton);
-
 
       categories.forEach(
         function(category) {
@@ -1485,14 +1554,12 @@
       refreshIcons();
     }
 
-
     function setActiveCategory(categoryId) {
       activeCategory = categoryId;
 
       renderCategories();
       renderProducts();
     }
-
 
     /* =====================================================
        STOK PRODUK
@@ -1513,13 +1580,11 @@
       return Math.max(0, stock);
     }
 
-
     function getCartQuantity(productId) {
       const item = cart.get(String(productId));
 
       return item ? item.qty : 0;
     }
-
 
     /* =====================================================
        MENAMPILKAN PRODUK
@@ -1552,7 +1617,6 @@
         }
       );
 
-
       /* JUDUL KATEGORI */
 
       if (activeCategory === "all") {
@@ -1575,10 +1639,8 @@
             : "Menu";
       }
 
-
       menuCount.textContent =
         filtered.length + " menu";
-
 
       /* MENU KOSONG */
 
@@ -1594,9 +1656,7 @@
         return;
       }
 
-
       menuContainer.innerHTML = "";
-
 
       /* KARTU PRODUK */
 
@@ -1611,15 +1671,21 @@
           const stock =
             getAvailableStock(product);
 
+          const isAvailable =
+            product.is_available === true;
+
           const isOutOfStock =
             stock <= 0;
 
+          const canOrder =
+            isAvailable && !isOutOfStock;
 
           const card =
             document.createElement("article");
 
-          card.className = "product-card";
-
+          card.className =
+            "product-card" +
+            (!isAvailable ? " is-unavailable" : "");
 
           /* GAMBAR PRODUK */
 
@@ -1628,7 +1694,6 @@
 
           imageWrap.className =
             "product-image-wrap";
-
 
           if (product.image_url) {
             const image =
@@ -1646,28 +1711,47 @@
             image.onerror = function() {
               image.remove();
 
-              imageWrap.insertAdjacentHTML(
-                "afterbegin",
-                `
-                  <div class="product-image-fallback">
-                    <i data-lucide="image"></i>
-                  </div>
-                `
-              );
+              if (
+                !imageWrap.querySelector(
+                  ".product-image-fallback"
+                )
+              ) {
+                const fallback =
+                  document.createElement("div");
 
-              refreshIcons();
+                fallback.className =
+                  "product-image-fallback";
+
+                fallback.textContent = "☕";
+
+                imageWrap.insertBefore(
+                  fallback,
+                  imageWrap.firstChild
+                );
+              }
             };
 
             imageWrap.appendChild(image);
 
           } else {
             imageWrap.innerHTML = `
-              <div class="product-image-fallback">
-                <i data-lucide="image"></i>
-              </div>
+              <div class="product-image-fallback">☕</div>
             `;
           }
 
+          /* LABEL HABIS */
+
+          if (!isAvailable) {
+            const badge =
+              document.createElement("span");
+
+            badge.className =
+              "availability-badge";
+
+            badge.textContent = "HABIS";
+
+            imageWrap.appendChild(badge);
+          }
 
           /* TOMBOL PRODUK */
 
@@ -1677,15 +1761,10 @@
           action.className =
             "product-action";
 
-
-          if (isOutOfStock) {
+          if (!canOrder) {
             action.innerHTML = `
-              <span style="
-                padding:0 8px;
-                font-size:10px;
-                color:#A0A69F;
-              ">
-                Habis
+              <span class="unavailable-action">
+                ${!isAvailable ? "HABIS" : "STOK HABIS"}
               </span>
             `;
 
@@ -1747,9 +1826,7 @@
               );
           }
 
-
           imageWrap.appendChild(action);
-
 
           /* INFORMASI PRODUK */
 
@@ -1774,13 +1851,18 @@
               ${formatRupiah(product.price)}
             </div>
 
-            ${
-              isOutOfStock
-                ? '<div class="stock-label">Stok habis</div>'
-                : ""
-            }
+            <div class="product-availability ${
+              isAvailable ? "available" : "unavailable"
+            }">
+              ${
+                !isAvailable
+                  ? "Sedang tidak tersedia"
+                  : isOutOfStock
+                    ? "Stok habis"
+                    : "Tersedia"
+              }
+            </div>
           `;
-
 
           card.appendChild(imageWrap);
           card.appendChild(info);
@@ -1792,12 +1874,19 @@
       refreshIcons();
     }
 
-
     /* =====================================================
        TAMBAH PRODUK KE KERANJANG
     ===================================================== */
 
     function addToCart(product) {
+      if (product.is_available !== true) {
+        alert(
+          "Maaf, menu ini sedang tidak tersedia."
+        );
+
+        return;
+      }
+
       const productId =
         String(product.id);
 
@@ -1838,7 +1927,6 @@
       renderCart();
     }
 
-
     /* =====================================================
        UBAH JUMLAH PRODUK
     ===================================================== */
@@ -1854,6 +1942,17 @@
         cart.get(productId);
 
       if (!existing) return;
+
+      if (
+        difference > 0 &&
+        product.is_available !== true
+      ) {
+        alert(
+          "Menu ini sudah habis dan tidak dapat ditambahkan."
+        );
+
+        return;
+      }
 
       const newQuantity =
         existing.qty + difference;
@@ -1880,7 +1979,6 @@
       renderCart();
     }
 
-
     function changeCartQuantity(
       productId,
       difference
@@ -1895,7 +1993,6 @@
         difference
       );
     }
-
 
     /* =====================================================
        DATA TOTAL KERANJANG
@@ -1928,7 +2025,6 @@
       };
     }
 
-
     /* =====================================================
        RENDER KERANJANG
     ===================================================== */
@@ -1937,7 +2033,6 @@
       const data = getCartData();
 
       cartItemsEl.innerHTML = "";
-
 
       if (!data.items.length) {
         cartItemsEl.innerHTML = `
@@ -1955,7 +2050,6 @@
 
             row.className = "cart-item";
 
-
             const info =
               document.createElement("div");
 
@@ -1972,13 +2066,11 @@
               </div>
             `;
 
-
             const controls =
               document.createElement("div");
 
             controls.className =
               "cart-item-controls";
-
 
             const minus =
               document.createElement("button");
@@ -2001,13 +2093,11 @@
               }
             );
 
-
             const quantity =
               document.createElement("span");
 
             quantity.textContent =
               item.qty;
-
 
             const plus =
               document.createElement("button");
@@ -2030,7 +2120,6 @@
               }
             );
 
-
             controls.appendChild(minus);
             controls.appendChild(quantity);
             controls.appendChild(plus);
@@ -2043,23 +2132,19 @@
         );
       }
 
-
       document.getElementById(
         "cart-total"
       ).textContent =
         formatRupiah(data.total);
-
 
       document.getElementById(
         "checkout-button"
       ).disabled =
         data.items.length === 0;
 
-
       renderCartSummary();
       refreshIcons();
     }
-
 
     /* =====================================================
        UPDATE TOMBOL KERANJANG
@@ -2081,7 +2166,6 @@
       ).textContent =
         formatRupiah(data.total);
 
-
       const badge =
         document.getElementById(
           "toolbar-cart-badge"
@@ -2097,7 +2181,6 @@
           data.count === 0;
       }
     }
-
 
     /* =====================================================
        BUKA KERANJANG
@@ -2122,7 +2205,6 @@
         "cart-open"
       );
     }
-
 
     /* =====================================================
        TUTUP KERANJANG
@@ -2153,7 +2235,6 @@
       );
     }
 
-
     /* =====================================================
        EVENT KERANJANG
     ===================================================== */
@@ -2175,7 +2256,6 @@
       openCart
     );
 
-
     /* =====================================================
        PENCARIAN
     ===================================================== */
@@ -2190,7 +2270,6 @@
       }
     );
 
-
     /* =====================================================
        CHECKOUT
        Struktur payload tetap dipertahankan.
@@ -2200,7 +2279,7 @@
       "checkout-button"
     ).addEventListener(
       "click",
-      function() {
+      async function() {
         const data = getCartData();
 
         if (
@@ -2214,57 +2293,158 @@
           return;
         }
 
-        const items =
-          Array.from(cart.values()).map(
-            function(item) {
-              return {
-                id: item.id,
-                name: item.name,
-                price: item.price,
-                qty: item.qty
-              };
-            }
-          );
+        /* PERIKSA ULANG STATUS TERBARU DARI SERVER */
 
+        const checkoutButton =
+          document.getElementById("checkout-button");
 
-        const payload = {
-          shop_id: currentShop.id,
-          shop_name: currentShop.name,
-          shop_slug: currentShop.slug,
-          items: items,
-
-          total: items.reduce(
-            function(sum, item) {
-              return sum +
-                item.price * item.qty;
-            },
-            0
-          )
-        };
-
+        checkoutButton.disabled = true;
 
         try {
-          sessionStorage.setItem(
-            "kopihubCheckout",
-            JSON.stringify(payload)
+          const {
+            data: latestProducts,
+            error: latestError
+          } = await supabaseClient
+            .from("kh_products")
+            .select(
+              "id,is_available,stock_quantity,track_stock"
+            )
+            .eq("shop_id", currentShop.id)
+            .in(
+              "id",
+              data.items.map(function(item) {
+                return item.id;
+              })
+            );
+
+          if (latestError) {
+            throw latestError;
+          }
+
+          const latestMap = new Map(
+            (latestProducts || []).map(function(item) {
+              return [String(item.id), item];
+            })
           );
 
-          window.location.href =
-            "checkout.html";
+          const unavailableItem =
+            data.items.find(function(item) {
+              const latest = latestMap.get(
+                String(item.id)
+              );
+
+              return (
+                !latest ||
+                latest.is_available !== true
+              );
+            });
+
+          if (unavailableItem) {
+            await refreshMenuAvailability();
+
+            alert(
+              "Menu " +
+              unavailableItem.name +
+              " sedang habis. Silakan periksa kembali keranjang Anda."
+            );
+
+            return;
+          }
+
+          const stockExceededItem =
+            data.items.find(function(item) {
+              const latest = latestMap.get(
+                String(item.id)
+              );
+
+              if (!latest || !latest.track_stock) {
+                return false;
+              }
+
+              const stock =
+                Number(latest.stock_quantity);
+
+              return (
+                !Number.isFinite(stock) ||
+                item.qty > Math.max(0, stock)
+              );
+            });
+
+          if (stockExceededItem) {
+            await refreshMenuAvailability();
+
+            alert(
+              "Stok " +
+              stockExceededItem.name +
+              " tidak mencukupi. Silakan periksa kembali keranjang Anda."
+            );
+
+            return;
+          }
+
+          const items =
+            Array.from(cart.values()).map(
+              function(item) {
+                return {
+                  id: item.id,
+                  name: item.name,
+                  price: item.price,
+                  qty: item.qty
+                };
+              }
+            );
+
+          const payload = {
+            shop_id: currentShop.id,
+            shop_name: currentShop.name,
+            shop_slug: currentShop.slug,
+            items: items,
+
+            total: items.reduce(
+              function(sum, item) {
+                return sum +
+                  item.price * item.qty;
+              },
+              0
+            )
+          };
+
+          try {
+            sessionStorage.setItem(
+              "kopihubCheckout",
+              JSON.stringify(payload)
+            );
+
+            window.location.href =
+              "checkout.html";
+
+          } catch (error) {
+            console.error(
+              "Checkout error:",
+              error
+            );
+
+            alert(
+              "Tidak dapat menyiapkan checkout. Silakan coba kembali."
+            );
+          }
 
         } catch (error) {
           console.error(
-            "Checkout error:",
+            "Pemeriksaan ketersediaan checkout gagal:",
             error
           );
 
           alert(
-            "Tidak dapat menyiapkan checkout. Silakan coba kembali."
+            "Ketersediaan menu belum dapat diperiksa. Silakan coba kembali."
           );
+
+        } finally {
+          checkoutButton.disabled =
+            getCartData().items.length === 0;
         }
       }
     );
-
 
     /* =====================================================
        TUTUP PANEL DENGAN ESCAPE
@@ -2282,12 +2462,18 @@
       }
     );
 
-
     /* =====================================================
        START
     ===================================================== */
 
     loadShopAndMenu();
+
+    /* PERBARUI STATUS MENU SETIAP 15 DETIK */
+
+    setInterval(
+      refreshMenuAvailability,
+      15000
+    );
 
   </script>
 

@@ -3958,6 +3958,7 @@ function updateAdminBackButton() {
 }
 
 
+
 /* =========================================
    MENAMPILKAN HALAMAN ADMIN
 ========================================= */
@@ -3974,8 +3975,12 @@ function showPage(page) {
     "commission-invoices": commissionInvoicesSection,
     "commission-verification": commissionVerificationSection,
     "commission-payment-history": commissionPaymentHistorySection,
-    "platform-income": platformIncomeSection,
-    "service-fee-payment-history": serviceFeePaymentHistorySection,
+
+    "platform-income":
+      document.getElementById("platform-income-section"),
+
+    "service-fee-payment-history":
+      document.getElementById("service-fee-payment-history-section"),
 
     platformTransactions: platformTransactionsSection,
     users: usersSection,
@@ -4080,13 +4085,47 @@ function showPage(page) {
   ===================================== */
 
   if (page === "platform-income") {
-    loadPlatformIncome();
+
+    if (typeof loadPlatformIncome === "function") {
+      loadPlatformIncome();
+
+    } else {
+
+      const message =
+        document.getElementById("platform-income-message");
+
+      if (message) {
+        message.textContent =
+          "Data pendapatan platform belum dapat dimuat.";
+      }
+
+      console.warn(
+        "loadPlatformIncome() belum tersedia."
+      );
+    }
   }
 
   /* RIWAYAT PEMBAYARAN BIAYA LAYANAN */
 
   if (page === "service-fee-payment-history") {
-    loadServiceFeePaymentHistory();
+
+    if (typeof loadServiceFeePaymentHistory === "function") {
+      loadServiceFeePaymentHistory();
+
+    } else {
+
+      const message =
+        document.getElementById("service-fee-payment-history-message");
+
+      if (message) {
+        message.textContent =
+          "Data riwayat pembayaran biaya layanan belum dapat dimuat.";
+      }
+
+      console.warn(
+        "loadServiceFeePaymentHistory() belum tersedia."
+      );
+    }
   }
 
   /* PENGATURAN PLATFORM */

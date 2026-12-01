@@ -2387,7 +2387,14 @@ main,
       Buat Draft Invoice
     </button>
   </div>
-
+<div style="margin: 12px 0 16px;">
+  <button
+    type="button"
+    class="action-button"
+    id="create-commission-invoice-draft">
+    Buat Draft Invoice
+  </button>
+</div>
   <div
     id="commission-invoice-message"
     class="muted"
@@ -5069,20 +5076,21 @@ savePlatformLogoButton?.addEventListener(
     }
 
     function commissionStatus(value) {
-      const labels = {
-        unpaid: "Belum dibayar",
-        paid: "Lunas",
-        issued: "Menunggu pembayaran",
-        submitted: "Menunggu verifikasi",
-        approved: "Disetujui",
-        rejected: "Ditolak",
-        carried_forward: "Dibawa ke invoice berikutnya",
-        cancelled: "Dibatalkan"
-      };
+  const labels = {
+    unpaid: "Belum dibayar",
+    paid: "Lunas",
+    draft: "Draft — belum diterbitkan",
+    issued: "Menunggu pembayaran",
+    submitted: "Menunggu verifikasi",
+    approved: "Disetujui",
+    rejected: "Ditolak",
+    carried_forward: "Dibawa ke invoice berikutnya",
+    cancelled: "Dibatalkan",
+    void: "Dibatalkan"
+  };
 
-      return labels[value] || value || "-";
-    }
-
+  return labels[value] || value || "-";
+}
     function commissionSetMessage(
       id,
       message,
@@ -5162,36 +5170,146 @@ savePlatformLogoButton?.addEventListener(
     }
 
     function renderCommissionInvoices(rows) {
-      const container =
-        document.getElementById("commission-invoice-list");
+  const container =
+    document.getElementById("commission-invoice-list");
 
-      if (!container) return;
+  if (!container) return;
 
-      if (!rows || !rows.length) {
-        container.innerHTML =
-          '<p class="empty-state">Belum ada invoice yang diterbitkan.</p>';
+  if (!rows || !rows.length) {
+    container.innerHTML =
+      '<p class="empty-state">Belum ada invoice atau draft invoice.</p>';
+    return;
+  }
 
-        return;
-      }
+  container.innerHTML = rows.map(item => {
+    const isDraft = item.status === "draft";
 
-      container.innerHTML = rows.map(item => `
-        <div class="commission-record">
-          <div class="commission-record-main">
-            <strong>${commissionEscape(item.invoice_number || "Invoice")}</strong>
-            <small>${commissionEscape(item.shop_name || "Kedai")}</small>
-            <small>Periode: ${commissionDate(item.period_start)} – ${commissionDate(item.period_end)}</small>
-            <small>Saldo awal: ${commissionRupiah(item.opening_balance)}</small>
-            <small>Biaya periode: ${commissionRupiah(item.period_fee)}</small>
-          </div>
-          <div class="commission-record-side">
-            <strong>${commissionRupiah(item.total_due)}</strong>
-            <span>${commissionEscape(commissionStatus(item.status))}</span>
-            <small>Jatuh tempo: ${commissionDate(item.due_at)}</small>
-          </div>
+    return `
+      <div class="commission-record">
+        <div class="commission-record-main">
+          <strong>${commissionEscape(item.invoice_number || "Invoice")}</strong>
+          <small>${commissionEscape(item.shop_name || "Kedai")}</small>
+          <small>Periode: ${commissionDate(item.period_start)} – ${commissionDate(item.period_end)}</small>
+          <small>Saldo awal: ${commissionRupiah(item.opening_balance)}</small>
+          <small>Biaya periode: ${commissionRupiah(item.period_fee)}</small>
         </div>
-      `).join("");
+
+        <div class="commission-record-side">
+          <strong>${commissionRupiah(item.total_due)}</strong>
+          <span>${commissionEscape(commissionStatus(item.status))}</span>
+          <small>Jatuh tempo: ${commissionDate(item.due_at)}</small>
+
+          ${
+            isDraft
+              ? `<button
+                   type="button"
+                   class="action-button commission-issue-btn"
+                   data-invoice-id="${commissionEscape(item.id)}">
+                   Terbitkan Invoice
+                 </button>`
+              : ""
+          }
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+  async function createCommissionInvoiceDrafts() {
+  const button = document.getElementById(
+    "create-commission-invoice-draft"
+  );
+
+  if (!confirm(
+    "Buat draft invoice bulanan berdasarkan biaya layanan yang belum dilunasi?"
+  )) {
+    return;
+  }
+
+  if (button) button.disabled = true;
+
+  commissionSetMessage(
+    "commission-invoice-message",
+    "Sedang membuat draft invoice..."
+  );
+
+  try {
+    const { data, error } = await client.rpc(
+      "kh_admin_create_monthly_invoice_drafts"
+    );
+
+    if (error) throw error;
+
+    if (data?.success !== true) {
+      throw new Error(
+        data?.message || "Draft invoice gagal dibuat."
+      );
     }
 
+    alert(
+      data.message || "Proses pembuatan draft invoice selesai."
+    );
+
+    await loadCommissionData();
+
+  } catch (error) {
+    console.error("Buat draft invoice:", error);
+
+    alert(
+      error.message || "Terjadi kesalahan saat membuat draft invoice."
+    );
+
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function issueCommissionInvoice(invoiceId) {
+  if (!invoiceId) return;
+
+  if (!confirm(
+    "Terbitkan invoice ini sekarang? Setelah diterbitkan, Owner dapat melihat dan mengajukan pembayaran."
+  )) {
+    return;
+  }
+
+  const button = document.querySelector(
+    `.commission-issue-btn[data-invoice-id="${invoiceId}"]`
+  );
+
+  if (button) button.disabled = true;
+
+  try {
+    const { data, error } = await client.rpc(
+      "kh_admin_issue_monthly_invoice",
+      {
+        p_invoice_id: invoiceId
+      }
+    );
+
+    if (error) throw error;
+
+    if (data?.success !== true) {
+      throw new Error(
+        data?.message || "Invoice gagal diterbitkan."
+      );
+    }
+
+    alert(
+      data.message || "Invoice berhasil diterbitkan."
+    );
+
+    await loadCommissionData();
+
+  } catch (error) {
+    console.error("Terbitkan invoice:", error);
+
+    alert(
+      error.message || "Terjadi kesalahan saat menerbitkan invoice."
+    );
+
+    if (button) button.disabled = false;
+  }
+}
     async function renderCommissionPayments(rows) {
       const container =
         document.getElementById("commission-payment-list");

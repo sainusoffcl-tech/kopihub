@@ -4509,6 +4509,181 @@ async function loadPartnerShops() {
   refreshIcons();
 }
 
+  function showPartnerShopsList() {
+
+  shopsListView.hidden = false;
+  shopsDetailView.hidden = true;
+
+  const pageTitle =
+    document.getElementById("page-title");
+
+  if (pageTitle) {
+    pageTitle.textContent =
+      "Daftar Kedai Mitra yang Aktif";
+  }
+
+  if (contentScroll) {
+    contentScroll.scrollTop = 0;
+  }
+
+  updateAdminBackButton();
+}
+
+async function openPartnerDetail(shop) {
+
+  if (!shop || !shop.id) {
+    alert("Data kedai tidak valid.");
+    return;
+  }
+
+  shopsListView.hidden = true;
+  shopsDetailView.hidden = false;
+
+  const pageTitle =
+    document.getElementById("page-title");
+
+  if (pageTitle) {
+    pageTitle.textContent = "Detail Mitra";
+  }
+
+  updateAdminBackButton();
+
+  partnerDetail.replaceChildren();
+
+  if (contentScroll) {
+    contentScroll.scrollTop = 0;
+  }
+
+  const loadingText = document.createElement("p");
+  loadingText.className = "muted";
+  loadingText.textContent = "Memuat informasi kedai...";
+
+  partnerDetail.appendChild(loadingText);
+
+  try {
+
+    const { data, error } = await client.rpc(
+      "kh_admin_get_shop_detail",
+      {
+        p_shop_id: shop.id
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.shop) {
+      throw new Error("Informasi kedai tidak ditemukan.");
+    }
+
+    const shopInfo = data.shop;
+    const ownerInfo = data.owner || {};
+
+    let joinedDate = "Belum tersedia";
+
+    if (shopInfo.joined_at) {
+      const date = new Date(shopInfo.joined_at);
+
+      if (!Number.isNaN(date.getTime())) {
+        joinedDate = date.toLocaleDateString(
+          "id-ID",
+          {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          }
+        );
+      }
+    }
+
+    const card = document.createElement("div");
+    card.className = "partner-detail-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Informasi Kedai";
+
+    card.appendChild(heading);
+
+    function addField(label, value, extraClass = "") {
+
+      const row = document.createElement("div");
+      row.className = "partner-detail-row";
+
+      const labelElement = document.createElement("span");
+      labelElement.className = "partner-detail-label";
+      labelElement.textContent = label;
+
+      const valueElement = document.createElement("span");
+      valueElement.className =
+        "partner-detail-value " + extraClass;
+
+      valueElement.textContent =
+        value === null || value === undefined || value === ""
+          ? "Belum tersedia"
+          : String(value);
+
+      row.append(labelElement, valueElement);
+      card.appendChild(row);
+    }
+
+    addField("Nama Kedai", shopInfo.name);
+
+    addField(
+      "ID Kedai",
+      shopInfo.shop_code || shopInfo.id
+    );
+
+    addField(
+      "Nama Pemilik Kedai",
+      ownerInfo.name
+    );
+
+    addField(
+      "Email",
+      ownerInfo.email
+    );
+
+    addField(
+      "Nomor Telepon",
+      ownerInfo.phone || shopInfo.phone
+    );
+
+    addField(
+      "Alamat atau Lokasi Kedai",
+      shopInfo.address
+    );
+
+    addField(
+      "Tanggal Bergabung",
+      joinedDate
+    );
+
+    addField(
+      "Status",
+      shopInfo.status,
+      "active"
+    );
+
+    partnerDetail.replaceChildren(card);
+
+  } catch (error) {
+
+    console.error(
+      "Gagal memuat Detail Mitra:",
+      error
+    );
+
+    partnerDetail.replaceChildren();
+
+    const errorMessage = document.createElement("div");
+    errorMessage.className = "warning";
+
+    errorMessage.textContent =
+      "Detail Mitra gagal dimuat: " +
+      (error.message || "Terjadi kesalahan.");
+
+    partnerDetail.appendChild(errorMessage);
+  }
+}
  /* =========================================
        MEMUAT PESANAN PLATFORM
        Tidak menampilkan nama pelanggan

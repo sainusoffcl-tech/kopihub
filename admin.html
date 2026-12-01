@@ -2108,6 +2108,234 @@ main,
     margin-bottom: 0;
   }
 }
+  
+/* =========================================
+   KOPIHUB — STYLING SELURUH HALAMAN KOMISI
+   Berlaku untuk Ringkasan, Tagihan,
+   Verifikasi, dan Riwayat Pembayaran.
+========================================= */
+
+.commission-page-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 12px;
+}
+
+.commission-page-section > .panel {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 var(--kh-card-gap);
+  padding: var(--kh-card-padding);
+  border: 1px solid var(--line);
+  border-radius: var(--kh-card-radius);
+  background: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+.commission-page-section > .panel:last-child {
+  margin-bottom: 0;
+}
+
+.commission-page-section > .panel > strong {
+  display: block;
+  margin: 0 0 7px;
+  color: var(--green);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.commission-page-section .panel p.muted {
+  margin: 5px 0 15px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.commission-page-section .settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.commission-page-section .settings-heading strong {
+  display: block;
+  color: var(--green);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.commission-page-section .settings-heading p {
+  margin: 5px 0 0;
+}
+
+/* CATATAN KOMISI, INVOICE, DAN PEMBAYARAN */
+
+.commission-page-section .commission-record {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 10px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0e9;
+}
+
+.commission-page-section .commission-record:last-child {
+  border-bottom: 0;
+}
+
+.commission-page-section .commission-record-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.commission-page-section .commission-record-main strong {
+  color: var(--green);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.commission-page-section .commission-record-main small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.commission-page-section .commission-record-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  max-width: 45%;
+  text-align: right;
+}
+
+.commission-page-section .commission-record-side strong {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.commission-page-section .commission-record-side span {
+  padding: 5px 9px;
+  border-radius: 20px;
+  color: #45634b;
+  background: #edf3eb;
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 750;
+}
+
+.commission-page-section .commission-record-side small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* KARTU VERIFIKASI PEMBAYARAN */
+
+.commission-page-section .commission-payment-record {
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 0;
+}
+
+.commission-page-section .commission-payment-record
+.commission-record-main {
+  width: 100%;
+}
+
+.commission-page-section .commission-record-actions {
+  display: flex;
+  gap: 9px;
+  width: 100%;
+}
+
+.commission-page-section .commission-record-actions button {
+  flex: 1 1 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.commission-page-section .commission-approve-btn {
+  color: #ffffff;
+  background: #245b3b;
+}
+
+.commission-page-section .commission-reject-btn {
+  color: #a52c2c;
+  background: #fcebea;
+}
+
+.commission-page-section .commission-record-actions button:disabled {
+  opacity: .55;
+}
+
+/* KONDISI KOSONG DAN PESAN STATUS */
+
+.commission-page-section .empty-state {
+  margin: 8px 0 0;
+  padding: 22px 12px;
+  border: 1px dashed #dfe5dc;
+  border-radius: 12px;
+  color: var(--muted);
+  background: #fafbf8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.commission-page-section [aria-live="polite"] {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* RIWAYAT PEMBAYARAN */
+
+.commission-page-section #commission-payment-history-list {
+  width: 100%;
+  min-width: 0;
+}
+
+/* PENYESUAIAN IPHONE */
+
+@media (max-width: 600px) {
+  .commission-page-section > .panel {
+    margin-bottom: 12px;
+    padding: 16px;
+  }
+
+  .commission-page-section > .panel:last-child {
+    margin-bottom: 0;
+  }
+
+  .commission-page-section .commission-record {
+    gap: 10px;
+  }
+
+  .commission-page-section .commission-record-side {
+    max-width: 42%;
+  }
+}
+
 </style>
 </head>
 

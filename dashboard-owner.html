@@ -10467,7 +10467,7 @@ function createInvoicePaymentForm(invoice, card) {
       const { data, error } = await client.rpc(
         "kh_owner_submit_invoice_payment",
         {
-          p_invoice_id: invoice.id,
+          p_invoice_id: invoice.invoice_id,
           p_amount: amount,
           p_proof_path: proofPath
         }

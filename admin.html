@@ -6695,6 +6695,736 @@ document.getElementById("reload-users")
     loadUsers
   );
 
+/* =====================================================
+   KOPIHUB ADMIN
+   TRANSAKSI PLATFORM
+   VERSION 1.0
+   RPC:
+   - kh_admin_get_platform_order_summary
+   - kh_admin_get_platform_order_details
+===================================================== */
+
+let ptCurrentShop = null;
+let ptDetailOffset = 0;
+let ptDetailTotal = 0;
+let ptDetailLoading = false;
+let ptCurrentPeriodDate = null;
+
+
+/* =====================================================
+   ELEMEN TRANSAKSI PLATFORM
+===================================================== */
+
+const ptPeriodInput =
+  document.getElementById("pt-period");
+
+const ptDateInput =
+  document.getElementById("pt-date");
+
+const ptWeekInput =
+  document.getElementById("pt-week");
+
+const ptMonthInput =
+  document.getElementById("pt-month");
+
+const ptYearInput =
+  document.getElementById("pt-year");
+
+const ptTransactionsMessage =
+  document.getElementById("pt-transactions-message");
+
+const ptTransactionsList =
+  document.getElementById("pt-transactions-list");
+
+const ptPeriodLabel =
+  document.getElementById("pt-period-label");
+
+const ptDetailSection =
+  document.getElementById("pt-order-detail-section");
+
+const ptDetailList =
+  document.getElementById("pt-order-detail-list");
+
+const ptDetailMessage =
+  document.getElementById("pt-order-detail-message");
+
+const ptDetailShopName =
+  document.getElementById("pt-detail-shop-name");
+
+const ptDetailPeriod =
+  document.getElementById("pt-detail-period");
+
+const ptDetailOrderCount =
+  document.getElementById("pt-detail-order-count");
+
+
+/* =====================================================
+   FORMAT TANGGAL
+===================================================== */
+
+function ptTodayString() {
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+
+function ptDateToISOWeek(dateString) {
+  const date = new Date(`${dateString}T00:00:00Z`);
+
+  const day = date.getUTCDay() || 7;
+
+  date.setUTCDate(
+    date.getUTCDate() + 4 - day
+  );
+
+  const year = date.getUTCFullYear();
+
+  const yearStart = new Date(
+    Date.UTC(year, 0, 1)
+  );
+
+  const week = Math.ceil(
+    (
+      (
+        date - yearStart
+      ) / 86400000 + 1
+    ) / 7
+  );
+
+  return (
+    `${year}-W` +
+    String(week).padStart(2, "0")
+  );
+}
+
+
+function ptISOWeekStart(weekValue) {
+  const match = /^(\d{4})-W(\d{2})$/.exec(
+    weekValue || ""
+  );
+
+  if (!match) {
+    throw new Error("Minggu yang dipilih tidak valid.");
+  }
+
+  const year = Number(match[1]);
+  const week = Number(match[2]);
+
+  if (week < 1 || week > 53) {
+    throw new Error("Nomor minggu tidak valid.");
+  }
+
+  const januaryFourth = new Date(
+    Date.UTC(year, 0, 4)
+  );
+
+  const day = januaryFourth.getUTCDay() || 7;
+
+  januaryFourth.setUTCDate(
+    januaryFourth.getUTCDate() -
+    day +
+    1 +
+    (week - 1) * 7
+  );
+
+  const resultYear = januaryFourth.getUTCFullYear();
+
+  const resultMonth = String(
+    januaryFourth.getUTCMonth() + 1
+  ).padStart(2, "0");
+
+  const resultDay = String(
+    januaryFourth.getUTCDate()
+  ).padStart(2, "0");
+
+  return `${resultYear}-${resultMonth}-${resultDay}`;
+}
+
+
+function ptGetSelectedDate() {
+  const period = ptPeriodInput.value;
+
+  if (period === "daily") {
+    if (!ptDateInput.value) {
+      throw new Error("Silakan pilih tanggal.");
+    }
+
+    return ptDateInput.value;
+  }
+
+  if (period === "weekly") {
+    if (!ptWeekInput.value) {
+      throw new Error("Silakan pilih minggu.");
+    }
+
+    return ptISOWeekStart(ptWeekInput.value);
+  }
+
+  if (period === "monthly") {
+    if (!ptMonthInput.value) {
+      throw new Error("Silakan pilih bulan.");
+    }
+
+    return `${ptMonthInput.value}-01`;
+  }
+
+  if (period === "yearly") {
+    const year = Number(ptYearInput.value);
+
+    if (
+      !Number.isInteger(year) ||
+      year < 2020 ||
+      year > 2100
+    ) {
+      throw new Error("Tahun yang dipilih tidak valid.");
+    }
+
+    return `${year}-01-01`;
+  }
+
+  throw new Error("Periode tidak dikenal.");
+}
+
+
+function ptFormatDate(dateString) {
+  if (!dateString) return "-";
+
+  const date = new Date(
+    `${dateString}T00:00:00Z`
+  );
+
+  return date.toLocaleDateString(
+    "id-ID",
+    {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC"
+    }
+  );
+}
+
+
+function ptGetPeriodLabel(period, dateString) {
+  const date = new Date(
+    `${dateString}T00:00:00Z`
+  );
+
+  if (period === "daily") {
+    return "Tanggal " + ptFormatDate(dateString);
+  }
+
+  if (period === "weekly") {
+    const end = new Date(date);
+
+    end.setUTCDate(
+      end.getUTCDate() + 6
+    );
+
+    const endString =
+      end.toISOString().slice(0, 10);
+
+    return (
+      "Minggu " +
+      ptFormatDate(dateString) +
+      " – " +
+      ptFormatDate(endString)
+    );
+  }
+
+  if (period === "monthly") {
+    return date.toLocaleDateString(
+      "id-ID",
+      {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+      }
+    );
+  }
+
+  if (period === "yearly") {
+    return String(date.getUTCFullYear());
+  }
+
+  return "";
+}
+
+
+/* =====================================================
+   FILTER PERIODE
+===================================================== */
+
+function ptUpdatePeriodFilter() {
+  const period = ptPeriodInput.value;
+
+  document.getElementById(
+    "pt-daily-filter"
+  ).hidden = period !== "daily";
+
+  document.getElementById(
+    "pt-weekly-filter"
+  ).hidden = period !== "weekly";
+
+  document.getElementById(
+    "pt-monthly-filter"
+  ).hidden = period !== "monthly";
+
+  document.getElementById(
+    "pt-yearly-filter"
+  ).hidden = period !== "yearly";
+}
+
+
+/* =====================================================
+   TAMPILKAN REKAP KEDAI
+===================================================== */
+
+function ptRenderShopSummary(shops) {
+  ptTransactionsList.replaceChildren();
+
+  if (!shops.length) {
+    const empty = document.createElement("div");
+
+    empty.className = "pt-empty";
+    empty.textContent =
+      "Belum ada Kedai Mitra yang terdaftar.";
+
+    ptTransactionsList.appendChild(empty);
+    return;
+  }
+
+  shops.forEach(shop => {
+    const card = document.createElement("div");
+
+    card.className = "pt-transaction-card";
+
+    const main = document.createElement("div");
+
+    main.className = "pt-transaction-main";
+
+    const name = document.createElement("strong");
+
+    name.textContent =
+      shop.shop_name || "Kedai tanpa nama";
+
+    const count = document.createElement("small");
+
+    count.textContent =
+      Number(shop.order_count || 0).toLocaleString("id-ID") +
+      " pesanan selesai";
+
+    main.append(name, count);
+
+    const side = document.createElement("div");
+
+    side.className = "pt-transaction-side";
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "pt-detail-button";
+    button.textContent = "Detail Pesanan";
+
+    button.dataset.shopId = shop.shop_id;
+    button.dataset.shopName =
+      shop.shop_name || "Kedai tanpa nama";
+
+    side.appendChild(button);
+
+    card.append(main, side);
+
+    ptTransactionsList.appendChild(card);
+  });
+}
+
+
+/* =====================================================
+   MEMUAT REKAP TRANSAKSI PLATFORM
+===================================================== */
+
+async function loadPlatformTransactions() {
+  if (!ptTransactionsMessage || !ptTransactionsList) {
+    return;
+  }
+
+  try {
+    const period = ptPeriodInput.value;
+    const selectedDate = ptGetSelectedDate();
+
+    ptCurrentPeriodDate = selectedDate;
+
+    ptTransactionsMessage.textContent =
+      "Memuat rekap pesanan selesai...";
+
+    ptTransactionsList.replaceChildren();
+
+    ptShowShopList();
+
+    const { data, error } = await client.rpc(
+      "kh_admin_get_platform_order_summary",
+      {
+        p_period: period,
+        p_date: selectedDate
+      }
+    );
+
+    if (error) throw error;
+
+    if (data?.success !== true) {
+      throw new Error(
+        data?.message ||
+        "Rekap pesanan gagal dimuat."
+      );
+    }
+
+    const shops = Array.isArray(data.shops)
+      ? data.shops
+      : [];
+
+    ptPeriodLabel.textContent =
+      ptGetPeriodLabel(period, selectedDate);
+
+    ptRenderShopSummary(shops);
+
+    const totalOrders = shops.reduce(
+      (total, shop) =>
+        total + Number(shop.order_count || 0),
+      0
+    );
+
+    ptTransactionsMessage.textContent =
+      shops.length.toLocaleString("id-ID") +
+      " Kedai Mitra · " +
+      totalOrders.toLocaleString("id-ID") +
+      " pesanan selesai.";
+
+  } catch (error) {
+    console.error(
+      "Transaksi Platform:",
+      error
+    );
+
+    ptTransactionsList.replaceChildren();
+
+    ptTransactionsMessage.textContent =
+      error.message ||
+      "Rekap Transaksi Platform gagal dimuat.";
+
+    ptTransactionsMessage.style.color = "#B42318";
+  }
+}
+
+
+/* =====================================================
+   TAMPILKAN / SEMBUNYIKAN DAFTAR KEDAI
+===================================================== */
+
+function ptShowShopList() {
+  ptDetailSection.hidden = true;
+
+  ptTransactionsList.hidden = false;
+  ptTransactionsMessage.hidden = false;
+
+  document.querySelector(
+    "#platform-transactions-section .pt-filter-card"
+  ).hidden = false;
+
+  document.querySelector(
+    "#platform-transactions-section .pt-list-heading"
+  ).hidden = false;
+
+  ptCurrentShop = null;
+}
+
+
+function ptShowDetailView() {
+  ptTransactionsList.hidden = true;
+  ptTransactionsMessage.hidden = true;
+
+  document.querySelector(
+    "#platform-transactions-section .pt-filter-card"
+  ).hidden = true;
+
+  document.querySelector(
+    "#platform-transactions-section .pt-list-heading"
+  ).hidden = true;
+
+  ptDetailSection.hidden = false;
+}
+
+
+/* =====================================================
+   TAMPILKAN DETAIL PESANAN
+===================================================== */
+
+function ptRenderOrderDetails(orders, append = false) {
+  if (!append) {
+    ptDetailList.replaceChildren();
+  }
+
+  orders.forEach(order => {
+    const card = document.createElement("div");
+
+    card.className = "pt-order-detail-card";
+
+    const number = document.createElement("strong");
+
+    number.textContent =
+      "Nomor Pesanan: " +
+      String(order.order_number ?? "-");
+
+    const date = document.createElement("small");
+
+    date.textContent =
+      "Tanggal: " +
+      String(order.order_date || "-");
+
+    const time = document.createElement("small");
+
+    time.textContent =
+      "Waktu: " +
+      String(order.order_time || "-");
+
+    card.append(
+      number,
+      date,
+      time
+    );
+
+    ptDetailList.appendChild(card);
+  });
+}
+
+
+/* =====================================================
+   MEMUAT DETAIL PESANAN
+===================================================== */
+
+async function ptLoadOrderDetails(append = false) {
+  if (!ptCurrentShop || ptDetailLoading) return;
+
+  ptDetailLoading = true;
+
+  const loadMoreButton =
+    ptDetailList.querySelector(".pt-load-more");
+
+  if (loadMoreButton) {
+    loadMoreButton.remove();
+  }
+
+  ptDetailMessage.textContent =
+    append
+      ? "Memuat pesanan berikutnya..."
+      : "Memuat detail pesanan...";
+
+  try {
+    const { data, error } = await client.rpc(
+      "kh_admin_get_platform_order_details",
+      {
+        p_shop_id: ptCurrentShop.id,
+        p_period: ptPeriodInput.value,
+        p_date: ptCurrentPeriodDate,
+        p_limit: 200,
+        p_offset: ptDetailOffset
+      }
+    );
+
+    if (error) throw error;
+
+    if (data?.success !== true) {
+      throw new Error(
+        data?.message ||
+        "Detail pesanan gagal dimuat."
+      );
+    }
+
+    const orders = Array.isArray(data.orders)
+      ? data.orders
+      : [];
+
+    ptDetailTotal = Number(data.total_count || 0);
+
+    ptDetailOrderCount.textContent =
+      ptDetailTotal.toLocaleString("id-ID") +
+      " pesanan selesai";
+
+    ptRenderOrderDetails(
+      orders,
+      append
+    );
+
+    ptDetailOffset += orders.length;
+
+    if (!append && orders.length === 0) {
+      ptDetailMessage.textContent =
+        "Tidak ada pesanan selesai pada periode ini.";
+    } else {
+      ptDetailMessage.textContent =
+        "Menampilkan " +
+        Math.min(ptDetailOffset, ptDetailTotal)
+          .toLocaleString("id-ID") +
+        " dari " +
+        ptDetailTotal.toLocaleString("id-ID") +
+        " pesanan selesai.";
+    }
+
+    if (data.has_more === true) {
+      const moreButton =
+        document.createElement("button");
+
+      moreButton.type = "button";
+      moreButton.className = "pt-load-more";
+      moreButton.textContent =
+        "Muat Lebih Banyak Pesanan";
+
+      moreButton.addEventListener(
+        "click",
+        () => ptLoadOrderDetails(true)
+      );
+
+      ptDetailList.appendChild(moreButton);
+    }
+
+  } catch (error) {
+    console.error(
+      "Detail Pesanan Platform:",
+      error
+    );
+
+    ptDetailMessage.textContent =
+      error.message ||
+      "Detail pesanan gagal dimuat.";
+
+    ptDetailMessage.style.color = "#B42318";
+
+  } finally {
+    ptDetailLoading = false;
+  }
+}
+
+
+/* =====================================================
+   BUKA DETAIL KEDAI
+===================================================== */
+
+async function ptOpenShopDetail(shopId, shopName) {
+  if (!shopId) return;
+
+  ptCurrentShop = {
+    id: shopId,
+    name: shopName
+  };
+
+  ptDetailOffset = 0;
+  ptDetailTotal = 0;
+
+  ptDetailShopName.textContent = shopName;
+
+  ptDetailPeriod.textContent =
+    ptGetPeriodLabel(
+      ptPeriodInput.value,
+      ptCurrentPeriodDate
+    );
+
+  ptDetailOrderCount.textContent =
+    "Memuat jumlah pesanan...";
+
+  ptDetailList.replaceChildren();
+
+  ptDetailMessage.textContent =
+    "Memuat detail pesanan...";
+
+  ptDetailMessage.style.color = "";
+
+  ptShowDetailView();
+
+  await ptLoadOrderDetails(false);
+}
+
+
+/* =====================================================
+   EVENT TOMBOL TRANSAKSI PLATFORM
+===================================================== */
+
+ptPeriodInput?.addEventListener(
+  "change",
+  ptUpdatePeriodFilter
+);
+
+
+document.getElementById(
+  "pt-apply-filter"
+)?.addEventListener(
+  "click",
+  loadPlatformTransactions
+);
+
+
+document.getElementById(
+  "reload-platform-transactions"
+)?.addEventListener(
+  "click",
+  loadPlatformTransactions
+);
+
+
+ptTransactionsList?.addEventListener(
+  "click",
+  event => {
+    const button = event.target.closest(
+      ".pt-detail-button"
+    );
+
+    if (!button) return;
+
+    ptOpenShopDetail(
+      button.dataset.shopId,
+      button.dataset.shopName
+    );
+  }
+);
+
+
+document.getElementById(
+  "pt-back-to-shops"
+)?.addEventListener(
+  "click",
+  ptShowShopList
+);
+
+
+/* =====================================================
+   INISIALISASI FILTER TRANSAKSI PLATFORM
+===================================================== */
+
+(function initPlatformTransactionFilters() {
+  const today = ptTodayString();
+
+  if (ptDateInput) {
+    ptDateInput.value = today;
+  }
+
+  if (ptWeekInput) {
+    ptWeekInput.value = ptDateToISOWeek(today);
+  }
+
+  if (ptMonthInput) {
+    ptMonthInput.value = today.slice(0, 7);
+  }
+
+  if (ptYearInput) {
+    ptYearInput.value = today.slice(0, 4);
+  }
+
+  ptUpdatePeriodFilter();
+})();
+
 </script>
 
 <!-- GLOBAL HEADER KOPIHUB -->

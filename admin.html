@@ -2273,149 +2273,168 @@ main,
           </div>
         </section>
 
-        <!-- KOMISI DAN BIAYA LAYANAN -->
-        <section id="commission-section" hidden>
+        
+<!-- =====================================================
+     1. RINGKASAN KOMISI
+===================================================== -->
+<section id="commission-section" class="commission-page-section" hidden>
 
-          <div class="panel">
-            <div class="settings-heading">
-              <div>
-                <strong>Ringkasan Pendapatan KopiHub</strong>
-                <p class="muted">
-                  Rekap biaya layanan dari seluruh kedai mitra.
-                </p>
-              </div>
+  <div class="panel">
+    <div class="settings-heading">
+      <div>
+        <strong>Ringkasan Komisi KopiHub</strong>
+        <p class="muted">
+          Rekap biaya layanan dari seluruh kedai mitra.
+        </p>
+      </div>
 
-              <button
-                type="button"
-                class="action-button"
-                id="reload-commission">
-                <i data-lucide="refresh-cw"></i>
-                Muat Ulang
-              </button>
-            </div>
+      <button type="button" class="action-button" id="reload-commission">
+        Muat Ulang
+      </button>
+    </div>
 
-            <div class="summary-grid">
+    <div class="summary-grid">
+      <div class="summary-card">
+        <span>Total Biaya Layanan</span>
+        <strong id="commission-total">Memuat...</strong>
+      </div>
+      <div class="summary-card">
+        <span>Sudah Dibayar</span>
+        <strong id="commission-paid">Memuat...</strong>
+      </div>
+      <div class="summary-card">
+        <span>Belum Dibayar</span>
+        <strong id="commission-unpaid">Memuat...</strong>
+      </div>
+      <div class="summary-card">
+        <span>Tarif per Pesanan</span>
+        <strong id="commission-rate">Memuat...</strong>
+      </div>
+    </div>
 
-              <div class="summary-card">
-                <span>Total Biaya Layanan</span>
-                <strong id="commission-total">Memuat...</strong>
-              </div>
-
-              <div class="summary-card">
-                <span>Sudah Dibayar</span>
-                <strong id="commission-paid">Memuat...</strong>
-              </div>
-
-              <div class="summary-card">
-                <span>Belum Dibayar</span>
-                <strong id="commission-unpaid">Memuat...</strong>
-              </div>
-
-              <div class="summary-card">
-                <span>Tarif per Pesanan</span>
-                <strong id="commission-rate">Memuat...</strong>
-              </div>
-
-            </div>
-
-            <p class="muted" id="commission-summary-note">
-              Mengambil ringkasan pencatatan biaya layanan.
-            </p>
-          </div>
-
-          <!-- FILTER BIAYA LAYANAN -->
-          <div class="panel">
-            <strong>Filter Pendapatan</strong>
-
-            <div class="settings-form">
-
-              <label for="commission-period">Periode</label>
-
-              <select id="commission-period">
-                <option value="all">Semua Periode</option>
-                <option value="today">Hari Ini</option>
-                <option value="7days">7 Hari Terakhir</option>
-                <option value="month">Bulan Ini</option>
-              </select>
-
-              <label for="commission-shop-filter">Kedai Mitra</label>
-
-              <select id="commission-shop-filter">
-                <option value="all">Semua Kedai</option>
-              </select>
-
-              <button
-                type="button"
-                class="action-button"
-                id="filter-commission">
-                Terapkan Filter
-              </button>
-
-            </div>
-          </div>
-
-          <!-- RIWAYAT BIAYA LAYANAN -->
-          <div class="panel">
-            <strong>Riwayat Biaya Layanan</strong>
-
-            <p class="muted">
-              Catatan biaya dari pesanan yang telah dikonfirmasi
-              pembayarannya.
-            </p>
-
-            <div id="commission-ledger-message" class="muted">
-              Memuat riwayat biaya layanan...
-            </div>
-
-            <div id="commission-ledger-list"></div>
-          </div>
-
-          
-<!-- TAGIHAN BULANAN -->
-<div class="panel">
-  <strong>Tagihan Bulanan Kedai</strong>
-
-  <p class="muted">
-    Kelola draft invoice, terbitkan tagihan bulanan,
-    dan pantau status pelunasan setiap kedai.
-  </p>
-
-  <div class="commission-invoice-actions">
-    <button
-      type="button"
-      class="action-button"
-      id="create-commission-invoice-draft">
-      Buat Draft Invoice
-    </button>
+    <p class="muted" id="commission-summary-note">
+      Mengambil ringkasan pencatatan biaya layanan.
+    </p>
   </div>
 
-  <div
-    id="commission-invoice-message"
-    class="muted"
-    aria-live="polite">
-    Memuat data invoice...
+  <div class="panel">
+    <strong>Filter Pendapatan</strong>
+
+    <div class="settings-form">
+      <label for="commission-period">Periode</label>
+      <select id="commission-period">
+        <option value="all">Semua Periode</option>
+        <option value="today">Hari Ini</option>
+        <option value="7days">7 Hari Terakhir</option>
+        <option value="month">Bulan Ini</option>
+      </select>
+
+      <label for="commission-shop-filter">Kedai Mitra</label>
+      <select id="commission-shop-filter">
+        <option value="">Semua Kedai</option>
+      </select>
+
+      <button type="button" class="action-button" id="filter-commission">
+        Terapkan Filter
+      </button>
+    </div>
   </div>
 
-  <div id="commission-invoice-list"></div>
-</div>
+  <div class="panel">
+    <strong>Riwayat Biaya Layanan</strong>
+    <p class="muted">
+      Catatan biaya dari pesanan yang telah dikonfirmasi pembayarannya.
+    </p>
 
-<!-- PEMBAYARAN MENUNGGU VERIFIKASI -->
-<div class="panel">
-  <strong>Pembayaran Menunggu Verifikasi</strong>
+    <div id="commission-ledger-message" class="muted">
+      Memuat riwayat biaya layanan...
+    </div>
 
-  <p class="muted">
-    Periksa bukti pembayaran yang dikirim oleh Owner
-    sebelum menyetujui atau menolaknya.
-  </p>
-
-  <div
-    id="commission-payment-message"
-    class="muted">
-    Memuat pembayaran...
+    <div id="commission-ledger-list"></div>
   </div>
 
-  <div id="commission-payment-list"></div>
-</div>
+</section>
+
+<!-- =====================================================
+     2. TAGIHAN MITRA KOPIHUB
+===================================================== -->
+<section id="commission-invoices-section" class="commission-page-section" hidden>
+
+  <div class="panel">
+    <strong>Tagihan Mitra KopiHub</strong>
+    <p class="muted">
+      Kelola draft invoice, terbitkan tagihan bulanan,
+      dan pantau status pelunasan setiap kedai.
+    </p>
+
+    <div class="commission-invoice-actions">
+      <button
+        type="button"
+        class="action-button"
+        id="create-commission-invoice-draft">
+        Buat Draft Invoice
+      </button>
+    </div>
+
+    <div
+      id="commission-invoice-message"
+      class="muted"
+      aria-live="polite">
+      Memuat data invoice...
+    </div>
+
+    <div id="commission-invoice-list"></div>
+  </div>
+
+</section>
+
+<!-- =====================================================
+     3. VERIFIKASI PEMBAYARAN
+===================================================== -->
+<section id="commission-verification-section" class="commission-page-section" hidden>
+
+  <div class="panel">
+    <strong>Verifikasi Pembayaran</strong>
+    <p class="muted">
+      Periksa bukti pembayaran yang dikirim oleh Owner
+      sebelum menyetujui atau menolaknya.
+    </p>
+
+    <div
+      id="commission-payment-message"
+      class="muted"
+      aria-live="polite">
+      Memuat pembayaran...
+    </div>
+
+    <div id="commission-payment-list"></div>
+  </div>
+
+</section>
+
+<!-- =====================================================
+     4. RIWAYAT PEMBAYARAN TAGIHAN MITRA
+===================================================== -->
+<section id="commission-payment-history-section" class="commission-page-section" hidden>
+
+  <div class="panel">
+    <strong>Riwayat Pembayaran Tagihan Mitra</strong>
+    <p class="muted">
+      Riwayat pembayaran tagihan mitra yang telah diproses,
+      termasuk pembayaran yang disetujui maupun ditolak.
+    </p>
+
+    <div
+      id="commission-payment-history-message"
+      class="muted"
+      aria-live="polite">
+      Sumber data riwayat pembayaran belum dihubungkan.
+    </div>
+
+    <div id="commission-payment-history-list"></div>
+  </div>
+
+</section>
 
         <!-- TRANSAKSI PLATFORM -->
         <section id="platform-transactions-section" hidden>

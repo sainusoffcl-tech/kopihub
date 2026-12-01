@@ -5727,6 +5727,191 @@ async function issueCommissionInvoice(invoiceId) {
 
       container.innerHTML = paymentCards.join("");
     }
+  
+
+/* =========================================
+   RIWAYAT PEMBAYARAN TAGIHAN MITRA
+========================================= */
+
+async function renderCommissionPaymentHistory(rows) {
+
+  const container = document.getElementById(
+    "commission-payment-history-list"
+  );
+
+  if (!container) return;
+
+  if (!rows || rows.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        Belum ada riwayat pembayaran yang disetujui atau ditolak.
+      </div>
+    `;
+    return;
+  }
+
+  const cards = await Promise.all(
+    rows.map(async payment => {
+
+      let proofUrl = "";
+
+      if (payment.proof_path) {
+        try {
+          const { data, error } = await client.storage
+            .from("kh-invoice-proofs")
+            .createSignedUrl(
+              payment.proof_path,
+              300
+            );
+
+          if (!error && data?.signedUrl) {
+            proofUrl = data.signedUrl;
+          }
+        } catch (error) {
+          console.error(
+            "Gagal membuka bukti pembayaran:",
+            error
+          );
+        }
+      }
+
+      const approved =
+        payment.payment_status === "approved";
+
+      const statusLabel = approved
+        ? "Disetujui"
+        : "Ditolak";
+
+      return `
+        <div class="commission-record commission-payment-record">
+
+          <div class="commission-record-main">
+
+            <strong>
+              Invoice: ${commissionEscape(payment.invoice_id || "-")}
+            </strong>
+
+            <small>
+              Kedai: ${commissionEscape(payment.shop_name || "Kedai")}
+            </small>
+
+            <small>
+              Nominal: ${commissionRupiah(payment.payment_amount)}
+            </small>
+
+            <small>
+              Diajukan: ${commissionDate(payment.submitted_at)}
+            </small>
+
+            <small>
+              Diperiksa: ${commissionDate(payment.reviewed_at)}
+            </small>
+
+            <small>
+              Status: ${statusLabel}
+            </small>
+
+            ${
+              !approved && payment.rejection_reason
+                ? `
+                  <small>
+                    Alasan penolakan:
+                    ${commissionEscape(payment.rejection_reason)}
+                  </small>
+                `
+                : ""
+            }
+
+            ${
+              proofUrl
+                ? `
+                  <a
+                    href="${commissionEscape(proofUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Lihat bukti pembayaran
+                  </a>
+                `
+                : `
+                  <small>Bukti pembayaran tidak tersedia.</small>
+                `
+            }
+
+          </div>
+
+          <div class="commission-record-side">
+            <span>
+              ${statusLabel}
+            </span>
+          </div>
+
+        </div>
+      `;
+    })
+  );
+
+  container.innerHTML = cards.join("");
+}
+
+/* =========================================
+   MEMUAT RIWAYAT PEMBAYARAN
+========================================= */
+
+async function loadCommissionPaymentHistory() {
+
+  const message = document.getElementById(
+    "commission-payment-history-message"
+  );
+
+  const container = document.getElementById(
+    "commission-payment-history-list"
+  );
+
+  if (!message || !container) return;
+
+  message.textContent =
+    "Memuat riwayat pembayaran...";
+
+  container.replaceChildren();
+
+  try {
+
+    const { data, error } = await client.rpc(
+      "kh_admin_get_invoice_payment_history"
+    );
+
+    if (error) throw error;
+
+    if (data?.success !== true) {
+      throw new Error(
+        data?.message ||
+        "Riwayat pembayaran gagal dimuat."
+      );
+    }
+
+    const payments = Array.isArray(data.payments)
+      ? data.payments
+      : [];
+
+    await renderCommissionPaymentHistory(payments);
+
+    message.textContent =
+      `${payments.length.toLocaleString("id-ID")} riwayat pembayaran ditemukan.`;
+
+  } catch (error) {
+
+    console.error(
+      "Riwayat pembayaran KopiHub:",
+      error
+    );
+
+    message.textContent =
+      error.message ||
+      "Riwayat pembayaran gagal dimuat.";
+
+    message.style.color = "#b42318";
+  }
+}
 
     async function loadCommissionData() {
       if (commissionLoading) return;

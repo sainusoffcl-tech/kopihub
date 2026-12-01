@@ -6645,6 +6645,31 @@ document
     loadCommissionData
   );
 
+/* BUAT DRAFT INVOICE */
+
+document
+  .getElementById("create-commission-invoice-draft")
+  ?.addEventListener(
+    "click",
+    createCommissionInvoiceDrafts
+  );
+
+/* TERBITKAN DRAFT INVOICE */
+
+document
+  .getElementById("commission-invoice-list")
+  ?.addEventListener("click", event => {
+    const button = event.target.closest(
+      ".commission-issue-btn"
+    );
+
+    if (!button) return;
+
+    issueCommissionInvoice(
+      button.dataset.invoiceId
+    );
+  });
+
 /* =========================================
    EVENT SETUJUI / TOLAK PEMBAYARAN
 ========================================= */

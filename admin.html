@@ -3720,6 +3720,15 @@ document.addEventListener(
 adminBackButton?.addEventListener("click", () => {
 
   if (
+    currentAdminPage === "shops" &&
+    shopsDetailView &&
+    !shopsDetailView.hidden
+  ) {
+    showPartnerShopsList();
+    return;
+  }
+
+  if (
     currentAdminPage === "dashboard" &&
     dashboardDetailView &&
     !dashboardDetailView.hidden
@@ -3730,7 +3739,6 @@ adminBackButton?.addEventListener("click", () => {
 
   showPage("dashboard");
 });
-
 /* =========================================
    RINGKASAN COFFEE SHOP
 ========================================= */

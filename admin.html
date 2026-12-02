@@ -4367,6 +4367,7 @@ adminBackButton?.addEventListener("click", () => {
   }
 
 
+
   /* Empat submenu Pengaturan Platform */
 
   if (
@@ -4375,9 +4376,70 @@ adminBackButton?.addEventListener("click", () => {
     currentAdminPage === "settings-platform-logo" ||
     currentAdminPage === "settings-platform-info"
   ) {
-    showPage("settings");
+
+    const headerPlaceholder = document.querySelector(
+      '[data-kopihub-header][data-role="admin"]'
+    );
+
+    const headerRoot = headerPlaceholder?.querySelector(
+      "[data-kh-header-root]"
+    );
+
+    const settingsAccordion = headerRoot?.querySelector(
+      '[data-kh-accordion="group-settings"]'
+    );
+
+    const settingsSubmenu = headerRoot?.querySelector(
+      '[data-kh-submenu="group-settings"]'
+    );
+
+    /* Buka hamburger */
+
+    if (
+      window.KopiHubHeader &&
+      typeof window.KopiHubHeader.open === "function"
+    ) {
+      window.KopiHubHeader.open();
+    }
+
+    /* Tampilkan accordion Pengaturan Platform */
+
+    if (settingsAccordion && settingsSubmenu) {
+
+      headerRoot
+        .querySelectorAll("[data-kh-accordion]")
+        .forEach(toggle => {
+
+          const groupId = toggle.dataset.khAccordion;
+
+          const submenu = headerRoot.querySelector(
+            `[data-kh-submenu="${groupId}"]`
+          );
+
+          const isSettingsGroup =
+            groupId === "group-settings";
+
+          toggle.setAttribute(
+            "aria-expanded",
+            isSettingsGroup ? "true" : "false"
+          );
+
+          if (submenu) {
+            submenu.hidden = !isSettingsGroup;
+          }
+        });
+
+      if (
+        window.KopiHubHeader &&
+        typeof window.KopiHubHeader.refreshIcons === "function"
+      ) {
+        window.KopiHubHeader.refreshIcons();
+      }
+    }
+
     return;
   }
+
 
 
   /* Halaman utama Pengaturan Platform */

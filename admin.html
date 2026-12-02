@@ -4953,13 +4953,64 @@ function showPlatformBankMessage(message, success = true) {
   el.style.color = success ? "#24543E" : "#A12B2B";
 }
 
+
 function resetPlatformBankForm() {
-  document.getElementById("platform-bank-account-form").reset();
-  document.getElementById("platform-bank-account-id").value = "";
-  document.getElementById("platform-bank-save-button").textContent =
-    "Simpan Rekening";
-  document.getElementById("platform-bank-cancel-edit").hidden = true;
+  const form = document.getElementById(
+    "platform-bank-account-form"
+  );
+  const addButton = document.getElementById(
+    "platform-bank-add-button"
+  );
+  const cancelButton = document.getElementById(
+    "platform-bank-cancel-edit"
+  );
+  const saveButton = document.getElementById(
+    "platform-bank-save-button"
+  );
+  const idInput = document.getElementById(
+    "platform-bank-account-id"
+  );
+
+  if (form) form.reset();
+  if (idInput) idInput.value = "";
+
+  if (saveButton) {
+    saveButton.textContent = "Simpan Rekening";
+    saveButton.disabled = false;
+  }
+
+  if (cancelButton) cancelButton.hidden = true;
+  if (form) form.hidden = true;
+  if (addButton) addButton.hidden = false;
 }
+
+/* TOMBOL TAMBAH REKENING */
+
+document.getElementById("platform-bank-add-button")
+  ?.addEventListener("click", () => {
+    resetPlatformBankForm();
+
+    const form = document.getElementById(
+      "platform-bank-account-form"
+    );
+
+    const addButton = document.getElementById(
+      "platform-bank-add-button"
+    );
+
+    const cancelButton = document.getElementById(
+      "platform-bank-cancel-edit"
+    );
+
+    if (form) form.hidden = false;
+    if (addButton) addButton.hidden = true;
+    if (cancelButton) cancelButton.hidden = false;
+
+    document.getElementById(
+      "platform-bank-name"
+    )?.focus();
+  });
+
 
 async function loadPlatformBankAccounts() {
   const list = document.getElementById("platform-bank-account-list");

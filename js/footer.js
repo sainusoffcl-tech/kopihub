@@ -1,12 +1,13 @@
+
 /* =========================================
    KOPIHUB - GLOBAL FOOTER
-   Versi: 1.0.3
+   Versi: 1.0.4
 ========================================= */
 
 (() => {
   "use strict";
 
-  const FOOTER_VERSION = "1.0.3";
+  const FOOTER_VERSION = "1.0.4";
 
   const FOOTER_HTML =
     "/kopihub/components/footer.html";
@@ -19,17 +20,6 @@
 
   const SUPABASE_KEY =
     "sb_publishable_X3z6XFroL-eNdwB14y6dYw_81dvj1yN";
-
-
-  /* =========================================
-     KONFIGURASI TAUTAN RESMI KOPIHUB
-  ========================================= */
-
-  const FOOTER_LINKS = {
-    instagram: "https://www.instagram.com/USERNAME_INSTAGRAM/",
-    email: "mailto:EMAIL_RESMI_KOPIHUB"
-  };
-
 
   /* =========================================
      MEMUAT CSS
@@ -48,7 +38,6 @@
     document.head.appendChild(link);
   }
 
-
   /* =========================================
      MEMUAT LOGO RESMI DARI SUPABASE
   ========================================= */
@@ -56,12 +45,7 @@
   async function loadOfficialLogo(footer) {
     const logo = footer.querySelector("#kh-footer-logo-image");
 
-    if (!logo) {
-      console.error(
-        "KopiHub: Elemen gambar logo tidak ditemukan."
-      );
-      return;
-    }
+    if (!logo) return;
 
     try {
       const response = await fetch(
@@ -78,9 +62,7 @@
       );
 
       if (!response.ok) {
-        throw new Error(
-          "Gagal mengambil lokasi logo dari Supabase."
-        );
+        throw new Error("Gagal mengambil lokasi logo.");
       }
 
       const logoPath = await response.json();
@@ -102,60 +84,150 @@
 
       logo.onload = () => {
         logo.hidden = false;
-
-        console.info(
-          "KopiHub: Logo resmi berhasil ditampilkan."
-        );
       };
 
       logo.onerror = () => {
         logo.hidden = true;
-
-        console.error(
-          "KopiHub: Foto logo gagal ditampilkan."
-        );
+        console.error("KopiHub: Logo footer gagal ditampilkan.");
       };
 
       logo.hidden = true;
       logo.src = publicURL;
 
     } catch (error) {
-      console.error(
-        "KopiHub: Logo footer gagal dimuat.",
-        error
-      );
-
       logo.hidden = true;
+      console.error("KopiHub: Logo footer gagal dimuat.", error);
     }
   }
-
 
   /* =========================================
-     MENGAKTIFKAN TAUTAN INSTAGRAM DAN EMAIL
+     MEMUAT INFORMASI RESMI PLATFORM
   ========================================= */
 
-  function setupFooterLinks(footer) {
-    const instagram = footer.querySelector(
-      '[data-footer-social="instagram"]'
-    );
+  async function loadPlatformIdentity(footer) {
+    try {
+      const response = await fetch(
+        SUPABASE_URL +
+        "/rest/v1/kh_platform_settings" +
+        "?select=platform_email,platform_instagram,platform_creator,platform_version" +
+        "&id=eq.true",
+        {
+          method: "GET",
+          cache: "no-store",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          }
+        }
+      );
 
-    const email = footer.querySelector(
-      '[data-footer-social="email"]'
-    );
+      if (!response.ok) {
+        throw new Error(
+          "Informasi platform tidak dapat diakses. Periksa izin baca publik Supabase."
+        );
+      }
 
-    if (instagram) {
-      instagram.href = FOOTER_LINKS.instagram;
-      instagram.target = "_blank";
-      instagram.rel = "noopener noreferrer";
-      instagram.removeAttribute("aria-disabled");
-    }
+      const records = await response.json();
+      const settings = records?.[0];
 
-    if (email) {
-      email.href = FOOTER_LINKS.email;
-      email.removeAttribute("aria-disabled");
+      if (!settings) {
+        throw new Error(
+          "Informasi resmi platform belum ditemukan."
+        );
+      }
+
+      /* EMAIL RESMI */
+
+      const email = footer.querySelector(
+        '[data-footer-social="email"]'
+      );
+
+      if (email) {
+        const emailValue =
+          String(settings.platform_email || "").trim();
+
+        if (emailValue) {
+          email.href = "mailto:" + emailValue;
+          email.textContent = emailValue;
+          email.removeAttribute("aria-disabled");
+        } else {
+          email.href = "#";
+          email.textContent = "Email belum diatur";
+          email.setAttribute("aria-disabled", "true");
+        }
+      }
+
+      /* INSTAGRAM RESMI */
+
+      const instagram = footer.querySelector(
+        '[data-footer-social="instagram"]'
+      );
+
+      if (instagram) {
+        const instagramValue =
+          String(settings.platform_instagram || "").trim();
+
+        try {
+          const instagramURL = new URL(instagramValue);
+
+          if (
+            instagramURL.protocol === "https:" &&
+            (
+              instagramURL.hostname === "instagram.com" ||
+              instagramURL.hostname === "www.instagram.com"
+            )
+          ) {
+            instagram.href = instagramURL.href;
+            instagram.target = "_blank";
+            instagram.rel = "noopener noreferrer";
+            instagram.textContent = "Instagram";
+            instagram.removeAttribute("aria-disabled");
+          } else {
+            throw new Error("URL Instagram tidak valid.");
+          }
+
+        } catch {
+          instagram.href = "#";
+          instagram.textContent = "Instagram belum diatur";
+          instagram.setAttribute("aria-disabled", "true");
+        }
+      }
+
+      /* NAMA PENCIPTA DAN PENGEMBANG */
+
+      const creator = footer.querySelector(
+        "[data-platform-creator]"
+      );
+
+      if (creator) {
+        creator.textContent =
+          String(settings.platform_creator || "").trim() ||
+          "Belum ditetapkan";
+      }
+
+      /* VERSI PLATFORM */
+
+      const version = footer.querySelector(
+        "[data-platform-version]"
+      );
+
+      if (version) {
+        version.textContent =
+          String(settings.platform_version || "").trim() ||
+          "Belum ditetapkan";
+      }
+
+      console.info(
+        "KopiHub: Informasi resmi footer berhasil dimuat."
+      );
+
+    } catch (error) {
+      console.error(
+        "KopiHub: Informasi resmi footer gagal dimuat.",
+        error
+      );
     }
   }
-
 
   /* =========================================
      MEMUAT FOOTER HTML
@@ -176,16 +248,14 @@
       });
 
       if (!response.ok) {
-        throw new Error(
-          "File footer.html tidak ditemukan."
-        );
+        throw new Error("File footer.html tidak ditemukan.");
       }
 
       const html = await response.text();
 
-      placeholders.forEach((placeholder) => {
+      for (const placeholder of placeholders) {
         if (placeholder.dataset.footerLoaded === "true") {
-          return;
+          continue;
         }
 
         placeholder.innerHTML = html;
@@ -195,16 +265,17 @@
           ".kh-global-footer"
         );
 
-        if (!footer) return;
+        if (!footer) continue;
 
-        footer.querySelectorAll("[data-year]").forEach((element) => {
+        footer.querySelectorAll("[data-year]").forEach(element => {
           element.textContent = new Date().getFullYear();
         });
 
-        setupFooterLinks(footer);
-
-        loadOfficialLogo(footer);
-      });
+        await Promise.all([
+          loadOfficialLogo(footer),
+          loadPlatformIdentity(footer)
+        ]);
+      }
 
     } catch (error) {
       console.error(
@@ -213,7 +284,6 @@
       );
     }
   }
-
 
   /* =========================================
      MENJALANKAN FOOTER

@@ -4442,36 +4442,47 @@ function showPlatformIdentityMessage(message, type = "success") {
   platformIdentityMessage.hidden = !message;
 }
 
+
+/* =========================================
+   INFORMASI RESMI PLATFORM KOPIHUB
+========================================= */
+
+function showPlatformIdentityMessage(message, type = "success") {
+  if (!platformIdentityMessage) return;
+
+  platformIdentityMessage.textContent = message;
+  platformIdentityMessage.className =
+    "settings-message " + type;
+  platformIdentityMessage.hidden = !message;
+}
+
+
+/* RESET FORM INFORMASI RESMI */
+
 function resetPlatformIdentityForm() {
 
-  // Kosongkan kembali pesan
   showPlatformIdentityMessage("");
 
-  // Sembunyikan formulir
   if (platformIdentityForm) {
     platformIdentityForm.hidden = true;
   }
 
-  // Tampilkan informasi resmi
   if (platformIdentityDisplay) {
     platformIdentityDisplay.hidden = false;
   }
 
-  // Tampilkan tombol Ubah
   if (editPlatformIdentityButton) {
     editPlatformIdentityButton.hidden = false;
   }
 
-  // Kembalikan tombol Simpan
   if (savePlatformIdentityButton) {
     savePlatformIdentityButton.disabled = false;
     savePlatformIdentityButton.textContent =
       "Simpan Informasi";
   }
-
-  // Muat ulang data terakhir dari database
-  loadPlatformIdentity();
 }
+
+
 /* MUAT INFORMASI RESMI PLATFORM */
 
 async function loadPlatformIdentity() {
@@ -4523,55 +4534,81 @@ async function loadPlatformIdentity() {
     }
   });
 
-  platformIdentityFields.email.value =
-    data.platform_email || "";
+  if (platformIdentityFields.email) {
+    platformIdentityFields.email.value =
+      data.platform_email || "";
+  }
 
-  platformIdentityFields.instagram.value =
-    data.platform_instagram || "";
+  if (platformIdentityFields.instagram) {
+    platformIdentityFields.instagram.value =
+      data.platform_instagram || "";
+  }
 
-  platformIdentityFields.creator.value =
-    data.platform_creator || "";
+  if (platformIdentityFields.creator) {
+    platformIdentityFields.creator.value =
+      data.platform_creator || "";
+  }
 
-  platformIdentityFields.version.value =
-    data.platform_version || "";
+  if (platformIdentityFields.version) {
+    platformIdentityFields.version.value =
+      data.platform_version || "";
+  }
 
-  platformIdentityFields.tagline.value =
-    data.platform_tagline || "";
+  if (platformIdentityFields.tagline) {
+    platformIdentityFields.tagline.value =
+      data.platform_tagline || "";
+  }
 
-  platformIdentityFields.description.value =
-    data.platform_description || "";
+  if (platformIdentityFields.description) {
+    platformIdentityFields.description.value =
+      data.platform_description || "";
+  }
 }
+
 
 /* TOMBOL UBAH INFORMASI */
 
 editPlatformIdentityButton?.addEventListener(
   "click",
   async () => {
+
     await loadPlatformIdentity();
 
-    platformIdentityDisplay.hidden = true;
-    platformIdentityForm.hidden = false;
+    if (platformIdentityDisplay) {
+      platformIdentityDisplay.hidden = true;
+    }
+
+    if (platformIdentityForm) {
+      platformIdentityForm.hidden = false;
+    }
 
     showPlatformIdentityMessage("");
     refreshIcons();
   }
 );
 
+
 /* TOMBOL BATAL */
 
 cancelPlatformIdentityButton?.addEventListener(
   "click",
-  () => {
+  async () => {
+
     resetPlatformIdentityForm();
+
+    await loadPlatformIdentity();
+
     refreshIcons();
   }
 );
+
 
 /* TOMBOL SIMPAN INFORMASI */
 
 savePlatformIdentityButton?.addEventListener(
   "click",
   async () => {
+
     if (!client) {
       showPlatformIdentityMessage(
         "Koneksi Supabase belum tersedia.",
@@ -4628,6 +4665,7 @@ savePlatformIdentityButton?.addEventListener(
     );
 
     try {
+
       const { data, error } = await client
         .from("kh_platform_settings")
         .update(updateData)
@@ -4643,10 +4681,13 @@ savePlatformIdentityButton?.addEventListener(
         );
       }
 
+      // Muat data terbaru dari database
       await loadPlatformIdentity();
 
+      // Tutup formulir
       resetPlatformIdentityForm();
 
+      // Tampilkan pesan sukses pada area informasi
       showPlatformIdentityMessage(
         "Informasi resmi KopiHub berhasil diperbarui.",
         "success"
@@ -4657,6 +4698,7 @@ savePlatformIdentityButton?.addEventListener(
       );
 
     } catch (error) {
+
       console.error(
         "Gagal menyimpan informasi platform:",
         error
@@ -4668,6 +4710,7 @@ savePlatformIdentityButton?.addEventListener(
       );
 
     } finally {
+
       savePlatformIdentityButton.disabled = false;
 
       savePlatformIdentityButton.textContent =

@@ -5690,14 +5690,15 @@ if (action === "edit") {
     }
   });
 
+
 /* =========================================
    VERIFIKASI ADMIN
 ========================================= */
 
 async function initAdmin() {
+  let timeoutId;
 
   try {
-
     if (!client || !client.auth) {
       throw new Error(
         supabaseInitError?.message ||
@@ -5705,12 +5706,12 @@ async function initAdmin() {
       );
     }
 
+    // Periksa sesi khusus Admin.
     const authResult = await Promise.race([
-
       client.auth.getUser(),
 
       new Promise((_, reject) => {
-        setTimeout(() => {
+        timeoutId = setTimeout(() => {
           reject(
             new Error(
               "Pemeriksaan akun melebihi 15 detik. Periksa koneksi Supabase."
@@ -5718,7 +5719,6 @@ async function initAdmin() {
           );
         }, 15000);
       })
-
     ]);
 
     const {
@@ -5734,6 +5734,7 @@ async function initAdmin() {
 
     const user = authData.user;
 
+    // Verifikasi hak akses Admin.
     const {
       data: profile,
       error: profileError
@@ -5753,174 +5754,57 @@ async function initAdmin() {
       !profile ||
       profile.is_platform_admin !== true
     ) {
-
-      await client.auth.signOut({
-        scope: "local"
-      });
-
       throw new Error(
         "Akun ini tidak memiliki izin Admin platform."
       );
     }
 
+    // Admin berhasil diverifikasi.
     loading.style.display = "none";
-
     app.style.display = "flex";
 
     refreshIcons();
-
     showPage("dashboard");
 
   } catch (error) {
+    console.error(
+      "Verifikasi Admin gagal:",
+      error
+    );
+
+    // Hanya membersihkan sesi lokal Admin.
+    if (client?.auth) {
+      try {
+        await client.auth.signOut({
+          scope: "local"
+        });
+      } catch (signOutError) {
+        console.error(
+          "Pembersihan sesi Admin gagal:",
+          signOutError
+        );
+      }
+    }
 
     loading.style.display = "none";
     denied.style.display = "block";
 
-    document.getElementById(
-      "denied-message"
-    ).textContent =
-      error.message || "Verifikasi akun gagal.";
+    const deniedMessage =
+      document.getElementById("denied-message");
+
+    if (deniedMessage) {
+      deniedMessage.textContent =
+        error.message || "Verifikasi akun gagal.";
+    }
 
     refreshIcons();
+
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
-  
-  const form = document.getElementById("login-form");
-  const button = document.getElementById("login-button");
-  const message = document.getElementById("message");
 
-  function showMessage(text, type) {
-    message.textContent = text;
-    message.className = type;
-  }
 
-  async function verifyAdmin(user) {
-
-    const { data: profile, error } = await client
-      .from("kh_profiles")
-      .select("is_platform_admin")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (error) {
-      throw new Error(
-        "Profil tidak dapat diperiksa. Silakan coba lagi."
-      );
-    }
-
-    if (profile?.is_platform_admin !== true) {
-      throw new Error(
-        "Akses ditolak. Akun ini bukan Admin KopiHub."
-      );
-    }
-
-    return true;
-  }
-
-  // Pemeriksaan sesi Admin yang sudah ada.
-  async function checkExistingSession() {
-
-    const { data, error } =
-      await client.auth.getSession();
-
-    if (error || !data.session) {
-      return;
-    }
-
-    try {
-
-      await verifyAdmin(data.session.user);
-
-      window.location.replace("admin.html");
-
-    } catch (error) {
-
-      // Bersihkan sesi lokal Admin jika verifikasi gagal.
-      await client.auth.signOut({
-        scope: "local"
-      });
-
-      showMessage(
-        "Sesi tidak dapat diverifikasi sebagai Admin. Silakan login kembali.",
-        "error"
-      );
-    }
-  }
-
-  form.addEventListener("submit", async event => {
-
-    event.preventDefault();
-
-    const email =
-      document.getElementById("email").value.trim();
-
-    const password =
-      document.getElementById("password").value;
-
-    button.disabled = true;
-    button.textContent = "Memeriksa akun...";
-
-    message.className = "";
-    message.textContent = "";
-
-    try {
-
-      const { data, error } =
-        await client.auth.signInWithPassword({
-          email,
-          password
-        });
-
-      if (error) {
-        throw new Error(
-          "Email atau kata sandi tidak sesuai."
-        );
-      }
-
-      if (!data.user) {
-        throw new Error(
-          "Akun tidak ditemukan. Silakan coba lagi."
-        );
-      }
-
-      try {
-
-        await verifyAdmin(data.user);
-
-      } catch (verificationError) {
-
-        // Akun yang gagal diverifikasi tidak boleh
-        // meninggalkan sesi pada penyimpanan Admin.
-        await client.auth.signOut({
-          scope: "local"
-        });
-
-        throw verificationError;
-      }
-
-      showMessage(
-        "Admin terverifikasi. Membuka dashboard...",
-        "success"
-      );
-
-      window.location.replace("admin.html");
-
-    } catch (error) {
-
-      showMessage(
-        error.message || "Login gagal. Silakan coba lagi.",
-        "error"
-      );
-
-    } finally {
-
-      button.disabled = false;
-      button.textContent = "Masuk ke Dashboard Admin";
-    }
-  });
-
-  checkExistingSession();
-  
 /* =========================================
    MEMUAT DAFTAR KEDAI MITRA AKTIF
 ========================================= */

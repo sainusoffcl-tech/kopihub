@@ -72,15 +72,17 @@
       margin-bottom: 24px;
     }
 
+    /* LOGO RESMI KOPIHUB */
     .login-logo {
       display: block;
       width: 68px;
       height: 68px;
       object-fit: contain;
       border-radius: 15px;
-      margin-bottom: 10px;
+      margin-bottom: 3px;
     }
 
+    /* LABEL PLATFORM MANAGEMENT */
     .brand-label {
       margin-top: 0;
       color: var(--muted);
@@ -119,19 +121,20 @@
     }
 
     input {
-  display: block;
-  width: 100%;
-  min-height: 46px;
-  padding: 12px 13px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #FFFFFF;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 16px;
-  outline: none;
-  transition: border-color .2s, box-shadow .2s;
-}
+      display: block;
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
     input::placeholder {
       color: #A0A89F;
     }
@@ -159,6 +162,11 @@
       font-size: 12px;
       font-weight: 650;
       cursor: pointer;
+    }
+
+    .forgot-password button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
 
     .login-button {
@@ -384,7 +392,6 @@
 
   </main>
 
-
   <script>
     /* =========================================
        KONFIGURASI SUPABASE ADMIN
@@ -407,6 +414,9 @@
     const button =
       document.getElementById("login-button");
 
+    const forgotButton =
+      document.getElementById("forgot-button");
+
     const message =
       document.getElementById("message");
 
@@ -417,7 +427,7 @@
 
     function showMessage(text, type) {
       message.textContent = text;
-      message.className = type;
+      message.className = type || "";
     }
 
 
@@ -463,6 +473,7 @@
       );
 
       button.disabled = true;
+      forgotButton.disabled = true;
     }
 
 
@@ -572,6 +583,92 @@
         );
       }
     }
+
+
+    /* =========================================
+       PEMULIHAN KATA SANDI ADMIN
+    ========================================= */
+
+    forgotButton.addEventListener("click", async function () {
+
+      if (!client?.auth) {
+        showMessage(
+          "Koneksi Supabase belum tersedia.",
+          "error"
+        );
+
+        return;
+      }
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      if (!email) {
+        showMessage(
+          "Masukkan email Admin terlebih dahulu.",
+          "error"
+        );
+
+        document.getElementById("email").focus();
+        return;
+      }
+
+      if (!document.getElementById("email").checkValidity()) {
+        showMessage(
+          "Format email belum benar.",
+          "error"
+        );
+
+        return;
+      }
+
+      forgotButton.disabled = true;
+      forgotButton.textContent = "Mengirim tautan...";
+
+      try {
+
+        const redirectUrl = new URL(
+          "reset-password-admin.html",
+          window.location.href
+        ).href;
+
+        const { error } =
+          await client.auth.resetPasswordForEmail(
+            email,
+            {
+              redirectTo: redirectUrl
+            }
+          );
+
+        if (error) {
+          throw error;
+        }
+
+        showMessage(
+          "Jika email terdaftar, tautan pemulihan kata sandi Admin akan dikirim. Silakan periksa kotak masuk email.",
+          "success"
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Permintaan reset kata sandi Admin gagal:",
+          error
+        );
+
+        showMessage(
+          "Gagal mengirim tautan pemulihan. Silakan coba lagi.",
+          "error"
+        );
+
+      } finally {
+
+        forgotButton.disabled = false;
+        forgotButton.textContent = "Lupa Kata Sandi?";
+
+      }
+
+    });
 
 
     /* =========================================

@@ -78,23 +78,11 @@
       height: 68px;
       object-fit: contain;
       border-radius: 15px;
-      margin-bottom: 13px;
-    }
-
-    .brand-name {
-      color: var(--green);
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -.6px;
-      margin: 0;
-    }
-
-    .brand-name span {
-      color: #5B9469;
+      margin-bottom: 10px;
     }
 
     .brand-label {
-      margin-top: 6px;
+      margin-top: 0;
       color: var(--muted);
       font-size: 10px;
       font-weight: 750;
@@ -294,10 +282,6 @@
           height="68"
         >
 
-        <p class="brand-name">
-          Kopi<span>Hub</span>
-        </p>
-
         <div class="brand-label">
           PLATFORM MANAGEMENT
         </div>
@@ -429,6 +413,16 @@
 
 
     /* =========================================
+       PESAN STATUS
+    ========================================= */
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = type;
+    }
+
+
+    /* =========================================
        INISIALISASI SUPABASE
     ========================================= */
 
@@ -470,17 +464,6 @@
       );
 
       button.disabled = true;
-    }
-
-
-    /* =========================================
-       PESAN STATUS
-    ========================================= */
-
-    function showMessage(text, type) {
-
-      message.textContent = text;
-      message.className = type;
     }
 
 
@@ -645,14 +628,12 @@
           );
         }
 
-        // Verifikasi hak akses sebelum membuka dashboard.
         try {
 
           await verifyAdmin(data.user);
 
         } catch (verificationError) {
 
-          // Akun non-Admin tidak boleh meninggalkan sesi.
           await clearAdminSession();
 
           throw verificationError;

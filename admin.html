@@ -3817,13 +3817,19 @@ main,
   </div>
 
 <script>
+
 /* =========================================
-   KONFIGURASI SUPABASE
+   KONFIGURASI SUPABASE ADMIN
 ========================================= */
 
-const SUPABASE_URL = "https://ozcliasebeydgyvgluht.supabase.co";
+const SUPABASE_URL =
+  "https://ozcliasebeydgyvgluht.supabase.co";
+
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_X3z6XFroL-eNdwB14y6dYw_81dvj1yN";
+
+const ADMIN_AUTH_STORAGE_KEY =
+  "kopihub-admin-auth-v1";
 
 let client = null;
 let supabaseInitError = null;
@@ -3840,15 +3846,25 @@ try {
 
   client = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth: {
+        storageKey: ADMIN_AUTH_STORAGE_KEY,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
   );
 
 } catch (error) {
   supabaseInitError = error;
-  console.error("Inisialisasi Supabase gagal:", error);
+
+  console.error(
+    "Inisialisasi Supabase Admin gagal:",
+    error
+  );
 }
-
-
 /* =========================================
    ELEMEN UTAMA
 ========================================= */
@@ -5674,102 +5690,165 @@ if (action === "edit") {
     }
   });
 
-/* =========================================
-   VERIFIKASI ADMIN
-========================================= */
+<script>
+  const SUPABASE_URL =
+    "https://ozcliasebeydgyvgluht.supabase.co";
 
-async function initAdmin() {
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_X3z6XFroL-eNdwB14y6dYw_81dvj1yN";
 
-  try {
+  const ADMIN_AUTH_STORAGE_KEY =
+    "kopihub-admin-auth-v1";
 
-    if (!client || !client.auth) {
-      throw new Error(
-        supabaseInitError?.message ||
-        "Koneksi Supabase belum berhasil dibuat."
-      );
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth: {
+        storageKey: ADMIN_AUTH_STORAGE_KEY,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
     }
+  );
 
-    const authResult = await Promise.race([
+  const form = document.getElementById("login-form");
+  const button = document.getElementById("login-button");
+  const message = document.getElementById("message");
 
-      client.auth.getUser(),
+  function showMessage(text, type) {
+    message.textContent = text;
+    message.className = type;
+  }
 
-      new Promise((_, reject) => {
-        setTimeout(() => {
-          reject(
-            new Error(
-              "Pemeriksaan akun melebihi 15 detik. Periksa koneksi Supabase."
-            )
-          );
-        }, 15000);
-      })
+  async function verifyAdmin(user) {
 
-    ]);
-
-    const {
-      data: authData,
-      error: authError
-    } = authResult;
-
-    if (authError || !authData.user) {
-      throw new Error(
-        "Silakan login terlebih dahulu."
-      );
-    }
-
-    const user = authData.user;
-
-    const {
-      data: profile,
-      error: profileError
-    } = await client
+    const { data: profile, error } = await client
       .from("kh_profiles")
-      .select("id, full_name, is_platform_admin")
+      .select("is_platform_admin")
       .eq("id", user.id)
       .maybeSingle();
 
-    if (profileError) {
+    if (error) {
       throw new Error(
-        "Profil tidak dapat diverifikasi. Periksa izin baca kh_profiles."
+        "Profil tidak dapat diperiksa. Silakan coba lagi."
       );
     }
 
-    if (
-      !profile ||
-      profile.is_platform_admin !== true
-    ) {
+    if (profile?.is_platform_admin !== true) {
       throw new Error(
-        "Akun ini tidak memiliki izin Admin platform."
+        "Akses ditolak. Akun ini bukan Admin KopiHub."
       );
     }
 
-    loading.style.display = "none";
-
-    /*
-     * Layout utama mengikuti satu kolom.
-     * Header global berada di atas konten.
-     */
-
-    app.style.display = "flex";
-
-    refreshIcons();
-
-    showPage("dashboard");
-
-  } catch (error) {
-
-    loading.style.display = "none";
-    denied.style.display = "block";
-
-    document.getElementById(
-      "denied-message"
-    ).textContent =
-      error.message || "Verifikasi akun gagal.";
-
-    refreshIcons();
+    return true;
   }
-}
 
+  // Pemeriksaan sesi Admin yang sudah ada.
+  async function checkExistingSession() {
 
+    const { data, error } =
+      await client.auth.getSession();
+
+    if (error || !data.session) {
+      return;
+    }
+
+    try {
+
+      await verifyAdmin(data.session.user);
+
+      window.location.replace("admin.html");
+
+    } catch (error) {
+
+      // Bersihkan sesi lokal Admin jika verifikasi gagal.
+      await client.auth.signOut({
+        scope: "local"
+      });
+
+      showMessage(
+        "Sesi tidak dapat diverifikasi sebagai Admin. Silakan login kembali.",
+        "error"
+      );
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const email =
+      document.getElementById("email").value.trim();
+
+    const password =
+      document.getElementById("password").value;
+
+    button.disabled = true;
+    button.textContent = "Memeriksa akun...";
+
+    message.className = "";
+    message.textContent = "";
+
+    try {
+
+      const { data, error } =
+        await client.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) {
+        throw new Error(
+          "Email atau kata sandi tidak sesuai."
+        );
+      }
+
+      if (!data.user) {
+        throw new Error(
+          "Akun tidak ditemukan. Silakan coba lagi."
+        );
+      }
+
+      try {
+
+        await verifyAdmin(data.user);
+
+      } catch (verificationError) {
+
+        // Akun yang gagal diverifikasi tidak boleh
+        // meninggalkan sesi pada penyimpanan Admin.
+        await client.auth.signOut({
+          scope: "local"
+        });
+
+        throw verificationError;
+      }
+
+      showMessage(
+        "Admin terverifikasi. Membuka dashboard...",
+        "success"
+      );
+
+      window.location.replace("admin.html");
+
+    } catch (error) {
+
+      showMessage(
+        error.message || "Login gagal. Silakan coba lagi.",
+        "error"
+      );
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent = "Masuk ke Dashboard Admin";
+    }
+  });
+
+  checkExistingSession();
+</script>
 /* =========================================
    MEMUAT DAFTAR KEDAI MITRA AKTIF
 ========================================= */
@@ -8689,14 +8768,21 @@ document
 ========================================= */
 
 async function logoutAdmin() {
+
   if (!confirm(
     "Yakin ingin keluar dari Admin KopiHub?"
   )) {
     return;
   }
 
-  const { error } =
-    await client.auth.signOut();
+  if (!client || !client.auth) {
+    alert("Koneksi autentikasi Admin tidak tersedia.");
+    return;
+  }
+
+  const { error } = await client.auth.signOut({
+    scope: "local"
+  });
 
   if (error) {
     alert(
@@ -8706,8 +8792,9 @@ async function logoutAdmin() {
     return;
   }
 
-  window.location.href =
-    "admin-login.html";
+  window.location.replace(
+    "login-admin.html"
+  );
 }
 
 /* Tombol logout lama jika masih digunakan halaman */
@@ -8724,8 +8811,9 @@ document
   ?.addEventListener(
     "click",
     () => {
-      window.location.href =
-        "admin-login.html";
+      window.location.replace(
+        "login-admin.html"
+      );
     }
   );
 
@@ -8736,12 +8824,14 @@ document
 document.addEventListener(
   "kopihub:logout",
   async event => {
-    if (event.detail?.role !== "admin") return;
+
+    if (event.detail?.role !== "admin") {
+      return;
+    }
 
     await logoutAdmin();
   }
 );
-
 /* =========================================
    PROFIL ADMIN
 ========================================= */

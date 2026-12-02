@@ -4443,28 +4443,35 @@ function showPlatformIdentityMessage(message, type = "success") {
 }
 
 function resetPlatformIdentityForm() {
+
+  // Kosongkan kembali pesan
+  showPlatformIdentityMessage("");
+
+  // Sembunyikan formulir
   if (platformIdentityForm) {
-    platformIdentityForm.reset();
     platformIdentityForm.hidden = true;
   }
 
+  // Tampilkan informasi resmi
   if (platformIdentityDisplay) {
     platformIdentityDisplay.hidden = false;
   }
 
+  // Tampilkan tombol Ubah
   if (editPlatformIdentityButton) {
     editPlatformIdentityButton.hidden = false;
   }
 
+  // Kembalikan tombol Simpan
   if (savePlatformIdentityButton) {
     savePlatformIdentityButton.disabled = false;
     savePlatformIdentityButton.textContent =
       "Simpan Informasi";
   }
 
-  showPlatformIdentityMessage("");
+  // Muat ulang data terakhir dari database
+  loadPlatformIdentity();
 }
-
 /* MUAT INFORMASI RESMI PLATFORM */
 
 async function loadPlatformIdentity() {

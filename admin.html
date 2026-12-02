@@ -3942,8 +3942,24 @@ const serviceFeePaymentHistorySection =
 const platformTransactionsSection =
   document.getElementById("platform-transactions-section");
 
+
 const settingsSection =
   document.getElementById("settings-section");
+
+/* HALAMAN PENGATURAN PLATFORM */
+
+const settingsServiceFeeSection =
+  document.getElementById("settings-service-fee-section");
+
+const settingsBankAccountsSection =
+  document.getElementById("settings-bank-accounts-section");
+
+const settingsPlatformLogoSection =
+  document.getElementById("settings-platform-logo-section");
+
+const settingsPlatformInfoSection =
+  document.getElementById("settings-platform-info-section");
+
 
 /* TAMBAHAN: HALAMAN PENGGUNA & AKSES */
 
@@ -3997,10 +4013,9 @@ const contentScroll =
 const adminBackButton =
   document.getElementById("admin-back-button");
 
+
 /* =========================================
-   NAVIGASI HALAMAN ADMIN
-   Satu header global.
-   Tanpa sidebar dan navigasi bawah.
+   JUDUL HALAMAN ADMIN
 ========================================= */
 
 const pageTitles = {
@@ -4019,10 +4034,20 @@ const pageTitles = {
 
   platformTransactions: "Transaksi Platform",
   users: "Pengguna & Akses",
-  settings: "Pengaturan Platform"
+
+  settings: "Pengaturan Platform",
+  "settings-service-fee": "Biaya Layanan",
+  "settings-bank-accounts": "Rekening Pembayaran",
+  "settings-platform-logo": "Logo Resmi Platform",
+  "settings-platform-info": "Informasi Resmi Platform"
 };
 
 let currentAdminPage = "dashboard";
+
+
+/* =========================================
+   TOMBOL KEMBALI ADMIN
+========================================= */
 
 function updateAdminBackButton() {
   if (!adminBackButton) return;
@@ -4033,7 +4058,6 @@ function updateAdminBackButton() {
 
   adminBackButton.hidden = isDashboardList;
 }
-
 
 
 /* =========================================
@@ -4053,24 +4077,24 @@ function showPage(page) {
     "commission-verification": commissionVerificationSection,
     "commission-payment-history": commissionPaymentHistorySection,
 
-    "platform-income":
-      document.getElementById("platform-income-section"),
-
-    "service-fee-payment-history":
-      document.getElementById("service-fee-payment-history-section"),
+    "platform-income": platformIncomeSection,
+    "service-fee-payment-history": serviceFeePaymentHistorySection,
 
     platformTransactions: platformTransactionsSection,
     users: usersSection,
-    settings: settingsSection
+
+    settings: settingsSection,
+    "settings-service-fee": settingsServiceFeeSection,
+    "settings-bank-accounts": settingsBankAccountsSection,
+    "settings-platform-logo": settingsPlatformLogoSection,
+    "settings-platform-info": settingsPlatformInfoSection
   };
 
   if (
-    !Object.prototype.hasOwnProperty.call(
-      sections,
-      page
-    )
+    !Object.prototype.hasOwnProperty.call(sections, page) ||
+    !sections[page]
   ) {
-    console.warn("Halaman Admin tidak dikenal:", page);
+    console.warn("Halaman Admin tidak dikenal atau section belum tersedia:", page);
     return;
   }
 
@@ -4082,8 +4106,7 @@ function showPage(page) {
 
   currentAdminPage = page;
 
-  const pageTitle =
-    document.getElementById("page-title");
+  const pageTitle = document.getElementById("page-title");
 
   if (pageTitle) {
     pageTitle.textContent = pageTitles[page] || "";
@@ -4093,6 +4116,7 @@ function showPage(page) {
     contentScroll.scrollTop = 0;
   }
 
+
   /* RINGKASAN PLATFORM */
 
   if (page === "dashboard") {
@@ -4100,11 +4124,13 @@ function showPage(page) {
     loadDashboardShops();
   }
 
+
   /* KEDAI MITRA */
 
   if (page === "shops") {
     loadPartnerShops();
   }
+
 
   /* PESANAN PLATFORM */
 
@@ -4112,11 +4138,13 @@ function showPage(page) {
     loadOrders();
   }
 
+
   /* PENDAFTARAN MITRA */
 
   if (page === "applications") {
     loadApplications();
   }
+
 
   /* =====================================
      KOMISI KOPIHUB
@@ -4130,21 +4158,19 @@ function showPage(page) {
     loadCommissionData();
   }
 
+
   /* RIWAYAT PEMBAYARAN TAGIHAN MITRA */
 
   if (page === "commission-payment-history") {
 
-    if (
-      typeof loadCommissionPaymentHistory === "function"
-    ) {
+    if (typeof loadCommissionPaymentHistory === "function") {
       loadCommissionPaymentHistory();
 
     } else {
 
-      const message =
-        document.getElementById(
-          "commission-payment-history-message"
-        );
+      const message = document.getElementById(
+        "commission-payment-history-message"
+      );
 
       if (message) {
         message.textContent =
@@ -4157,6 +4183,7 @@ function showPage(page) {
     }
   }
 
+
   /* =====================================
      PENDAPATAN PLATFORM
   ===================================== */
@@ -4168,8 +4195,9 @@ function showPage(page) {
 
     } else {
 
-      const message =
-        document.getElementById("platform-income-message");
+      const message = document.getElementById(
+        "platform-income-message"
+      );
 
       if (message) {
         message.textContent =
@@ -4182,6 +4210,7 @@ function showPage(page) {
     }
   }
 
+
   /* RIWAYAT PEMBAYARAN BIAYA LAYANAN */
 
   if (page === "service-fee-payment-history") {
@@ -4191,8 +4220,9 @@ function showPage(page) {
 
     } else {
 
-      const message =
-        document.getElementById("service-fee-payment-history-message");
+      const message = document.getElementById(
+        "service-fee-payment-history-message"
+      );
 
       if (message) {
         message.textContent =
@@ -4205,20 +4235,71 @@ function showPage(page) {
     }
   }
 
-  /* PENGATURAN PLATFORM */
+
+  /* =====================================
+     PENGATURAN PLATFORM
+  ===================================== */
 
   if (page === "settings") {
-  loadPlatformSettings();
-  loadPlatformLogo();
-  loadPlatformBankAccounts();
-}
-  /* TRANSAKSI PLATFORM */
+    // Halaman utama hanya menampilkan empat pilihan pengaturan.
+  }
+
+
+  /* BIAYA LAYANAN */
+
+  if (page === "settings-service-fee") {
+
+    if (typeof loadPlatformSettings === "function") {
+      loadPlatformSettings();
+    } else {
+      console.warn("loadPlatformSettings() belum tersedia.");
+    }
+  }
+
+
+  /* REKENING PEMBAYARAN */
+
+  if (page === "settings-bank-accounts") {
+
+    if (typeof loadPlatformBankAccounts === "function") {
+      loadPlatformBankAccounts();
+    } else {
+      console.warn("loadPlatformBankAccounts() belum tersedia.");
+    }
+  }
+
+
+  /* LOGO RESMI PLATFORM */
+
+  if (page === "settings-platform-logo") {
+
+    if (typeof loadPlatformLogo === "function") {
+      loadPlatformLogo();
+    } else {
+      console.warn("loadPlatformLogo() belum tersedia.");
+    }
+  }
+
+
+  /* INFORMASI RESMI PLATFORM */
+
+  if (page === "settings-platform-info") {
+
+    if (typeof loadPlatformSettings === "function") {
+      loadPlatformSettings();
+    } else {
+      console.warn("loadPlatformSettings() belum tersedia.");
+    }
+  }
+
+
+  /* =====================================
+     TRANSAKSI PLATFORM
+  ===================================== */
 
   if (page === "platformTransactions") {
 
-    if (
-      typeof loadPlatformTransactions === "function"
-    ) {
+    if (typeof loadPlatformTransactions === "function") {
       loadPlatformTransactions();
 
     } else {
@@ -4238,7 +4319,10 @@ function showPage(page) {
     }
   }
 
-  /* PENGGUNA & AKSES */
+
+  /* =====================================
+     PENGGUNA & AKSES
+  ===================================== */
 
   if (page === "users") {
 
@@ -4247,8 +4331,7 @@ function showPage(page) {
 
     } else {
 
-      const message =
-        document.getElementById("users-message");
+      const message = document.getElementById("users-message");
 
       if (message) {
         message.textContent =
@@ -4261,9 +4344,11 @@ function showPage(page) {
     }
   }
 
+
   updateAdminBackButton();
   refreshIcons();
 }
+
 
 /* =========================================
    SAMBUNGAN GLOBAL HEADER - ADMIN
@@ -4286,22 +4371,18 @@ document.addEventListener(
       return;
     }
 
-    /*
-     * Semua tujuan navigasi Admin diteruskan
-     * melalui fungsi showPage().
-     *
-     * Halaman users sudah ditangani di showPage().
-     */
-
     showPage(page);
   }
 );
+
 
 /* =========================================
    TOMBOL KEMBALI HEADER GLOBAL
 ========================================= */
 
 adminBackButton?.addEventListener("click", () => {
+
+  /* Kembali dari detail kedai ke daftar kedai */
 
   if (
     currentAdminPage === "shops" &&
@@ -4312,6 +4393,9 @@ adminBackButton?.addEventListener("click", () => {
     return;
   }
 
+
+  /* Kembali dari detail ringkasan ke daftar ringkasan */
+
   if (
     currentAdminPage === "dashboard" &&
     dashboardDetailView &&
@@ -4321,13 +4405,41 @@ adminBackButton?.addEventListener("click", () => {
     return;
   }
 
+
+  /* Riwayat pembayaran biaya layanan */
+
   if (currentAdminPage === "service-fee-payment-history") {
     showPage("platform-income");
     return;
   }
 
+
+  /* Empat submenu Pengaturan Platform */
+
+  if (
+    currentAdminPage === "settings-service-fee" ||
+    currentAdminPage === "settings-bank-accounts" ||
+    currentAdminPage === "settings-platform-logo" ||
+    currentAdminPage === "settings-platform-info"
+  ) {
+    showPage("settings");
+    return;
+  }
+
+
+  /* Halaman utama Pengaturan Platform */
+
+  if (currentAdminPage === "settings") {
+    showPage("dashboard");
+    return;
+  }
+
+
+  /* Halaman lainnya */
+
   showPage("dashboard");
 });
+
 
 /* =========================================
    RINGKASAN COFFEE SHOP

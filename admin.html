@@ -5690,29 +5690,101 @@ if (action === "edit") {
     }
   });
 
-<script>
-  const SUPABASE_URL =
-    "https://ozcliasebeydgyvgluht.supabase.co";
+/* =========================================
+   VERIFIKASI ADMIN
+========================================= */
 
-  const SUPABASE_PUBLISHABLE_KEY =
-    "sb_publishable_X3z6XFroL-eNdwB14y6dYw_81dvj1yN";
+async function initAdmin() {
 
-  const ADMIN_AUTH_STORAGE_KEY =
-    "kopihub-admin-auth-v1";
+  try {
 
-  const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY,
-    {
-      auth: {
-        storageKey: ADMIN_AUTH_STORAGE_KEY,
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
+    if (!client || !client.auth) {
+      throw new Error(
+        supabaseInitError?.message ||
+        "Koneksi Supabase belum berhasil dibuat."
+      );
     }
-  );
 
+    const authResult = await Promise.race([
+
+      client.auth.getUser(),
+
+      new Promise((_, reject) => {
+        setTimeout(() => {
+          reject(
+            new Error(
+              "Pemeriksaan akun melebihi 15 detik. Periksa koneksi Supabase."
+            )
+          );
+        }, 15000);
+      })
+
+    ]);
+
+    const {
+      data: authData,
+      error: authError
+    } = authResult;
+
+    if (authError || !authData.user) {
+      throw new Error(
+        "Silakan login terlebih dahulu."
+      );
+    }
+
+    const user = authData.user;
+
+    const {
+      data: profile,
+      error: profileError
+    } = await client
+      .from("kh_profiles")
+      .select("id, full_name, is_platform_admin")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      throw new Error(
+        "Profil tidak dapat diverifikasi. Periksa izin baca kh_profiles."
+      );
+    }
+
+    if (
+      !profile ||
+      profile.is_platform_admin !== true
+    ) {
+
+      await client.auth.signOut({
+        scope: "local"
+      });
+
+      throw new Error(
+        "Akun ini tidak memiliki izin Admin platform."
+      );
+    }
+
+    loading.style.display = "none";
+
+    app.style.display = "flex";
+
+    refreshIcons();
+
+    showPage("dashboard");
+
+  } catch (error) {
+
+    loading.style.display = "none";
+    denied.style.display = "block";
+
+    document.getElementById(
+      "denied-message"
+    ).textContent =
+      error.message || "Verifikasi akun gagal.";
+
+    refreshIcons();
+  }
+}
+  
   const form = document.getElementById("login-form");
   const button = document.getElementById("login-button");
   const message = document.getElementById("message");

@@ -6260,105 +6260,189 @@ async function openPartnerDetail(shop) {
       }
     }
 
-    /* =========================================
-       PENGATURAN BIAYA LAYANAN PLATFORM
-    ========================================= */
+ 
+/* =========================================
+   PENGATURAN BIAYA LAYANAN PLATFORM
+========================================= */
 
-    const currentServiceFee =
-      document.getElementById("current-service-fee");
+const currentServiceFee =
+  document.getElementById("current-service-fee");
 
-    const serviceFeeUpdated =
-      document.getElementById("service-fee-updated");
+const serviceFeeUpdated =
+  document.getElementById("service-fee-updated");
 
-    const serviceFeeForm =
-      document.getElementById("service-fee-form");
+const serviceFeeForm =
+  document.getElementById("service-fee-form");
 
-    const serviceFeeInput =
-      document.getElementById("service-fee-input");
+const serviceFeeInput =
+  document.getElementById("service-fee-input");
 
-    const serviceFeeMessage =
-      document.getElementById("service-fee-message");
+const serviceFeeMessage =
+  document.getElementById("service-fee-message");
 
-    const editServiceFeeButton =
-      document.getElementById("edit-service-fee");
+const editServiceFeeButton =
+  document.getElementById("edit-service-fee");
 
-    const saveServiceFeeButton =
-      document.getElementById("save-service-fee");
+const saveServiceFeeButton =
+  document.getElementById("save-service-fee");
 
-    const cancelServiceFeeButton =
-      document.getElementById("cancel-service-fee");
+const cancelServiceFeeButton =
+  document.getElementById("cancel-service-fee");
 
-    let currentServiceFeeValue = null;
+let currentServiceFeeValue = null;
 
-    function formatRupiah(value) {
-      return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        maximumFractionDigits: 0
-      }).format(Number(value) || 0);
-    }
 
-    function showServiceFeeMessage(
-      message,
-      type = ""
-    ) {
-      serviceFeeMessage.textContent = message;
+/* FORMAT RUPIAH */
 
-      serviceFeeMessage.className =
-        "settings-message " + type;
-    }
+function formatRupiah(value) {
 
-    async function loadPlatformSettings() {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(Number(value) || 0);
+}
+
+
+/* PESAN BIAYA LAYANAN */
+
+function showServiceFeeMessage(
+  message,
+  type = ""
+) {
+
+  if (!serviceFeeMessage) return;
+
+  serviceFeeMessage.textContent = message;
+
+  serviceFeeMessage.className =
+    "settings-message " + type;
+
+  serviceFeeMessage.hidden = !message;
+}
+
+
+/* RESET FORM BIAYA LAYANAN */
+
+function resetServiceFeeForm() {
+
+  if (serviceFeeForm) {
+    serviceFeeForm.hidden = true;
+  }
+
+  if (editServiceFeeButton) {
+    editServiceFeeButton.hidden = false;
+  }
+
+  if (serviceFeeInput) {
+    serviceFeeInput.value =
+      currentServiceFeeValue ?? "";
+  }
+
+  if (saveServiceFeeButton) {
+    saveServiceFeeButton.disabled = false;
+    saveServiceFeeButton.textContent =
+      "Simpan Tarif";
+  }
+
+  if (cancelServiceFeeButton) {
+    cancelServiceFeeButton.disabled = false;
+  }
+
+  showServiceFeeMessage("");
+
+  refreshIcons();
+}
+
+
+/* MEMUAT PENGATURAN BIAYA LAYANAN */
+
+async function loadPlatformSettings() {
+
+  if (!client) {
+    showServiceFeeMessage(
+      "Koneksi Supabase belum tersedia.",
+      "error"
+    );
+
+    if (currentServiceFee) {
       currentServiceFee.textContent =
-        "Memuat tarif...";
+        "Gagal dimuat";
+    }
 
+    if (serviceFeeUpdated) {
       serviceFeeUpdated.textContent =
-        "Mengambil data dari database...";
+        "Periksa koneksi Supabase.";
+    }
 
-      editServiceFeeButton.disabled = true;
+    return;
+  }
 
-      const { data, error } = await client
-        .from("kh_platform_settings")
-        .select(
-          "id, service_fee_per_paid_order, updated_at, updated_by"
-        )
-        .eq("id", true)
-        .maybeSingle();
+  if (currentServiceFee) {
+    currentServiceFee.textContent =
+      "Memuat tarif...";
+  }
 
-      if (error) {
-        currentServiceFee.textContent =
-          "Gagal dimuat";
+  if (serviceFeeUpdated) {
+    serviceFeeUpdated.textContent =
+      "Mengambil data dari database...";
+  }
 
-        serviceFeeUpdated.textContent =
-          "Pengaturan gagal dibaca: " + error.message;
+  if (editServiceFeeButton) {
+    editServiceFeeButton.disabled = true;
+  }
 
-        editServiceFeeButton.disabled = false;
+  try {
 
-        console.error(
-          "Gagal membaca tarif platform:",
-          error
-        );
+    const { data, error } = await client
+      .from("kh_platform_settings")
+      .select(
+        "id, service_fee_per_paid_order, updated_at, updated_by"
+      )
+      .eq("id", true)
+      .maybeSingle();
 
-        return;
-      }
+    if (error) throw error;
 
-      if (!data) {
+    if (!data) {
+
+      currentServiceFeeValue = null;
+
+      if (currentServiceFee) {
         currentServiceFee.textContent =
           "Belum tersedia";
-
-        serviceFeeUpdated.textContent =
-          "Data pengaturan tarif tidak ditemukan.";
-
-        editServiceFeeButton.disabled = true;
-        return;
       }
 
-      currentServiceFeeValue =
-        Number(data.service_fee_per_paid_order);
+      if (serviceFeeUpdated) {
+        serviceFeeUpdated.textContent =
+          "Data pengaturan tarif tidak ditemukan.";
+      }
 
+      if (editServiceFeeButton) {
+        editServiceFeeButton.disabled = true;
+      }
+
+      return;
+    }
+
+    const fee = Number(
+      data.service_fee_per_paid_order
+    );
+
+    if (!Number.isSafeInteger(fee) || fee < 0) {
+      throw new Error(
+        "Nilai tarif dari database tidak valid."
+      );
+    }
+
+    currentServiceFeeValue = fee;
+
+    if (currentServiceFee) {
       currentServiceFee.textContent =
-        formatRupiah(currentServiceFeeValue) +
-        " / pesanan";
+        formatRupiah(fee) + " / pesanan";
+    }
+
+    if (serviceFeeUpdated) {
 
       serviceFeeUpdated.textContent =
         data.updated_at
@@ -6367,175 +6451,314 @@ async function openPartnerDetail(shop) {
               "id-ID",
               {
                 dateStyle: "medium",
-                timeStyle: "short"
+                timeStyle: "short",
+                timeZone: "Asia/Jayapura"
               }
             )
           : "Waktu pembaruan belum tersedia.";
+    }
 
-      serviceFeeInput.value =
-        currentServiceFeeValue;
+    if (serviceFeeInput) {
+      serviceFeeInput.value = fee;
+    }
 
+    if (editServiceFeeButton) {
       editServiceFeeButton.disabled = false;
     }
 
-    editServiceFeeButton.addEventListener("click", () => {
-      if (currentServiceFeeValue === null) return;
+  } catch (error) {
 
-      serviceFeeInput.value =
-        currentServiceFeeValue;
-
-      serviceFeeForm.hidden = false;
-      editServiceFeeButton.hidden = true;
-
-      showServiceFeeMessage("");
-
-      serviceFeeInput.focus();
-    });
-
-    cancelServiceFeeButton.addEventListener("click", () => {
-      serviceFeeForm.hidden = true;
-      editServiceFeeButton.hidden = false;
-
-      serviceFeeInput.value =
-        currentServiceFeeValue ?? "";
-
-      showServiceFeeMessage("");
-    });
-
-    saveServiceFeeButton.addEventListener(
-      "click",
-      async () => {
-        const newFee =
-          Number(serviceFeeInput.value);
-
-        if (
-          !Number.isSafeInteger(newFee) ||
-          newFee <= 0
-        ) {
-          showServiceFeeMessage(
-            "Tarif harus berupa angka bulat lebih besar dari Rp0.",
-            "error"
-          );
-
-          return;
-        }
-
-        if (newFee === currentServiceFeeValue) {
-          showServiceFeeMessage(
-            "Tarif baru sama dengan tarif yang sedang berlaku.",
-            "error"
-          );
-
-          return;
-        }
-
-        const confirmed = confirm(
-          "Konfirmasi perubahan tarif layanan KopiHub\n\n" +
-          "Tarif lama: " +
-          formatRupiah(currentServiceFeeValue) +
-          "\nTarif baru: " +
-          formatRupiah(newFee) +
-          "\n\nTarif baru akan digunakan untuk konfirmasi pembayaran berikutnya. " +
-          "Catatan biaya yang sudah tercatat tidak berubah.\n\n" +
-          "Apakah kamu yakin ingin menyimpan perubahan ini?"
-        );
-
-        if (!confirmed) return;
-
-        saveServiceFeeButton.disabled = true;
-        cancelServiceFeeButton.disabled = true;
-
-        showServiceFeeMessage(
-          "Menyimpan tarif baru..."
-        );
-
-        try {
-          const {
-            data: authData,
-            error: authError
-          } = await client.auth.getUser();
-
-          if (authError || !authData.user) {
-            throw new Error(
-              "Sesi Admin tidak ditemukan. Silakan login kembali."
-            );
-          }
-
-          const { data, error } = await client
-            .from("kh_platform_settings")
-            .update({
-              service_fee_per_paid_order: newFee,
-              updated_by: authData.user.id,
-              updated_at: new Date().toISOString()
-            })
-            .eq("id", true)
-            .select(
-              "service_fee_per_paid_order, updated_at"
-            )
-            .maybeSingle();
-
-          if (error) throw error;
-
-          if (!data) {
-            throw new Error(
-              "Tarif tidak berubah. Periksa kembali hak akses Admin dan data pengaturan."
-            );
-          }
-
-          currentServiceFeeValue =
-            Number(data.service_fee_per_paid_order);
-
-          currentServiceFee.textContent =
-            formatRupiah(currentServiceFeeValue) +
-            " / pesanan";
-
-          serviceFeeUpdated.textContent =
-            "Terakhir diperbarui: " +
-            new Date(data.updated_at).toLocaleString(
-              "id-ID",
-              {
-                dateStyle: "medium",
-                timeStyle: "short"
-              }
-            );
-
-          serviceFeeForm.hidden = true;
-          editServiceFeeButton.hidden = false;
-
-          serviceFeeInput.value =
-            currentServiceFeeValue;
-
-          showServiceFeeMessage(
-            "Tarif berhasil diperbarui.",
-            "success"
-          );
-
-          alert(
-            "Tarif layanan KopiHub berhasil diperbarui menjadi " +
-            formatRupiah(currentServiceFeeValue) +
-            " per pesanan."
-          );
-
-        } catch (error) {
-          console.error(
-            "Gagal menyimpan tarif:",
-            error
-          );
-
-          showServiceFeeMessage(
-            "Tarif gagal disimpan: " + error.message,
-            "error"
-          );
-
-          await loadPlatformSettings();
-
-        } finally {
-          saveServiceFeeButton.disabled = false;
-          cancelServiceFeeButton.disabled = false;
-        }
-      }
+    console.error(
+      "Gagal membaca tarif platform:",
+      error
     );
 
+    if (currentServiceFee) {
+      currentServiceFee.textContent =
+        "Gagal dimuat";
+    }
+
+    if (serviceFeeUpdated) {
+      serviceFeeUpdated.textContent =
+        "Pengaturan gagal dibaca.";
+    }
+
+    showServiceFeeMessage(
+      "Gagal memuat tarif: " +
+      (error.message || "Terjadi kesalahan."),
+      "error"
+    );
+
+    if (editServiceFeeButton) {
+      editServiceFeeButton.disabled = true;
+    }
+  }
+}
+
+
+/* TOMBOL UBAH TARIF */
+
+editServiceFeeButton?.addEventListener(
+  "click",
+  () => {
+
+    if (currentServiceFeeValue === null) {
+      showServiceFeeMessage(
+        "Data tarif belum berhasil dimuat.",
+        "error"
+      );
+      return;
+    }
+
+    if (serviceFeeInput) {
+      serviceFeeInput.value =
+        currentServiceFeeValue;
+    }
+
+    if (serviceFeeForm) {
+      serviceFeeForm.hidden = false;
+    }
+
+    editServiceFeeButton.hidden = true;
+
+    showServiceFeeMessage("");
+
+    serviceFeeInput?.focus();
+
+    refreshIcons();
+  }
+);
+
+
+/* TOMBOL BATAL */
+
+cancelServiceFeeButton?.addEventListener(
+  "click",
+  () => {
+    resetServiceFeeForm();
+  }
+);
+
+
+/* TOMBOL SIMPAN TARIF */
+
+saveServiceFeeButton?.addEventListener(
+  "click",
+  async () => {
+
+    if (!client) {
+      showServiceFeeMessage(
+        "Koneksi Supabase belum tersedia.",
+        "error"
+      );
+      return;
+    }
+
+    if (!serviceFeeInput) {
+      showServiceFeeMessage(
+        "Kolom tarif tidak ditemukan.",
+        "error"
+      );
+      return;
+    }
+
+    const newFee = Number(
+      serviceFeeInput.value
+    );
+
+    if (
+      !Number.isSafeInteger(newFee) ||
+      newFee <= 0
+    ) {
+      showServiceFeeMessage(
+        "Tarif harus berupa angka bulat lebih besar dari Rp0.",
+        "error"
+      );
+      return;
+    }
+
+    if (currentServiceFeeValue === null) {
+      showServiceFeeMessage(
+        "Tarif lama belum berhasil dimuat. Muat ulang halaman terlebih dahulu.",
+        "error"
+      );
+      return;
+    }
+
+    if (newFee === currentServiceFeeValue) {
+      showServiceFeeMessage(
+        "Tarif baru sama dengan tarif yang sedang berlaku.",
+        "error"
+      );
+      return;
+    }
+
+    const confirmed = confirm(
+      "Konfirmasi perubahan tarif layanan KopiHub\n\n" +
+      "Tarif lama: " +
+      formatRupiah(currentServiceFeeValue) +
+      "\nTarif baru: " +
+      formatRupiah(newFee) +
+      "\n\nTarif baru akan digunakan untuk konfirmasi pembayaran berikutnya. " +
+      "Catatan biaya yang sudah tercatat tidak berubah.\n\n" +
+      "Apakah kamu yakin ingin menyimpan perubahan ini?"
+    );
+
+    if (!confirmed) return;
+
+    const originalButtonText =
+      saveServiceFeeButton.textContent;
+
+    saveServiceFeeButton.disabled = true;
+    saveServiceFeeButton.textContent =
+      "Menyimpan...";
+
+    if (cancelServiceFeeButton) {
+      cancelServiceFeeButton.disabled = true;
+    }
+
+    showServiceFeeMessage(
+      "Sedang menyimpan tarif baru..."
+    );
+
+    try {
+
+      /* PASTIKAN SESI ADMIN AKTIF */
+
+      const {
+        data: authData,
+        error: authError
+      } = await client.auth.getUser();
+
+      if (authError || !authData.user) {
+        throw new Error(
+          "Sesi Admin tidak ditemukan. Silakan login kembali."
+        );
+      }
+
+      /* SIMPAN TARIF BARU */
+
+      const { data, error } = await client
+        .from("kh_platform_settings")
+        .update({
+          service_fee_per_paid_order: newFee,
+          updated_by: authData.user.id,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", true)
+        .select(
+          "service_fee_per_paid_order, updated_at"
+        )
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error(
+          "Tarif tidak berubah. Periksa hak akses Admin dan data pengaturan."
+        );
+      }
+
+      const savedFee = Number(
+        data.service_fee_per_paid_order
+      );
+
+      if (
+        !Number.isSafeInteger(savedFee) ||
+        savedFee !== newFee
+      ) {
+        throw new Error(
+          "Tarif yang tersimpan tidak sesuai dengan nilai yang diminta."
+        );
+      }
+
+      /* PERBARUI TAMPILAN */
+
+      currentServiceFeeValue = savedFee;
+
+      if (currentServiceFee) {
+        currentServiceFee.textContent =
+          formatRupiah(savedFee) +
+          " / pesanan";
+      }
+
+      if (serviceFeeUpdated) {
+        serviceFeeUpdated.textContent =
+          data.updated_at
+            ? "Terakhir diperbarui: " +
+              new Date(data.updated_at).toLocaleString(
+                "id-ID",
+                {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: "Asia/Jayapura"
+                }
+              )
+            : "Waktu pembaruan belum tersedia.";
+      }
+
+      if (serviceFeeInput) {
+        serviceFeeInput.value = savedFee;
+      }
+
+      /* TUTUP FORM */
+
+      if (serviceFeeForm) {
+        serviceFeeForm.hidden = true;
+      }
+
+      if (editServiceFeeButton) {
+        editServiceFeeButton.hidden = false;
+        editServiceFeeButton.disabled = false;
+      }
+
+      showServiceFeeMessage(
+        "Tarif berhasil diperbarui.",
+        "success"
+      );
+
+      alert(
+        "Tarif layanan KopiHub berhasil diperbarui menjadi " +
+        formatRupiah(savedFee) +
+        " per pesanan."
+      );
+
+    } catch (error) {
+
+      console.error(
+        "Gagal menyimpan tarif:",
+        error
+      );
+
+      showServiceFeeMessage(
+        "Tarif gagal disimpan: " +
+        (error.message || "Terjadi kesalahan."),
+        "error"
+      );
+
+      /*
+       * MUAT ULANG TARIF DARI DATABASE.
+       * Jangan menganggap tarif baru berhasil
+       * jika database belum mengonfirmasinya.
+       */
+
+      await loadPlatformSettings();
+
+    } finally {
+
+      saveServiceFeeButton.disabled = false;
+
+      saveServiceFeeButton.textContent =
+        originalButtonText || "Simpan Tarif";
+
+      if (cancelServiceFeeButton) {
+        cancelServiceFeeButton.disabled = false;
+      }
+
+      refreshIcons();
+    }
+  }
+);
 
 /* =========================================
    LOGO RESMI KOPIHUB

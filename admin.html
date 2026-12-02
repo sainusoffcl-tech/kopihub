@@ -4402,6 +4402,276 @@ adminBackButton?.addEventListener("click", () => {
 
 
 /* =========================================
+   INFORMASI RESMI PLATFORM KOPIHUB
+========================================= */
+
+const platformIdentityDisplay =
+  document.getElementById("platform-identity-display");
+
+const platformIdentityForm =
+  document.getElementById("platform-identity-form");
+
+const editPlatformIdentityButton =
+  document.getElementById("edit-platform-identity");
+
+const savePlatformIdentityButton =
+  document.getElementById("save-platform-identity");
+
+const cancelPlatformIdentityButton =
+  document.getElementById("cancel-platform-identity");
+
+const platformIdentityMessage =
+  document.getElementById("platform-identity-message");
+
+const platformIdentityFields = {
+  email: document.getElementById("platformEmail"),
+  instagram: document.getElementById("platformInstagram"),
+  creator: document.getElementById("platformCreator"),
+  version: document.getElementById("platformVersion"),
+  tagline: document.getElementById("platformTagline"),
+  description: document.getElementById("platformDescription")
+};
+
+function showPlatformIdentityMessage(message, type = "success") {
+  if (!platformIdentityMessage) return;
+
+  platformIdentityMessage.textContent = message;
+  platformIdentityMessage.className =
+    "form-message " + type;
+
+  platformIdentityMessage.hidden = !message;
+}
+
+function resetPlatformIdentityForm() {
+  if (platformIdentityForm) {
+    platformIdentityForm.reset();
+    platformIdentityForm.hidden = true;
+  }
+
+  if (platformIdentityDisplay) {
+    platformIdentityDisplay.hidden = false;
+  }
+
+  if (editPlatformIdentityButton) {
+    editPlatformIdentityButton.hidden = false;
+  }
+
+  if (savePlatformIdentityButton) {
+    savePlatformIdentityButton.disabled = false;
+    savePlatformIdentityButton.textContent =
+      "Simpan Informasi";
+  }
+
+  showPlatformIdentityMessage("");
+}
+
+/* MUAT INFORMASI RESMI PLATFORM */
+
+async function loadPlatformIdentity() {
+  if (!client) return;
+
+  const { data, error } = await client
+    .from("kh_platform_settings")
+    .select(`
+      platform_email,
+      platform_instagram,
+      platform_creator,
+      platform_version,
+      platform_tagline,
+      platform_description
+    `)
+    .eq("id", true)
+    .maybeSingle();
+
+  if (error) {
+    console.error(
+      "Gagal memuat informasi platform:",
+      error
+    );
+
+    showPlatformIdentityMessage(
+      "Gagal memuat informasi resmi platform.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (!data) return;
+
+  const displayValues = {
+    platformEmailDisplay: data.platform_email,
+    platformInstagramDisplay: data.platform_instagram,
+    platformCreatorDisplay: data.platform_creator,
+    platformVersionDisplay: data.platform_version,
+    platformTaglineDisplay: data.platform_tagline,
+    platformDescriptionDisplay: data.platform_description
+  };
+
+  Object.entries(displayValues).forEach(([id, value]) => {
+    const element = document.getElementById(id);
+
+    if (element) {
+      element.textContent = value || "-";
+    }
+  });
+
+  platformIdentityFields.email.value =
+    data.platform_email || "";
+
+  platformIdentityFields.instagram.value =
+    data.platform_instagram || "";
+
+  platformIdentityFields.creator.value =
+    data.platform_creator || "";
+
+  platformIdentityFields.version.value =
+    data.platform_version || "";
+
+  platformIdentityFields.tagline.value =
+    data.platform_tagline || "";
+
+  platformIdentityFields.description.value =
+    data.platform_description || "";
+}
+
+/* TOMBOL UBAH INFORMASI */
+
+editPlatformIdentityButton?.addEventListener(
+  "click",
+  async () => {
+    await loadPlatformIdentity();
+
+    platformIdentityDisplay.hidden = true;
+    platformIdentityForm.hidden = false;
+
+    showPlatformIdentityMessage("");
+    refreshIcons();
+  }
+);
+
+/* TOMBOL BATAL */
+
+cancelPlatformIdentityButton?.addEventListener(
+  "click",
+  () => {
+    resetPlatformIdentityForm();
+    refreshIcons();
+  }
+);
+
+/* TOMBOL SIMPAN INFORMASI */
+
+savePlatformIdentityButton?.addEventListener(
+  "click",
+  async () => {
+    if (!client) {
+      showPlatformIdentityMessage(
+        "Koneksi Supabase belum tersedia.",
+        "error"
+      );
+      return;
+    }
+
+    const {
+      data: authData,
+      error: authError
+    } = await client.auth.getUser();
+
+    if (authError || !authData.user) {
+      showPlatformIdentityMessage(
+        "Sesi Admin tidak ditemukan. Silakan login kembali.",
+        "error"
+      );
+      return;
+    }
+
+    const updateData = {
+      platform_email:
+        platformIdentityFields.email.value.trim(),
+
+      platform_instagram:
+        platformIdentityFields.instagram.value.trim(),
+
+      platform_creator:
+        platformIdentityFields.creator.value.trim(),
+
+      platform_version:
+        platformIdentityFields.version.value.trim(),
+
+      platform_tagline:
+        platformIdentityFields.tagline.value.trim(),
+
+      platform_description:
+        platformIdentityFields.description.value.trim(),
+
+      updated_by: authData.user.id,
+      updated_at: new Date().toISOString()
+    };
+
+    const originalButtonText =
+      savePlatformIdentityButton.textContent;
+
+    savePlatformIdentityButton.disabled = true;
+    savePlatformIdentityButton.textContent =
+      "Menyimpan...";
+
+    showPlatformIdentityMessage(
+      "Sedang menyimpan informasi resmi platform..."
+    );
+
+    try {
+      const { data, error } = await client
+        .from("kh_platform_settings")
+        .update(updateData)
+        .eq("id", true)
+        .select("id")
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error(
+          "Data pengaturan platform tidak ditemukan atau tidak dapat diperbarui."
+        );
+      }
+
+      await loadPlatformIdentity();
+
+      resetPlatformIdentityForm();
+
+      showPlatformIdentityMessage(
+        "Informasi resmi KopiHub berhasil diperbarui.",
+        "success"
+      );
+
+      alert(
+        "Informasi resmi KopiHub berhasil disimpan."
+      );
+
+    } catch (error) {
+      console.error(
+        "Gagal menyimpan informasi platform:",
+        error
+      );
+
+      showPlatformIdentityMessage(
+        "Gagal menyimpan informasi: " + error.message,
+        "error"
+      );
+
+    } finally {
+      savePlatformIdentityButton.disabled = false;
+
+      savePlatformIdentityButton.textContent =
+        originalButtonText;
+
+      refreshIcons();
+    }
+  }
+);
+
+/* =========================================
    RINGKASAN COFFEE SHOP
 ========================================= */
 

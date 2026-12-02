@@ -4367,15 +4367,42 @@ adminBackButton?.addEventListener("click", () => {
   }
 
 
+  /* Pemetaan halaman ke kelompok accordion */
 
-  /* Empat submenu Pengaturan Platform */
+  const adminPageGroups = {
 
-  if (
-    currentAdminPage === "settings-service-fee" ||
-    currentAdminPage === "settings-bank-accounts" ||
-    currentAdminPage === "settings-platform-logo" ||
-    currentAdminPage === "settings-platform-info"
-  ) {
+    /* Pengguna & Akses */
+    users: "group-users",
+    shops: "group-users",
+    applications: "group-users",
+
+    /* Pengelolaan Platform */
+    orders: "group-platform",
+    platformTransactions: "group-platform",
+
+    /* Komisi KopiHub */
+    commission: "group-commission",
+    "platform-income": "group-commission",
+    "commission-invoices": "group-commission",
+    "commission-verification": "group-commission",
+    "commission-payment-history": "group-commission",
+
+    /* Pengaturan Platform */
+    "settings-service-fee": "group-settings",
+    "settings-bank-accounts": "group-settings",
+    "settings-platform-logo": "group-settings",
+    "settings-platform-info": "group-settings"
+
+  };
+
+
+  /* Tentukan kelompok berdasarkan halaman aktif */
+
+  const targetGroup =
+    adminPageGroups[currentAdminPage];
+
+
+  if (targetGroup) {
 
     const headerPlaceholder = document.querySelector(
       '[data-kopihub-header][data-role="admin"]'
@@ -4385,49 +4412,48 @@ adminBackButton?.addEventListener("click", () => {
       "[data-kh-header-root]"
     );
 
-    const settingsAccordion = headerRoot?.querySelector(
-      '[data-kh-accordion="group-settings"]'
+    const menuList = headerRoot?.querySelector(
+      "[data-kh-menu-list]"
     );
 
-    const settingsSubmenu = headerRoot?.querySelector(
-      '[data-kh-submenu="group-settings"]'
-    );
+    if (headerRoot && menuList) {
 
-    /* Buka hamburger */
+      /* Buka hamburger */
 
-    if (
-      window.KopiHubHeader &&
-      typeof window.KopiHubHeader.open === "function"
-    ) {
-      window.KopiHubHeader.open();
-    }
+      if (
+        window.KopiHubHeader &&
+        typeof window.KopiHubHeader.open === "function"
+      ) {
+        window.KopiHubHeader.open();
+      }
 
-    /* Tampilkan accordion Pengaturan Platform */
+      /* Tutup semua accordion selain kelompok tujuan */
 
-    if (settingsAccordion && settingsSubmenu) {
-
-      headerRoot
+      menuList
         .querySelectorAll("[data-kh-accordion]")
         .forEach(toggle => {
 
           const groupId = toggle.dataset.khAccordion;
 
-          const submenu = headerRoot.querySelector(
+          const submenu = menuList.querySelector(
             `[data-kh-submenu="${groupId}"]`
           );
 
-          const isSettingsGroup =
-            groupId === "group-settings";
+          const isTargetGroup =
+            groupId === targetGroup;
 
           toggle.setAttribute(
             "aria-expanded",
-            isSettingsGroup ? "true" : "false"
+            isTargetGroup ? "true" : "false"
           );
 
           if (submenu) {
-            submenu.hidden = !isSettingsGroup;
+            submenu.hidden = !isTargetGroup;
           }
+
         });
+
+      /* Perbarui ikon accordion */
 
       if (
         window.KopiHubHeader &&
@@ -4435,11 +4461,11 @@ adminBackButton?.addEventListener("click", () => {
       ) {
         window.KopiHubHeader.refreshIcons();
       }
+
+      return;
     }
 
-    return;
   }
-
 
 
   /* Halaman utama Pengaturan Platform */
@@ -4453,8 +4479,8 @@ adminBackButton?.addEventListener("click", () => {
   /* Halaman lainnya */
 
   showPage("dashboard");
-});
 
+});
 
 /* =========================================
    INFORMASI RESMI PLATFORM KOPIHUB

@@ -6350,7 +6350,6 @@ savePlatformLogoButton?.addEventListener(
         "Pilih file logo terlebih dahulu.",
         "error"
       );
-
       return;
     }
 
@@ -6359,7 +6358,6 @@ savePlatformLogoButton?.addEventListener(
         "Koneksi Supabase belum tersedia.",
         "error"
       );
-
       return;
     }
 
@@ -6403,7 +6401,7 @@ savePlatformLogoButton?.addEventListener(
         throw new Error("Format gambar tidak didukung.");
       }
 
-      /* NAMA FILE UNIK AGAR LOGO LAMA TIDAK TERTIMPA */
+      /* NAMA FILE UNIK */
 
       const uniqueName =
         "kopihub-logo-" +
@@ -6461,15 +6459,23 @@ savePlatformLogoButton?.addEventListener(
 
       await loadPlatformLogo();
 
-      platformLogoFile.value = "";
-      selectedPlatformLogoFile = null;
+      /* TUTUP FORM DAN BERSIHKAN PILIHAN FILE */
 
-      if (platformLogoObjectUrl) {
-        URL.revokeObjectURL(platformLogoObjectUrl);
-        platformLogoObjectUrl = null;
+      if (typeof resetPlatformLogoForm === "function") {
+        resetPlatformLogoForm();
+      } else {
+        platformLogoFile.value = "";
+        selectedPlatformLogoFile = null;
+
+        if (platformLogoObjectUrl) {
+          URL.revokeObjectURL(platformLogoObjectUrl);
+          platformLogoObjectUrl = null;
+        }
+
+        platformLogoNewPreviewArea.hidden = true;
+        platformLogoForm.hidden = true;
+        editPlatformLogoButton.hidden = false;
       }
-
-      platformLogoNewPreviewArea.hidden = true;
 
       showPlatformLogoMessage(
         "Logo resmi KopiHub berhasil diunggah dan disimpan.",
@@ -6508,7 +6514,6 @@ savePlatformLogoButton?.addEventListener(
     }
   }
 );
-
     /* =========================================================
        KOPIHUB ADMIN — INTEGRASI KOMISI & PENDAPATAN
        Menggunakan RPC aman untuk data billing yang RLS-nya aktif.

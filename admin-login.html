@@ -4,110 +4,207 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123B2C">
+
   <title>Login Admin - KopiHub</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
-      --green: #173d2e;
-      --green2: #24543e;
-      --cream: #f7f5ed;
-      --text: #26372d;
+      --green: #123B2C;
+      --green-light: #24543E;
+      --background: #F4F5F1;
+      --text: #26372D;
       --muted: #788278;
-      --line: #e5e8df;
-      --red: #a52c2c;
+      --border: #E5E8DF;
+      --red: #A52C2C;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--background);
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--cream);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        20px
+        max(20px, env(safe-area-inset-bottom));
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      background: var(--background);
       color: var(--text);
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 380px;
     }
 
     .login-card {
       width: 100%;
-      max-width: 420px;
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 28px;
-      box-shadow: 0 14px 45px rgba(23, 61, 46, .08);
+      padding: 28px 24px 24px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(18, 59, 44, .07);
     }
 
-    .brand {
+    .brand-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .login-logo {
+      display: block;
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 15px;
+      margin-bottom: 13px;
+    }
+
+    .brand-name {
       color: var(--green);
-      font-size: 29px;
+      font-size: 21px;
       font-weight: 800;
-      margin-bottom: 8px;
+      letter-spacing: -.6px;
+      margin: 0;
     }
 
-    .brand span { color: #5b9469; }
+    .brand-name span {
+      color: #5B9469;
+    }
 
-    .label {
-      color: #718276;
-      font-size: 11px;
+    .brand-label {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
       letter-spacing: 1.5px;
-      font-weight: 700;
     }
 
-    h1 { font-size: 24px; margin: 24px 0 8px; }
+    .heading {
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 7px;
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -.4px;
+    }
 
     .intro {
+      margin: 0;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1.6;
-      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
     }
 
     label {
       display: block;
+      margin-bottom: 7px;
       font-size: 13px;
       font-weight: 650;
-      margin: 16px 0 7px;
     }
 
     input {
+      display: block;
       width: 100%;
-      padding: 13px;
-      border: 1px solid var(--line);
+      min-height: 46px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      font: inherit;
-      font-size: 15px;
-      background: white;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    input::placeholder {
+      color: #A0A89F;
     }
 
     input:focus {
-      outline: 2px solid #b6d6bd;
-      border-color: var(--green2);
+      border-color: var(--green-light);
+      box-shadow: 0 0 0 3px rgba(36, 84, 62, .10);
     }
 
-    button {
-      width: 100%;
+    .forgot-password {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -5px;
+    }
+
+    .forgot-password button {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+      padding: 5px 0;
       border: 0;
-      border-radius: 10px;
-      padding: 13px;
-      margin-top: 22px;
-      background: var(--green);
-      color: white;
-      font-size: 15px;
-      font-weight: 700;
+      background: transparent;
+      color: var(--green-light);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 650;
       cursor: pointer;
     }
 
-    button:disabled { opacity: .65; }
+    .login-button {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 17px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, opacity .2s;
+    }
+
+    .login-button:active {
+      background: var(--green-light);
+    }
+
+    .login-button:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
 
     #message {
       display: none;
-      margin-top: 16px;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 13px;
+      margin-top: 15px;
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-size: 12px;
       line-height: 1.5;
       overflow-wrap: anywhere;
     }
@@ -115,120 +212,320 @@
     #message.error {
       display: block;
       color: var(--red);
-      background: #fce8e6;
+      background: #FCE8E6;
     }
 
     #message.success {
       display: block;
       color: #236338;
-      background: #e6f3e6;
+      background: #E6F3E6;
+    }
+
+    .security-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 19px;
+      padding: 11px;
+      border-radius: 9px;
+      background: #F5F7F3;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .security-icon {
+      flex: 0 0 auto;
+      font-size: 14px;
     }
 
     .footer {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
+      margin-top: 20px;
+      padding-top: 17px;
+      border-top: 1px solid var(--border);
       text-align: center;
-      font-size: 13px;
       color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
     }
 
-    a { color: var(--green2); }
+    .footer a {
+      display: inline-block;
+      margin-top: 3px;
+      color: var(--green-light);
+      font-weight: 650;
+      text-decoration: none;
+    }
 
-    .security-note {
-      margin-top: 18px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.6;
+    .footer a:active {
+      opacity: .7;
+    }
+
+    @media (max-width: 360px) {
+      .login-card {
+        padding: 24px 19px 21px;
+      }
+
+      .login-logo {
+        width: 62px;
+        height: 62px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
     }
   </style>
 </head>
+
 <body>
-  <main class="login-card">
-    <div class="brand">Kopi<span>Hub</span></div>
-    <div class="label">PLATFORM MANAGEMENT</div>
 
-    <h1>Login Admin</h1>
-    <p class="intro">
-      Masuk ke pusat pengelolaan platform KopiHub.
-      Halaman ini hanya untuk akun Admin yang telah terverifikasi.
-    </p>
+  <main class="login-wrapper">
 
-    <form id="login-form">
-      <label for="email">Email Admin</label>
-      <input
-        id="email"
-        type="email"
-        autocomplete="username"
-        placeholder="Email akun Admin"
-        required
-      >
+    <section class="login-card">
 
+      <div class="brand-area">
 
-<label for="password">Kata sandi</label>
-<input
-  id="password"
-  type="password"
-  autocomplete="current-password"
-  placeholder="Masukkan kata sandi"
-  required
->
+        <img
+          src="https://raw.githubusercontent.com/sainusoffcl-tech/kopihub/4506939e10174d8c0b20d8ceca6a8118fdfb58d5/assets/icon-512.png"
+          alt="Logo Resmi KopiHub"
+          class="login-logo"
+          width="68"
+          height="68"
+        >
 
-<div class="forgot-password">
-  <button id="forgot-button" type="button">
-    Lupa Kata Sandi?
-  </button>
-</div>
+        <p class="brand-name">
+          Kopi<span>Hub</span>
+        </p>
 
-<button id="login-button" type="submit">
-  Masuk ke Dashboard Admin
-</button>
+        <div class="brand-label">
+          PLATFORM MANAGEMENT
+        </div>
 
-      
+      </div>
 
-      <button id="login-button" type="submit">
-        Masuk ke Dashboard Admin
-      </button>
-    </form>
+      <div class="heading">
 
-    <div id="message" role="status" aria-live="polite"></div>
+        <h1>Login Admin</h1>
 
-    <div class="security-note">
-      Akses Admin diperiksa melalui profil Supabase.
-      Membuka halaman ini tidak otomatis memberikan hak Admin.
-    </div>
+        <p class="intro">
+          Masuk ke pusat pengelolaan platform KopiHub.
+          Halaman ini hanya untuk akun Admin yang telah terverifikasi.
+        </p>
 
-    <div class="footer">
-      Bukan halaman Admin?
-      <a href="akun.html">Login atau daftar sebagai mitra</a>
-    </div>
+      </div>
+
+      <form id="login-form">
+
+        <div class="form-group">
+
+          <label for="email">
+            Email Admin
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            autocomplete="username"
+            placeholder="Email akun Admin"
+            required
+          >
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="password">
+            Kata sandi
+          </label>
+
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Masukkan kata sandi"
+            required
+          >
+
+        </div>
+
+        <div class="forgot-password">
+
+          <button
+            id="forgot-button"
+            type="button"
+          >
+            Lupa Kata Sandi?
+          </button>
+
+        </div>
+
+        <button
+          id="login-button"
+          class="login-button"
+          type="submit"
+        >
+          Masuk ke Dashboard Admin
+        </button>
+
+      </form>
+
+      <div
+        id="message"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div class="security-note">
+
+        <span class="security-icon">🔒</span>
+
+        <span>
+          Akses Admin diperiksa melalui profil Supabase.
+          Membuka halaman ini tidak otomatis memberikan hak Admin.
+        </span>
+
+      </div>
+
+      <div class="footer">
+
+        Bukan halaman Admin?
+
+        <a href="akun.html">
+          Login atau daftar sebagai mitra
+        </a>
+
+      </div>
+
+    </section>
+
   </main>
 
+
   <script>
+    /* =========================================
+       KONFIGURASI SUPABASE ADMIN
+    ========================================= */
+
     const SUPABASE_URL =
       "https://ozcliasebeydgyvgluht.supabase.co";
 
     const SUPABASE_PUBLISHABLE_KEY =
       "sb_publishable_X3z6XFroL-eNdwB14y6dYw_81dvj1yN";
 
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY
-    );
+    const ADMIN_AUTH_STORAGE_KEY =
+      "kopihub-admin-auth-v1";
 
-    const form = document.getElementById("login-form");
-    const button = document.getElementById("login-button");
-    const message = document.getElementById("message");
+    let client = null;
+
+    const form =
+      document.getElementById("login-form");
+
+    const button =
+      document.getElementById("login-button");
+
+    const message =
+      document.getElementById("message");
+
+
+    /* =========================================
+       INISIALISASI SUPABASE
+    ========================================= */
+
+    try {
+
+      if (
+        !window.supabase ||
+        typeof window.supabase.createClient !== "function"
+      ) {
+        throw new Error(
+          "Library Supabase gagal dimuat. Periksa koneksi internet."
+        );
+      }
+
+      client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY,
+        {
+          auth: {
+            storageKey: ADMIN_AUTH_STORAGE_KEY,
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        }
+      );
+
+    } catch (error) {
+
+      console.error(
+        "Inisialisasi Supabase Admin gagal:",
+        error
+      );
+
+      showMessage(
+        error.message ||
+        "Koneksi Supabase gagal dibuat.",
+        "error"
+      );
+
+      button.disabled = true;
+    }
+
+
+    /* =========================================
+       PESAN STATUS
+    ========================================= */
 
     function showMessage(text, type) {
+
       message.textContent = text;
       message.className = type;
     }
 
+
+    /* =========================================
+       PEMBERSIHAN SESI ADMIN
+    ========================================= */
+
+    async function clearAdminSession() {
+
+      if (!client?.auth) return;
+
+      try {
+
+        await client.auth.signOut({
+          scope: "local"
+        });
+
+      } catch (error) {
+
+        console.error(
+          "Pembersihan sesi Admin gagal:",
+          error
+        );
+      }
+    }
+
+
+    /* =========================================
+       VERIFIKASI HAK AKSES ADMIN
+    ========================================= */
+
     async function verifyAdmin(user) {
-      const { data: profile, error } = await client
+
+      if (!user || !user.id) {
+        throw new Error(
+          "Identitas akun tidak ditemukan."
+        );
+      }
+
+      const {
+        data: profile,
+        error
+      } = await client
         .from("kh_profiles")
-        .select("is_platform_admin")
+        .select("id, is_platform_admin")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -238,7 +535,10 @@
         );
       }
 
-      if (profile?.is_platform_admin !== true) {
+      if (
+        !profile ||
+        profile.is_platform_admin !== true
+      ) {
         throw new Error(
           "Akses ditolak. Akun ini bukan Admin KopiHub."
         );
@@ -247,64 +547,156 @@
       return true;
     }
 
-    // Jika sudah login, hanya sesi Admin yang boleh melanjutkan.
-    async function checkExistingSession() {
-      const { data, error } = await client.auth.getSession();
 
-      if (error || !data.session) return;
+    /* =========================================
+       PEMERIKSAAN SESI ADMIN YANG SUDAH ADA
+    ========================================= */
+
+    async function checkExistingSession() {
+
+      if (!client?.auth) return;
 
       try {
+
+        const {
+          data,
+          error
+        } = await client.auth.getSession();
+
+        if (error) {
+          throw error;
+        }
+
+        if (!data.session) {
+          return;
+        }
+
         await verifyAdmin(data.session.user);
+
         window.location.replace("admin.html");
+
       } catch (error) {
+
+        console.error(
+          "Pemeriksaan sesi Admin gagal:",
+          error
+        );
+
+        await clearAdminSession();
+
         showMessage(
-          "Sesi yang aktif bukan sesi Admin. Silakan login dengan akun Admin KopiHub.",
+          "Sesi tidak dapat diverifikasi sebagai Admin. Silakan login kembali.",
           "error"
         );
       }
     }
 
+
+    /* =========================================
+       PROSES LOGIN ADMIN
+    ========================================= */
+
     form.addEventListener("submit", async (event) => {
+
       event.preventDefault();
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      if (!client?.auth) {
+        showMessage(
+          "Koneksi Supabase belum tersedia.",
+          "error"
+        );
+
+        return;
+      }
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
 
       button.disabled = true;
-      button.textContent = "Memeriksa akun...";
+
+      button.textContent =
+        "Memeriksa akun...";
+
       message.className = "";
       message.textContent = "";
 
       try {
-        const { data, error } = await client.auth.signInWithPassword({
+
+        const {
+          data,
+          error
+        } = await client.auth.signInWithPassword({
           email,
           password
         });
 
         if (error) {
-          throw new Error("Email atau kata sandi tidak sesuai.");
+          throw new Error(
+            "Email atau kata sandi tidak sesuai."
+          );
         }
 
         if (!data.user) {
-          throw new Error("Akun tidak ditemukan. Silakan coba lagi.");
+          throw new Error(
+            "Akun tidak ditemukan. Silakan coba lagi."
+          );
         }
 
-        await verifyAdmin(data.user);
+        // Verifikasi hak akses sebelum membuka dashboard.
+        try {
 
-        showMessage("Admin terverifikasi. Membuka dashboard...", "success");
-        window.location.replace("admin.html");
-      } catch (error) {
+          await verifyAdmin(data.user);
+
+        } catch (verificationError) {
+
+          // Akun non-Admin tidak boleh meninggalkan sesi.
+          await clearAdminSession();
+
+          throw verificationError;
+        }
+
         showMessage(
-          error.message || "Login gagal. Silakan coba lagi.",
+          "Admin terverifikasi. Membuka dashboard...",
+          "success"
+        );
+
+        window.location.replace("admin.html");
+
+      } catch (error) {
+
+        console.error(
+          "Login Admin gagal:",
+          error
+        );
+
+        showMessage(
+          error.message ||
+          "Login gagal. Silakan coba lagi.",
           "error"
         );
+
       } finally {
+
         button.disabled = false;
-        button.textContent = "Masuk ke Dashboard Admin";
+
+        button.textContent =
+          "Masuk ke Dashboard Admin";
       }
     });
 
-    checkExistingSession();
+
+    /* =========================================
+       PEMERIKSAAN AWAL HALAMAN
+    ========================================= */
+
+    if (client?.auth) {
+      checkExistingSession();
+    }
+
   </script>
+
 </body>
 </html>

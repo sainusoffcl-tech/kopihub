@@ -5154,24 +5154,26 @@ document.getElementById("platform-bank-account-list")
       return;
     }
 
-    if (action === "edit") {
-      document.getElementById("platform-bank-account-id").value = data.id;
-      document.getElementById("platform-bank-name").value = data.bank_name;
-      document.getElementById("platform-bank-number").value =
-        data.account_number;
-      document.getElementById("platform-bank-holder").value =
-        data.account_holder;
+if (action === "edit") {
+  document.getElementById("platform-bank-account-id").value = data.id;
+  document.getElementById("platform-bank-name").value = data.bank_name;
+  document.getElementById("platform-bank-number").value =
+    data.account_number;
+  document.getElementById("platform-bank-holder").value =
+    data.account_holder;
 
-      document.getElementById("platform-bank-save-button").textContent =
-        "Simpan Perubahan";
+  document.getElementById("platform-bank-save-button").textContent =
+    "Simpan Perubahan";
 
-      document.getElementById("platform-bank-cancel-edit").hidden = false;
+  document.getElementById("platform-bank-account-form").hidden = false;
+  document.getElementById("platform-bank-add-button").hidden = true;
+  document.getElementById("platform-bank-cancel-edit").hidden = false;
 
-      document.getElementById("platform-bank-accounts-card")
-        .scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("platform-bank-accounts-card")
+    .scrollIntoView({ behavior: "smooth", block: "start" });
 
-      return;
-    }
+  return;
+}
 
     if (action === "activate") {
       const confirmed = confirm(

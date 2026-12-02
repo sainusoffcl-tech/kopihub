@@ -6536,9 +6536,10 @@ async function openPartnerDetail(shop) {
       }
     );
 
+
 /* =========================================
    LOGO RESMI KOPIHUB
-   UPLOAD DAN SIMPAN KE SUPABASE
+   UPLOAD, SIMPAN, UBAH, DAN RESET
 ========================================= */
 
 const platformLogoFile =
@@ -6564,6 +6565,7 @@ const platformLogoNewPreviewArea =
 
 const platformLogoNewPreview =
   document.getElementById("platform-logo-new-preview");
+
 const platformLogoForm =
   document.getElementById("platform-logo-form");
 
@@ -6572,21 +6574,83 @@ const editPlatformLogoButton =
 
 const cancelPlatformLogoButton =
   document.getElementById("cancel-platform-logo");
+
 let selectedPlatformLogoFile = null;
 let platformLogoObjectUrl = null;
 
+
+/* PESAN LOGO */
+
 function showPlatformLogoMessage(message, type = "") {
+
   if (!platformLogoMessage) return;
 
   platformLogoMessage.textContent = message;
   platformLogoMessage.className =
     "settings-message " + type;
+
+  platformLogoMessage.hidden = !message;
 }
 
-/* MEMUAT LOGO RESMI DARI DATABASE */
+
+/* RESET FORM LOGO */
+
+function resetPlatformLogoForm() {
+
+  if (platformLogoFile) {
+    platformLogoFile.value = "";
+  }
+
+  selectedPlatformLogoFile = null;
+
+  if (platformLogoObjectUrl) {
+    URL.revokeObjectURL(platformLogoObjectUrl);
+    platformLogoObjectUrl = null;
+  }
+
+  if (platformLogoNewPreview) {
+    platformLogoNewPreview.removeAttribute("src");
+  }
+
+  if (platformLogoNewPreviewArea) {
+    platformLogoNewPreviewArea.hidden = true;
+  }
+
+  if (platformLogoForm) {
+    platformLogoForm.hidden = true;
+  }
+
+  if (editPlatformLogoButton) {
+    editPlatformLogoButton.hidden = false;
+  }
+
+  if (savePlatformLogoButton) {
+    savePlatformLogoButton.disabled = false;
+    savePlatformLogoButton.textContent = "Simpan Logo";
+  }
+
+  if (cancelPlatformLogoButton) {
+    cancelPlatformLogoButton.disabled = false;
+  }
+
+  showPlatformLogoMessage("");
+
+  refreshIcons();
+}
+
+
+/* MUAT LOGO RESMI DARI DATABASE */
 
 async function loadPlatformLogo() {
-  if (!client) return;
+
+  if (!client) {
+    if (platformLogoStatus) {
+      platformLogoStatus.textContent =
+        "Koneksi Supabase belum tersedia.";
+    }
+
+    return;
+  }
 
   if (platformLogoStatus) {
     platformLogoStatus.textContent =
@@ -6594,17 +6658,27 @@ async function loadPlatformLogo() {
   }
 
   try {
+
     const { data: logoPath, error } =
       await client.rpc("kh_get_platform_logo_path");
 
     if (error) throw error;
 
     if (!logoPath) {
-      platformLogoPreview.hidden = true;
-      platformLogoPlaceholder.hidden = false;
 
-      platformLogoStatus.textContent =
-        "Logo resmi belum tersedia.";
+      if (platformLogoPreview) {
+        platformLogoPreview.hidden = true;
+        platformLogoPreview.removeAttribute("src");
+      }
+
+      if (platformLogoPlaceholder) {
+        platformLogoPlaceholder.hidden = false;
+      }
+
+      if (platformLogoStatus) {
+        platformLogoStatus.textContent =
+          "Logo resmi belum tersedia.";
+      }
 
       return;
     }
@@ -6619,97 +6693,184 @@ async function loadPlatformLogo() {
       );
     }
 
-    platformLogoPreview.onload = () => {
-      platformLogoPreview.hidden = false;
-      platformLogoPlaceholder.hidden = true;
+    if (!platformLogoPreview) {
+      throw new Error(
+        "Elemen pratinjau logo tidak ditemukan."
+      );
+    }
 
-      platformLogoStatus.textContent =
-        "Logo resmi KopiHub berhasil dimuat.";
+    platformLogoPreview.onload = () => {
+
+      platformLogoPreview.hidden = false;
+
+      if (platformLogoPlaceholder) {
+        platformLogoPlaceholder.hidden = true;
+      }
+
+      if (platformLogoStatus) {
+        platformLogoStatus.textContent =
+          "Logo resmi KopiHub berhasil dimuat.";
+      }
     };
 
     platformLogoPreview.onerror = () => {
-      platformLogoPreview.hidden = true;
-      platformLogoPlaceholder.hidden = false;
 
-      platformLogoStatus.textContent =
-        "Logo tersimpan, tetapi gambar gagal ditampilkan.";
+      platformLogoPreview.hidden = true;
+
+      if (platformLogoPlaceholder) {
+        platformLogoPlaceholder.hidden = false;
+      }
+
+      if (platformLogoStatus) {
+        platformLogoStatus.textContent =
+          "Logo tersimpan, tetapi gambar gagal ditampilkan.";
+      }
     };
 
     platformLogoPreview.src = data.publicUrl;
 
   } catch (error) {
-    console.error("Gagal memuat logo KopiHub:", error);
 
-    platformLogoStatus.textContent =
-      "Gagal memuat logo: " + error.message;
+    console.error(
+      "Gagal memuat logo KopiHub:",
+      error
+    );
+
+    if (platformLogoStatus) {
+      platformLogoStatus.textContent =
+        "Gagal memuat logo: " + error.message;
+    }
   }
 }
 
+
+/* TOMBOL UBAH LOGO */
+
+editPlatformLogoButton?.addEventListener(
+  "click",
+  async () => {
+
+    showPlatformLogoMessage("");
+
+    if (platformLogoForm) {
+      platformLogoForm.hidden = false;
+    }
+
+    editPlatformLogoButton.hidden = true;
+
+    if (platformLogoFile) {
+      platformLogoFile.value = "";
+    }
+
+    selectedPlatformLogoFile = null;
+
+    if (platformLogoNewPreviewArea) {
+      platformLogoNewPreviewArea.hidden = true;
+    }
+
+    if (platformLogoFile) {
+      platformLogoFile.focus();
+    }
+
+    refreshIcons();
+  }
+);
+
+
+/* TOMBOL BATAL */
+
+cancelPlatformLogoButton?.addEventListener(
+  "click",
+  () => {
+    resetPlatformLogoForm();
+  }
+);
+
+
 /* PRATINJAU LOGO BARU */
 
-platformLogoFile?.addEventListener("change", () => {
-  const file = platformLogoFile.files?.[0];
+platformLogoFile?.addEventListener(
+  "change",
+  () => {
 
-  selectedPlatformLogoFile = null;
+    const file = platformLogoFile.files?.[0];
 
-  if (platformLogoObjectUrl) {
-    URL.revokeObjectURL(platformLogoObjectUrl);
-    platformLogoObjectUrl = null;
-  }
+    selectedPlatformLogoFile = null;
 
-  platformLogoNewPreviewArea.hidden = true;
-  showPlatformLogoMessage("");
+    if (platformLogoObjectUrl) {
+      URL.revokeObjectURL(platformLogoObjectUrl);
+      platformLogoObjectUrl = null;
+    }
 
-  if (!file) return;
+    if (platformLogoNewPreviewArea) {
+      platformLogoNewPreviewArea.hidden = true;
+    }
 
-  const allowedTypes = [
-    "image/png",
-    "image/jpeg",
-    "image/webp"
-  ];
+    if (platformLogoNewPreview) {
+      platformLogoNewPreview.removeAttribute("src");
+    }
 
-  if (!allowedTypes.includes(file.type)) {
-    platformLogoFile.value = "";
+    showPlatformLogoMessage("");
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+      platformLogoFile.value = "";
+
+      showPlatformLogoMessage(
+        "Format tidak didukung. Gunakan PNG, JPG, atau WebP.",
+        "error"
+      );
+
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+      platformLogoFile.value = "";
+
+      showPlatformLogoMessage(
+        "Ukuran logo maksimal 5 MB.",
+        "error"
+      );
+
+      return;
+    }
+
+    selectedPlatformLogoFile = file;
+
+    platformLogoObjectUrl =
+      URL.createObjectURL(file);
+
+    if (platformLogoNewPreview) {
+      platformLogoNewPreview.src =
+        platformLogoObjectUrl;
+    }
+
+    if (platformLogoNewPreviewArea) {
+      platformLogoNewPreviewArea.hidden = false;
+    }
 
     showPlatformLogoMessage(
-      "Format tidak didukung. Gunakan PNG, JPG, atau WebP.",
-      "error"
+      "Logo siap diunggah. Periksa pratinjau sebelum menyimpan."
     );
-
-    return;
   }
+);
 
-  if (file.size > 5 * 1024 * 1024) {
-    platformLogoFile.value = "";
-
-    showPlatformLogoMessage(
-      "Ukuran logo maksimal 5 MB.",
-      "error"
-    );
-
-    return;
-  }
-
-  selectedPlatformLogoFile = file;
-
-  platformLogoObjectUrl =
-    URL.createObjectURL(file);
-
-  platformLogoNewPreview.src =
-    platformLogoObjectUrl;
-
-  platformLogoNewPreviewArea.hidden = false;
-
-  showPlatformLogoMessage(
-    "Logo siap diunggah. Periksa pratinjau sebelum menyimpan."
-  );
-});
 
 /* TOMBOL UNGGAH DAN SIMPAN */
 
 savePlatformLogoButton?.addEventListener(
   "click",
   async () => {
+
     const file = selectedPlatformLogoFile;
 
     if (!file) {
@@ -6728,10 +6889,10 @@ savePlatformLogoButton?.addEventListener(
       return;
     }
 
-    savePlatformLogoButton.disabled = true;
-
-    const originalButtonText =
+    const originalButtonHTML =
       savePlatformLogoButton.innerHTML;
+
+    savePlatformLogoButton.disabled = true;
 
     savePlatformLogoButton.textContent =
       "Mengunggah logo...";
@@ -6740,9 +6901,8 @@ savePlatformLogoButton?.addEventListener(
       "Sedang mengunggah logo resmi KopiHub..."
     );
 
-    let uploadedPath = null;
-
     try {
+
       /* PASTIKAN SESI ADMIN AKTIF */
 
       const {
@@ -6765,7 +6925,9 @@ savePlatformLogoButton?.addEventListener(
       }[file.type];
 
       if (!extension) {
-        throw new Error("Format gambar tidak didukung.");
+        throw new Error(
+          "Format gambar tidak didukung."
+        );
       }
 
       /* NAMA FILE UNIK */
@@ -6778,7 +6940,8 @@ savePlatformLogoButton?.addEventListener(
         "." +
         extension;
 
-      uploadedPath = "brand/" + uniqueName;
+      const uploadedPath =
+        "brand/" + uniqueName;
 
       /* UNGGAH KE STORAGE */
 
@@ -6799,17 +6962,19 @@ savePlatformLogoButton?.addEventListener(
 
       /* SIMPAN PATH LOGO KE DATABASE */
 
-      const { data: savedData, error: saveError } =
-        await client
-          .from("kh_platform_settings")
-          .update({
-            platform_logo_path: uploadedPath,
-            updated_by: authData.user.id,
-            updated_at: new Date().toISOString()
-          })
-          .eq("id", true)
-          .select("platform_logo_path")
-          .maybeSingle();
+      const {
+        data: savedData,
+        error: saveError
+      } = await client
+        .from("kh_platform_settings")
+        .update({
+          platform_logo_path: uploadedPath,
+          updated_by: authData.user.id,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", true)
+        .select("platform_logo_path")
+        .maybeSingle();
 
       if (saveError) throw saveError;
 
@@ -6822,45 +6987,38 @@ savePlatformLogoButton?.addEventListener(
         );
       }
 
-      /* PERBARUI LOGO DI DASHBOARD ADMIN */
+      /* MUAT LOGO TERBARU */
 
       await loadPlatformLogo();
 
-      /* TUTUP FORM DAN BERSIHKAN PILIHAN FILE */
+      /* TUTUP FORM DAN BERSIHKAN PILIHAN */
 
-      if (typeof resetPlatformLogoForm === "function") {
-        resetPlatformLogoForm();
-      } else {
-        platformLogoFile.value = "";
-        selectedPlatformLogoFile = null;
+      resetPlatformLogoForm();
 
-        if (platformLogoObjectUrl) {
-          URL.revokeObjectURL(platformLogoObjectUrl);
-          platformLogoObjectUrl = null;
-        }
+      /*
+       * PESAN SUKSES DITAMPILKAN
+       * PADA STATUS LOGO DI LUAR FORM.
+       */
 
-        platformLogoNewPreviewArea.hidden = true;
-        platformLogoForm.hidden = true;
-        editPlatformLogoButton.hidden = false;
+      if (platformLogoStatus) {
+        platformLogoStatus.textContent =
+          "Logo resmi KopiHub berhasil diunggah dan disimpan.";
       }
-
-      showPlatformLogoMessage(
-        "Logo resmi KopiHub berhasil diunggah dan disimpan.",
-        "success"
-      );
 
       alert(
         "Logo resmi KopiHub berhasil diperbarui."
       );
 
     } catch (error) {
+
       console.error(
         "Gagal menyimpan logo KopiHub:",
         error
       );
 
       showPlatformLogoMessage(
-        "Logo gagal disimpan: " + error.message,
+        "Logo gagal disimpan: " +
+        (error.message || "Terjadi kesalahan."),
         "error"
       );
 
@@ -6873,14 +7031,17 @@ savePlatformLogoButton?.addEventListener(
       await loadPlatformLogo();
 
     } finally {
+
       savePlatformLogoButton.disabled = false;
+
       savePlatformLogoButton.innerHTML =
-        originalButtonText;
+        originalButtonHTML;
 
       refreshIcons();
     }
   }
 );
+
     /* =========================================================
        KOPIHUB ADMIN — INTEGRASI KOMISI & PENDAPATAN
        Menggunakan RPC aman untuk data billing yang RLS-nya aktif.

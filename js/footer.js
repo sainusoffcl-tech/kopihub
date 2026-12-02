@@ -1,13 +1,13 @@
 
 /* =========================================
    KOPIHUB - GLOBAL FOOTER
-   Versi: 1.0.4
+   Versi: 1.0.5
 ========================================= */
 
 (() => {
   "use strict";
 
-  const FOOTER_VERSION = "1.0.4";
+  const FOOTER_VERSION = "1.0.5";
 
   const FOOTER_HTML =
     "/kopihub/components/footer.html";
@@ -102,33 +102,56 @@
 
   /* =========================================
      MEMUAT INFORMASI RESMI PLATFORM
+     MELALUI RPC PUBLIK
   ========================================= */
 
   async function loadPlatformIdentity(footer) {
+    const email = footer.querySelector(
+      '[data-footer-social="email"]'
+    );
+
+    const instagram = footer.querySelector(
+      '[data-footer-social="instagram"]'
+    );
+
+    const creator = footer.querySelector(
+      "[data-platform-creator]"
+    );
+
+    const version = footer.querySelector(
+      "[data-platform-version]"
+    );
+
     try {
       const response = await fetch(
         SUPABASE_URL +
-        "/rest/v1/kh_platform_settings" +
-        "?select=platform_email,platform_instagram,platform_creator,platform_version" +
-        "&id=eq.true",
+        "/rest/v1/rpc/kh_get_platform_public_identity",
         {
-          method: "GET",
+          method: "POST",
           cache: "no-store",
           headers: {
             "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY
-          }
+            "Authorization": "Bearer " + SUPABASE_KEY,
+            "Content-Type": "application/json"
+          },
+          body: "{}"
         }
       );
 
       if (!response.ok) {
+        const errorText = await response.text();
+
         throw new Error(
-          "Informasi platform tidak dapat diakses. Periksa izin baca publik Supabase."
+          "RPC gagal (" + response.status + "): " +
+          errorText
         );
       }
 
       const records = await response.json();
-      const settings = records?.[0];
+
+      const settings = Array.isArray(records)
+        ? records[0]
+        : null;
 
       if (!settings) {
         throw new Error(
@@ -138,14 +161,11 @@
 
       /* EMAIL RESMI */
 
-      const email = footer.querySelector(
-        '[data-footer-social="email"]'
-      );
+      const emailValue = String(
+        settings.platform_email || ""
+      ).trim();
 
       if (email) {
-        const emailValue =
-          String(settings.platform_email || "").trim();
-
         if (emailValue) {
           email.href = "mailto:" + emailValue;
           email.textContent = emailValue;
@@ -159,32 +179,29 @@
 
       /* INSTAGRAM RESMI */
 
-      const instagram = footer.querySelector(
-        '[data-footer-social="instagram"]'
-      );
+      const instagramValue = String(
+        settings.platform_instagram || ""
+      ).trim();
 
       if (instagram) {
-        const instagramValue =
-          String(settings.platform_instagram || "").trim();
-
         try {
           const instagramURL = new URL(instagramValue);
 
           if (
-            instagramURL.protocol === "https:" &&
-            (
-              instagramURL.hostname === "instagram.com" ||
-              instagramURL.hostname === "www.instagram.com"
-            )
+            instagramURL.protocol !== "https:" ||
+            ![
+              "instagram.com",
+              "www.instagram.com"
+            ].includes(instagramURL.hostname)
           ) {
-            instagram.href = instagramURL.href;
-            instagram.target = "_blank";
-            instagram.rel = "noopener noreferrer";
-            instagram.textContent = "Instagram";
-            instagram.removeAttribute("aria-disabled");
-          } else {
             throw new Error("URL Instagram tidak valid.");
           }
+
+          instagram.href = instagramURL.href;
+          instagram.target = "_blank";
+          instagram.rel = "noopener noreferrer";
+          instagram.textContent = "Instagram";
+          instagram.removeAttribute("aria-disabled");
 
         } catch {
           instagram.href = "#";
@@ -195,10 +212,6 @@
 
       /* NAMA PENCIPTA DAN PENGEMBANG */
 
-      const creator = footer.querySelector(
-        "[data-platform-creator]"
-      );
-
       if (creator) {
         creator.textContent =
           String(settings.platform_creator || "").trim() ||
@@ -206,10 +219,6 @@
       }
 
       /* VERSI PLATFORM */
-
-      const version = footer.querySelector(
-        "[data-platform-version]"
-      );
 
       if (version) {
         version.textContent =
@@ -226,6 +235,24 @@
         "KopiHub: Informasi resmi footer gagal dimuat.",
         error
       );
+
+      if (email) {
+        email.href = "#";
+        email.textContent = "Email tidak tersedia";
+      }
+
+      if (instagram) {
+        instagram.href = "#";
+        instagram.textContent = "Instagram tidak tersedia";
+      }
+
+      if (creator) {
+        creator.textContent = "Informasi tidak tersedia";
+      }
+
+      if (version) {
+        version.textContent = "Informasi tidak tersedia";
+      }
     }
   }
 

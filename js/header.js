@@ -236,46 +236,42 @@
 
         /* PENGATURAN KEDAI */
 
-        {
+               {
           id: "group-owner-shop-settings",
           label: "Pengaturan Kedai",
           icon: "store",
           children: [
             {
-              id: "settings",
+              id: "identity",
               label: "Informasi Kedai",
               icon: "store"
             },
             {
               id: "payment-settings",
               label: "Pengaturan Pembayaran",
-              icon: "wallet",
-              disabled: true
+              icon: "wallet"
             },
             {
               id: "tax-service-fees",
               label: "Pajak dan Biaya Layanan",
-              icon: "receipt",
-              disabled: true
+              icon: "receipt"
             },
             {
               id: "business-hours",
               label: "Jam Operasional",
-              icon: "clock",
-              disabled: true
+              icon: "clock"
             },
             {
               id: "shop-location",
               label: "Lokasi Kedai",
-              icon: "map-pin",
-              disabled: true
+              icon: "map-pin"
             }
           ]
         },
+        
+         /* PENGATURAN AKUN */
 
-        /* PENGATURAN AKUN */
-
-        {
+                {
           id: "group-owner-account-settings",
           label: "Pengaturan Akun",
           icon: "user-round-cog",
@@ -288,14 +284,12 @@
             {
               id: "account-security",
               label: "Keamanan Akun",
-              icon: "shield-check",
-              disabled: true
+              icon: "shield-check"
             },
             {
               id: "change-password",
               label: "Ubah Kata Sandi",
-              icon: "lock",
-              disabled: true
+              icon: "lock"
             },
             {
               id: "notification-preferences",
@@ -305,17 +299,8 @@
             }
           ]
         },
-
-        {
-          id: "logout",
-          label: "Keluar",
-          icon: "log-out",
-          danger: true
-        }
-      ]
-    },
-    
-     /* =================================================
+     
+ /* =================================================
        KASIR
     ================================================= */
 
@@ -473,7 +458,7 @@
 
       menu: "Tambah, ubah, dan kelola daftar menu kedai",
 
-      settings: "Lihat dan kelola informasi kedai",
+      identity: "Lihat dan kelola informasi kedai",
 
       "payment-settings":
         "Atur metode dan rekening pembayaran kedai",
@@ -546,7 +531,28 @@
     settings: "settings"
   };
 
-  /* =====================================================
+     /* =====================================================
+     PEMETAAN HALAMAN OWNER
+  ===================================================== */
+
+  const OWNER_PAGE_MAP = {
+    home: "home",
+    transactions: "transaksi",
+    reports: "laporan",
+    menu: "menu",
+
+    identity: "lainnya",
+    "payment-settings": "lainnya",
+    "tax-service-fees": "lainnya",
+    "business-hours": "lainnya",
+    "shop-location": "lainnya",
+
+    "account-settings": "lainnya",
+    "account-security": "lainnya",
+    "change-password": "lainnya"
+  };
+ 
+/* =====================================================
      UTILITAS DASAR
   ===================================================== */
 
@@ -1322,10 +1328,12 @@
 
     }
 
-    const page =
+        const page =
       role === "admin"
         ? ADMIN_PAGE_MAP[action] || action
-        : action;
+        : role === "owner"
+          ? OWNER_PAGE_MAP[action] || action
+          : action;
 
     let navigationManaged = false;
 

@@ -3,6 +3,68 @@
 
 
 /* =========================================
+   KOPIHUB - GLOBAL TEXT ALIGNMENT
+   STANDAR PERATAAN TEKS GLOBAL
+========================================= */
+
+/* Rata kiri */
+.kh-text-left {
+  text-align: left !important;
+}
+
+/* Rata tengah */
+.kh-text-center {
+  text-align: center !important;
+}
+
+/* Rata kanan */
+.kh-text-right {
+  text-align: right !important;
+}
+
+/* Dukungan elemen berbasis flex */
+.kh-footer-link-group.kh-text-center,
+.kh-footer-column.kh-text-center,
+.kh-footer-creator.kh-text-center {
+  align-items: center;
+}
+
+.kh-footer-link-group.kh-text-right,
+.kh-footer-column.kh-text-right,
+.kh-footer-creator.kh-text-right {
+  align-items: flex-end;
+}
+
+.kh-footer-link-group.kh-text-left,
+.kh-footer-column.kh-text-left,
+.kh-footer-creator.kh-text-left {
+  align-items: flex-start;
+}
+
+
+/* =========================================
+   GLOBAL BOX SIZING DAN CONTAINER
+========================================= */
+
+.kh-global-footer,
+.kh-global-footer * {
+  box-sizing: border-box;
+}
+
+.kh-global-footer {
+  width: 100%;
+  min-width: 0;
+}
+
+.kh-footer-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 18px;
+}
+
+
+/* =========================================
    LOGO RESMI KOPIHUB - UKURAN TERKENDALI
 ========================================= */
 
@@ -33,7 +95,6 @@
   object-fit: contain;
 }
 
-/* Tetap menghormati atribut hidden */
 .kh-footer-logo img[hidden] {
   display: none !important;
 }
@@ -43,12 +104,12 @@
   min-width: 0;
 }
 
+
 /* =========================================
    KOPIHUB - GLOBAL FOOTER
    DESAIN RESMI VERSI 7
    MONOKROM / TANPA WARNA KHUSUS
 ========================================= */
-
 
 .kh-footer-brand-name {
   display: inline-flex;
@@ -78,7 +139,10 @@
   line-height: 1.5;
 }
 
-/* MODE GELAP KOPIHUB */
+
+/* =========================================
+   MODE GELAP KOPIHUB
+========================================= */
 
 html[data-theme="dark"] .kh-logo-kopi,
 body.dark-mode .kh-logo-kopi {
@@ -95,6 +159,7 @@ body.dark-mode .kh-footer-tagline {
   color: #FFFFFF;
 }
 
+
 /* =========================================
    DESKRIPSI
 ========================================= */
@@ -107,6 +172,7 @@ body.dark-mode .kh-footer-tagline {
   line-height: 1.8;
 }
 
+
 /* =========================================
    PEMBATAS
 ========================================= */
@@ -117,6 +183,7 @@ body.dark-mode .kh-footer-tagline {
   margin: 22px 0;
   background: #E2E2E2;
 }
+
 
 /* =========================================
    JELAJAHI KOPIHUB
@@ -162,6 +229,7 @@ body.dark-mode .kh-footer-tagline {
   transition: opacity .2s ease;
 }
 
+
 /* =========================================
    INFORMASI DAN KONEKSI
 ========================================= */
@@ -185,6 +253,7 @@ body.dark-mode .kh-footer-tagline {
 .kh-footer-column h3 {
   margin-bottom: 3px;
 }
+
 
 /* =========================================
    IDENTITAS PLATFORM
@@ -235,6 +304,7 @@ body.dark-mode .kh-footer-tagline {
   overflow-wrap: anywhere;
 }
 
+
 /* =========================================
    COPYRIGHT DAN TAGLINE BAWAH
 ========================================= */
@@ -262,6 +332,7 @@ body.dark-mode .kh-footer-tagline {
   line-height: 1.6;
 }
 
+
 /* =========================================
    INTERAKSI DAN AKSESIBILITAS
 ========================================= */
@@ -287,6 +358,7 @@ body.dark-mode .kh-footer-tagline {
   }
 }
 
+
 /* =========================================
    HANDPHONE
 ========================================= */
@@ -297,7 +369,8 @@ body.dark-mode .kh-footer-tagline {
   }
 
   .kh-footer-container {
-    width: calc(100% - 36px);
+    width: 100%;
+    padding-inline: 18px;
   }
 
   .kh-footer-logo {
@@ -339,13 +412,15 @@ body.dark-mode .kh-footer-tagline {
   }
 }
 
+
 /* =========================================
    IPHONE LAYAR KECIL
 ========================================= */
 
 @media (max-width: 360px) {
   .kh-footer-container {
-    width: calc(100% - 28px);
+    width: 100%;
+    padding-inline: 14px;
   }
 
   .kh-footer-brand-row {

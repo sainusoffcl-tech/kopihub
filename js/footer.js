@@ -1,13 +1,13 @@
 
 /* =========================================
    KOPIHUB - GLOBAL FOOTER
-   Versi: 1.0.5
+   Versi: 1.0.6
 ========================================= */
 
 (() => {
   "use strict";
 
-  const FOOTER_VERSION = "1.0.5";
+  const FOOTER_VERSION = "1.0.6";
 
   const FOOTER_HTML =
     "/kopihub/components/footer.html";

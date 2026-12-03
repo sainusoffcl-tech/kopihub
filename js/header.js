@@ -464,14 +464,42 @@
         "Keluar dari akun Admin KopiHub"
     },
 
-    owner: {
+        owner: {
       home: "Lihat ringkasan aktivitas dan performa kedai",
+
       transactions: "Pantau dan kelola transaksi kedai",
+
       reports: "Lihat laporan penjualan dan performa kedai",
+
       menu: "Tambah, ubah, dan kelola daftar menu kedai",
-      settings: "Atur pajak, karyawan, dan operasional kedai",
-      "account-settings": "Kelola informasi dan keamanan akun",
-      logout: "Keluar dari akun Owner"
+
+      settings: "Lihat dan kelola informasi kedai",
+
+      "payment-settings":
+        "Atur metode dan rekening pembayaran kedai",
+
+      "tax-service-fees":
+        "Atur pajak dan ketentuan biaya layanan kedai",
+
+      "business-hours":
+        "Atur jadwal dan jam operasional kedai",
+
+      "shop-location":
+        "Kelola alamat dan lokasi kedai",
+
+      "account-settings":
+        "Lihat dan kelola profil pemilik kedai",
+
+      "account-security":
+        "Kelola keamanan dan perlindungan akun",
+
+      "change-password":
+        "Ubah kata sandi akun",
+
+      "notification-preferences":
+        "Atur preferensi pemberitahuan akun",
+
+      logout: "Keluar dari akun"
     },
 
     cashier: {

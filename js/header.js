@@ -29,7 +29,7 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.5.4";
+  const HEADER_VERSION = "2.5.5";
   const CSS_VERSION = "2.4.0";
 
   const BASE_PATH = "/kopihub/";
@@ -192,7 +192,7 @@
       ]
     },
 
-    /* =================================================
+       /* =================================================
        OWNER
     ================================================= */
 
@@ -208,6 +208,8 @@
           label: "Dashboard",
           icon: "layout-dashboard"
         },
+
+        /* OPERASIONAL KEDAI */
 
         {
           id: "group-owner-operations",
@@ -232,20 +234,74 @@
           ]
         },
 
+        /* PENGATURAN KEDAI */
+
         {
-          id: "group-owner-settings",
-          label: "Pengaturan",
-          icon: "settings",
+          id: "group-owner-shop-settings",
+          label: "Pengaturan Kedai",
+          icon: "store",
           children: [
             {
               id: "settings",
-              label: "Pengaturan Kedai",
+              label: "Informasi Kedai",
               icon: "store"
             },
             {
+              id: "payment-settings",
+              label: "Pengaturan Pembayaran",
+              icon: "wallet",
+              disabled: true
+            },
+            {
+              id: "tax-service-fees",
+              label: "Pajak dan Biaya Layanan",
+              icon: "receipt",
+              disabled: true
+            },
+            {
+              id: "business-hours",
+              label: "Jam Operasional",
+              icon: "clock",
+              disabled: true
+            },
+            {
+              id: "shop-location",
+              label: "Lokasi Kedai",
+              icon: "map-pin",
+              disabled: true
+            }
+          ]
+        },
+
+        /* PENGATURAN AKUN */
+
+        {
+          id: "group-owner-account-settings",
+          label: "Pengaturan Akun",
+          icon: "user-round-cog",
+          children: [
+            {
               id: "account-settings",
-              label: "Pengaturan Akun",
-              icon: "user-round-cog"
+              label: "Profil Pemilik",
+              icon: "user-round"
+            },
+            {
+              id: "account-security",
+              label: "Keamanan Akun",
+              icon: "shield-check",
+              disabled: true
+            },
+            {
+              id: "change-password",
+              label: "Ubah Kata Sandi",
+              icon: "lock",
+              disabled: true
+            },
+            {
+              id: "notification-preferences",
+              label: "Preferensi Notifikasi",
+              icon: "bell",
+              disabled: true
             }
           ]
         },
@@ -258,8 +314,8 @@
         }
       ]
     },
-
-    /* =================================================
+    
+     /* =================================================
        KASIR
     ================================================= */
 

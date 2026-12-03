@@ -7,75 +7,11 @@
    MONOKROM / TANPA WARNA KHUSUS
 ========================================= */
 
-.kh-global-footer {
-  width: 100%;
-  min-width: 0;
-  padding: 36px 0 22px;
-  background: transparent;
-  color: #333333;
-  font-family: var(--kh-font-family);
-}
-
-.kh-footer-container {
-  width: min(
-    var(--kh-content-max-width),
-    calc(100% - 40px)
-  );
-  margin: 0 auto;
-  min-width: 0;
-}
-
-/* =========================================
-   IDENTITAS KOPIHUB
-========================================= */
-
-.kh-footer-brand {
-  width: 100%;
-  min-width: 0;
-}
-
-.kh-footer-brand-row {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  min-width: 0;
-}
-
-.kh-footer-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 66px;
-  height: 66px;
-  flex: 0 0 66px;
-  text-decoration: none;
-}
-
-.kh-footer-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-}
-
-.kh-footer-logo img[hidden] {
-  display: none !important;
-}
-
-.kh-footer-brand-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-width: 0;
-  gap: 4px;
-}
 
 .kh-footer-brand-name {
   display: inline-flex;
   align-items: center;
-  color: #333333;
+  color: #123B2C;
   font-size: 27px;
   font-weight: var(--kh-font-weight-extra-bold);
   letter-spacing: -1px;
@@ -83,18 +19,38 @@
   text-decoration: none;
 }
 
-.kh-logo-kopi,
+.kh-logo-kopi {
+  color: #123B2C !important;
+}
+
 .kh-logo-hub {
-  color: inherit;
+  color: #E99A48 !important;
 }
 
 .kh-footer-tagline {
   margin: 0;
-  color: #555555;
+  color: #123B2C;
   font-size: 9px;
   font-weight: var(--kh-font-weight-bold);
   letter-spacing: .45px;
   line-height: 1.5;
+}
+
+/* MODE GELAP KOPIHUB */
+
+html[data-theme="dark"] .kh-logo-kopi,
+body.dark-mode .kh-logo-kopi {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .kh-logo-hub,
+body.dark-mode .kh-logo-hub {
+  color: #E99A48 !important;
+}
+
+html[data-theme="dark"] .kh-footer-tagline,
+body.dark-mode .kh-footer-tagline {
+  color: #FFFFFF;
 }
 
 /* =========================================

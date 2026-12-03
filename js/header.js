@@ -1,7 +1,7 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.5.4
+   Versi: 2.5.5
 
    TERINTEGRASI DENGAN:
    - js/navigation.js v1.2.0

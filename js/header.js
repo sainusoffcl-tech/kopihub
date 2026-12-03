@@ -192,7 +192,8 @@
       ]
     },
 
-       /* =================================================
+     
+    /* =================================================
        OWNER
     ================================================= */
 
@@ -236,7 +237,7 @@
 
         /* PENGATURAN KEDAI */
 
-               {
+        {
           id: "group-owner-shop-settings",
           label: "Pengaturan Kedai",
           icon: "store",
@@ -268,10 +269,10 @@
             }
           ]
         },
-        
-         /* PENGATURAN AKUN */
 
-                {
+        /* PENGATURAN AKUN */
+
+        {
           id: "group-owner-account-settings",
           label: "Pengaturan Akun",
           icon: "user-round-cog",
@@ -299,6 +300,18 @@
             }
           ]
         },
+
+        /* KELUAR */
+
+        {
+          id: "logout",
+          label: "Keluar",
+          icon: "log-out",
+          danger: true
+        }
+      ]
+    },
+
      
  /* =================================================
        KASIR

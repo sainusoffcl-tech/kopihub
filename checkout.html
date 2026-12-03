@@ -1864,6 +1864,7 @@ body.dark-mode .kh-header-menu-handle {
 <script src="js/navigation.js"></script>
 <script src="js/header.js"></script>
 
+
 <script>
 "use strict";
 
@@ -2111,11 +2112,34 @@ const menuUrl = shopSlug
   ? "menu.html?kedai=" + encodeURIComponent(shopSlug)
   : "menu.html";
 
-const shopName = shopSlug
-  ? shopSlug
-      .replace(/-/g, " ")
-      .replace(/\b\w/g, character => character.toUpperCase())
-  : "Kedai";
+/*
+ * Nama resmi kedai tidak lagi dibuat dari shopSlug.
+ * Nama akan diisi dari respons server melalui shop_name.
+ */
+let shopName = "Kedai";
+
+function updateOfficialShopName(value) {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  const officialName = value.trim().slice(0,150);
+
+  if (!officialName) {
+    return false;
+  }
+
+  shopName = officialName;
+
+  if (window.KopiHubHeader) {
+    window.KopiHubHeader.setShopName(
+      shopName,
+      "customer"
+    );
+  }
+
+  return true;
+}
 
 /* Simpan identitas kedai yang sudah tervalidasi */
 if (shopSlug && validShopSlug) {
@@ -2179,7 +2203,10 @@ document.addEventListener("kopihub:header-ready", event => {
   initializeCheckoutNavigation();
 
   if (window.KopiHubHeader) {
-    window.KopiHubHeader.setShopName(shopName,"customer");
+    window.KopiHubHeader.setShopName(
+      shopName,
+      "customer"
+    );
   }
 });
 
@@ -2244,7 +2271,6 @@ tableGrid.innerHTML = Array.from(
 
 const orderItemsEl =
   document.getElementById("orderItems");
-
 
 let subtotal = 0;
 let quoteData = null;
@@ -2641,6 +2667,24 @@ async function loadQuote() {
       }))
     });
 
+    /* AMBIL NAMA RESMI KEDAI DARI SERVER */
+
+    const officialShopName = getResponseValue(result, [
+      "shop_name",
+      "shopName"
+    ]);
+
+    if (
+      typeof officialShopName !== "string" ||
+      !officialShopName.trim()
+    ) {
+      throw new Error(
+        "Nama resmi kedai belum diterima dari server."
+      );
+    }
+
+    updateOfficialShopName(officialShopName);
+
     const serverSubtotal = validMoney(
       getResponseValue(result, ["subtotal"])
     );
@@ -2717,6 +2761,7 @@ async function loadQuote() {
     /* SIMPAN QUOTE */
 
     quoteData = {
+      shopName: shopName,
       subtotal: serverSubtotal,
       tax: serverTax,
       percent: serverPercent,
@@ -2744,6 +2789,7 @@ async function loadQuote() {
 
     console.log("[KopiHub Checkout] Quote berhasil:", {
       shopSlug,
+      shopName,
       methods: availablePaymentMethods,
       timings: availablePaymentTimings,
       quoteData
@@ -2877,7 +2923,6 @@ function showReceipt(data) {
     behavior:"smooth"
   });
 }
-
 
 
 /* =========================================
@@ -3108,7 +3153,37 @@ form.addEventListener("submit", async event => {
       );
     }
 
-    /* 12. SIAPKAN STRUK */
+    /* 12. AMBIL NAMA RESMI KEDAI DARI RESPONS PESANAN */
+
+    const finalShopName = getResponseValue(result, [
+      "shop_name",
+      "shopName"
+    ]);
+
+    /*
+     * Respons pesanan menjadi sumber utama.
+     * Jika server tidak mengirim ulang nama pada respons akhir,
+     * gunakan nama resmi yang sudah diterima dan divalidasi
+     * melalui respons Quote.
+     */
+    const receiptShopName =
+      typeof finalShopName === "string" &&
+      finalShopName.trim()
+        ? finalShopName.trim().slice(0,150)
+        : quoteData.shopName;
+
+    if (
+      typeof receiptShopName !== "string" ||
+      !receiptShopName.trim()
+    ) {
+      throw new Error(
+        "Nama resmi kedai tidak tersedia. Periksa pesanan melalui dashboard kasir."
+      );
+    }
+
+    updateOfficialShopName(receiptShopName);
+
+    /* 13. SIAPKAN STRUK */
 
     const serverDate = getResponseValue(result, [
       "created_at",
@@ -3117,7 +3192,7 @@ form.addEventListener("submit", async event => {
 
     const receiptData = {
       orderCode: String(orderCode),
-      shopName,
+      shopName: receiptShopName,
       date: formatDate(serverDate),
       customerName,
       customerPhone,
@@ -3133,7 +3208,7 @@ form.addEventListener("submit", async event => {
       total: serverTotal
     };
 
-    /* 13. SIMPAN STRUK DAN TAMPILKAN */
+    /* 14. SIMPAN STRUK DAN TAMPILKAN */
 
     sessionStorage.setItem(
       "kopihubLastReceipt",

@@ -1,7 +1,7 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.5.3
+   Versi: 2.5.4
 
    TERINTEGRASI DENGAN:
    - js/navigation.js v1.2.0
@@ -9,16 +9,14 @@
    - css/header.css v2.4.0
    - css/design-system.css v1.9.0
 
-   REVISI v2.5.3:
-   - Pengaturan Platform menjadi kelompok accordion
-   - Menambahkan empat submenu Pengaturan Platform:
-     1. Biaya Layanan
-     2. Rekening Pembayaran
-     3. Logo Resmi KopiHub
-     4. Informasi Resmi Platform
-   - Setiap submenu memiliki tujuan navigasi tersendiri
+   REVISI v2.5.4:
+   - Mempertahankan kelompok accordion Admin
+   - Menambahkan accordion Operasional Kedai untuk Owner
+   - Menambahkan accordion Pengaturan untuk Owner
+   - Menambahkan accordion Operasional Kasir untuk Kasir
+   - Menambahkan accordion Akun & Preferensi untuk Kasir
+   - Mempertahankan seluruh ID aksi navigasi sebelumnya
    - Mempertahankan accordion satu kelompok terbuka
-   - Mempertahankan seluruh navigasi dan aksi sebelumnya
 
    TIDAK MENGUBAH:
    - Autentikasi
@@ -31,7 +29,7 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.5.3";
+  const HEADER_VERSION = "2.5.4";
   const CSS_VERSION = "2.4.0";
 
   const BASE_PATH = "/kopihub/";
@@ -194,6 +192,10 @@
       ]
     },
 
+    /* =================================================
+       OWNER
+    ================================================= */
+
     owner: {
       identity: "",
       tagline: "Management Coffee Shop",
@@ -206,31 +208,48 @@
           label: "Dashboard",
           icon: "layout-dashboard"
         },
+
         {
-          id: "transactions",
-          label: "Transaksi",
-          icon: "receipt-text"
+          id: "group-owner-operations",
+          label: "Operasional Kedai",
+          icon: "store",
+          children: [
+            {
+              id: "transactions",
+              label: "Transaksi",
+              icon: "receipt-text"
+            },
+            {
+              id: "reports",
+              label: "Laporan Penjualan",
+              icon: "chart-no-axes-combined"
+            },
+            {
+              id: "menu",
+              label: "Manajemen Menu",
+              icon: "coffee"
+            }
+          ]
         },
+
         {
-          id: "reports",
-          label: "Laporan Penjualan",
-          icon: "chart-no-axes-combined"
+          id: "group-owner-settings",
+          label: "Pengaturan",
+          icon: "settings",
+          children: [
+            {
+              id: "settings",
+              label: "Pengaturan Kedai",
+              icon: "store"
+            },
+            {
+              id: "account-settings",
+              label: "Pengaturan Akun",
+              icon: "user-round-cog"
+            }
+          ]
         },
-        {
-          id: "menu",
-          label: "Manajemen Menu",
-          icon: "coffee"
-        },
-        {
-          id: "settings",
-          label: "Pengaturan Kedai",
-          icon: "store"
-        },
-        {
-          id: "account-settings",
-          label: "Pengaturan Akun",
-          icon: "user-round-cog"
-        },
+
         {
           id: "logout",
           label: "Keluar",
@@ -239,6 +258,10 @@
         }
       ]
     },
+
+    /* =================================================
+       KASIR
+    ================================================= */
 
     cashier: {
       identity: "",
@@ -252,31 +275,48 @@
           label: "Beranda",
           icon: "layout-dashboard"
         },
+
         {
-          id: "orders",
-          label: "Pesanan",
-          icon: "receipt-text"
+          id: "group-cashier-operations",
+          label: "Operasional Kasir",
+          icon: "shopping-bag",
+          children: [
+            {
+              id: "orders",
+              label: "Pesanan",
+              icon: "receipt-text"
+            },
+            {
+              id: "pos",
+              label: "Buat Pesanan (POS)",
+              icon: "shopping-bag"
+            },
+            {
+              id: "refresh",
+              label: "Muat Ulang Pesanan",
+              icon: "refresh-cw"
+            }
+          ]
         },
+
         {
-          id: "pos",
-          label: "Buat Pesanan (POS)",
-          icon: "shopping-bag"
+          id: "group-cashier-account",
+          label: "Akun & Preferensi",
+          icon: "user-round-cog",
+          children: [
+            {
+              id: "profile",
+              label: "Profil Kasir",
+              icon: "user-round"
+            },
+            {
+              id: "settings",
+              label: "Pengaturan",
+              icon: "settings"
+            }
+          ]
         },
-        {
-          id: "profile",
-          label: "Profil Kasir",
-          icon: "user-round"
-        },
-        {
-          id: "settings",
-          label: "Pengaturan",
-          icon: "settings"
-        },
-        {
-          id: "refresh",
-          label: "Muat Ulang Pesanan",
-          icon: "refresh-cw"
-        },
+
         {
           id: "logout",
           label: "Akhiri Shift",
@@ -285,6 +325,10 @@
         }
       ]
     },
+
+    /* =================================================
+       CUSTOMER
+    ================================================= */
 
     customer: {
       identity: "",

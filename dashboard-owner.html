@@ -5121,23 +5121,50 @@ function renderSelectedShop() {
       : "Pilih kedai terlebih dahulu.";
   }
 
-  /* PENGATURAN WAKTU PEMBAYARAN */
 
-  const paymentTiming = $("owner-payment-timing");
-  const paymentTimingMessage = $("owner-payment-timing-message");
+/* =========================================
+   MUAT PENGATURAN WAKTU PEMBAYARAN
+========================================= */
 
-  if (paymentTiming) {
-    paymentTiming.value = String(
-      shop?.preparation_before_payment === true
-    );
-  }
+const paymentBefore = $("owner-payment-before");
+const paymentAfter = $("owner-payment-after");
+const paymentTimingMessage = $("owner-payment-timing-message");
 
-  if (paymentTimingMessage) {
+if (paymentBefore) {
+  paymentBefore.checked =
+    shop?.allow_payment_before_preparation === true;
+}
+
+if (paymentAfter) {
+  paymentAfter.checked =
+    shop?.allow_payment_after_preparation === true;
+}
+
+if (paymentTimingMessage) {
+  const beforeEnabled =
+    shop?.allow_payment_before_preparation === true;
+
+  const afterEnabled =
+    shop?.allow_payment_after_preparation === true;
+
+  if (beforeEnabled && afterEnabled) {
     paymentTimingMessage.textContent =
-      shop?.preparation_before_payment === true
-        ? "Pesanan dapat dipersiapkan sebelum pembayaran dikonfirmasi."
-        : "Pembayaran harus dikonfirmasi sebelum pesanan dipersiapkan.";
+      "Bayar di Awal dan Bayar di Akhir aktif.";
+
+  } else if (beforeEnabled) {
+    paymentTimingMessage.textContent =
+      "Hanya Bayar di Awal yang aktif.";
+
+  } else if (afterEnabled) {
+    paymentTimingMessage.textContent =
+      "Hanya Bayar di Akhir yang aktif.";
+
+  } else {
+    paymentTimingMessage.textContent =
+      "Pilih minimal satu waktu pembayaran.";
   }
+}
+
 
   /* NAMA KEDAI UNTUK GLOBAL HEADER */
 

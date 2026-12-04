@@ -9912,104 +9912,194 @@ $("shop-pbjt-form").addEventListener("submit", async event => {
 
 
 /* =====================================================
-   PENGATURAN WAKTU PEMBAYARAN OWNER
-   ===================================================== */
+   SIMPAN PENGATURAN WAKTU PEMBAYARAN OWNER
+===================================================== */
 
-$("owner-payment-timing").addEventListener(
-  "change",
-  async function () {
-    const shop = selectedShop();
-    const message = $("owner-payment-timing-message");
-    const select = $("owner-payment-timing");
+const savePaymentTimingButton =
+  $("save-owner-payment-timing");
 
-    if (!client || !shop) {
-      message.textContent =
-        "Pilih kedai terlebih dahulu.";
-      return;
-    }
+if (
+  savePaymentTimingButton &&
+  savePaymentTimingButton.dataset.listener !== "ready"
+) {
+  savePaymentTimingButton.addEventListener(
+    "click",
+    async function () {
+      const shop = selectedShop();
 
-    const shopId = String(shop.id);
+      const beforeInput = $("owner-payment-before");
+      const afterInput = $("owner-payment-after");
 
-    const previousValue = String(
-      shop.preparation_before_payment === true
-    );
+      const message =
+        $("owner-payment-timing-message");
 
-    const newValue = select.value === "true";
-
-    select.disabled = true;
-    message.textContent = "Menyimpan pengaturan...";
-
-    try {
-      const { data, error } = await client
-        .from("kh_shops")
-        .update({
-          preparation_before_payment: newValue
-        })
-        .eq("id", shopId)
-        .select("id, preparation_before_payment")
-        .single();
-
-      if (error) throw error;
-
-      if (!data) {
-        throw new Error(
-          "Pengaturan kedai tidak berhasil diperbarui."
-        );
+      if (!client || !shop) {
+        if (message) {
+          message.textContent =
+            "Pilih kedai terlebih dahulu.";
+        }
+        return;
       }
 
-      const updatedShop = shops.find(
-        item => String(item.id) === shopId
-      );
-
-      if (updatedShop) {
-        updatedShop.preparation_before_payment =
-          data.preparation_before_payment;
+      if (!beforeInput || !afterInput) {
+        if (message) {
+          message.textContent =
+            "Kontrol pengaturan waktu pembayaran tidak ditemukan.";
+        }
+        return;
       }
 
-      shop.preparation_before_payment =
-        data.preparation_before_payment;
+      const shopId = String(shop.id);
 
-      const currentShop = selectedShop();
+      const beforeEnabled = beforeInput.checked;
+      const afterEnabled = afterInput.checked;
 
-      if (
-        currentShop &&
-        String(currentShop.id) === shopId
-      ) {
-        select.value = String(
-          data.preparation_before_payment === true
-        );
+      if (!beforeEnabled && !afterEnabled) {
+        if (message) {
+          message.textContent =
+            "Minimal satu waktu pembayaran harus aktif.";
+        }
+        return;
+      }
 
+      const previousBefore =
+        shop.allow_payment_before_preparation === true;
+
+      const previousAfter =
+        shop.allow_payment_after_preparation === true;
+
+      beforeInput.disabled = true;
+      afterInput.disabled = true;
+      savePaymentTimingButton.disabled = true;
+
+      if (message) {
         message.textContent =
-          data.preparation_before_payment === true
-            ? "Berhasil disimpan. Pesanan dapat dipersiapkan sebelum pembayaran dikonfirmasi."
-            : "Berhasil disimpan. Pembayaran harus dikonfirmasi sebelum pesanan dipersiapkan.";
+          "Menyimpan pengaturan waktu pembayaran...";
       }
 
-    } catch (error) {
-      console.error(
-        "Gagal menyimpan waktu pembayaran:",
-        error
-      );
+      try {
+        const { data, error } = await client
+          .from("kh_shops")
+          .update({
+            allow_payment_before_preparation:
+              beforeEnabled,
 
-      const currentShop = selectedShop();
+            allow_payment_after_preparation:
+              afterEnabled
+          })
+          .eq("id", shopId)
+          .select(
+            "id,allow_payment_before_preparation,allow_payment_after_preparation"
+          )
+          .single();
 
-      if (
-        currentShop &&
-        String(currentShop.id) === shopId
-      ) {
-        select.value = previousValue;
+        if (error) throw error;
 
-        message.textContent =
-          "Gagal menyimpan pengaturan: " +
-          error.message;
+        if (!data) {
+          throw new Error(
+            "Pengaturan waktu pembayaran tidak berhasil diperbarui."
+          );
+        }
+
+        if (
+          data.allow_payment_before_preparation !== beforeEnabled ||
+          data.allow_payment_after_preparation !== afterEnabled
+        ) {
+          throw new Error(
+            "Data pengaturan yang tersimpan tidak sesuai."
+          );
+        }
+
+        const updatedShop = shops.find(
+          item => String(item.id) === shopId
+        );
+
+        if (updatedShop) {
+          updatedShop.allow_payment_before_preparation =
+            data.allow_payment_before_preparation;
+
+          updatedShop.allow_payment_after_preparation =
+            data.allow_payment_after_preparation;
+        }
+
+        shop.allow_payment_before_preparation =
+          data.allow_payment_before_preparation;
+
+        shop.allow_payment_after_preparation =
+          data.allow_payment_after_preparation;
+
+        const currentShop = selectedShop();
+
+        if (
+          currentShop &&
+          String(currentShop.id) === shopId
+        ) {
+          beforeInput.checked =
+            data.allow_payment_before_preparation === true;
+
+          afterInput.checked =
+            data.allow_payment_after_preparation === true;
+
+          if (message) {
+            if (
+              data.allow_payment_before_preparation &&
+              data.allow_payment_after_preparation
+            ) {
+              message.textContent =
+                "Berhasil disimpan. Bayar di Awal dan Bayar di Akhir aktif.";
+
+            } else if (
+              data.allow_payment_before_preparation
+            ) {
+              message.textContent =
+                "Berhasil disimpan. Bayar di Awal aktif.";
+
+            } else {
+              message.textContent =
+                "Berhasil disimpan. Bayar di Akhir aktif.";
+            }
+          }
+        }
+
+      } catch (error) {
+        console.error(
+          "Gagal menyimpan waktu pembayaran:",
+          error
+        );
+
+        const currentShop = selectedShop();
+
+        if (
+          currentShop &&
+          String(currentShop.id) === shopId
+        ) {
+          beforeInput.checked = previousBefore;
+          afterInput.checked = previousAfter;
+
+          if (message) {
+            message.textContent =
+              "Gagal menyimpan pengaturan: " +
+              (error.message || "Terjadi kesalahan.");
+          }
+        }
+
+      } finally {
+        const currentShop = selectedShop();
+
+        const sameShop =
+          currentShop &&
+          String(currentShop.id) === shopId;
+
+        beforeInput.disabled = !sameShop;
+        afterInput.disabled = !sameShop;
+
+        savePaymentTimingButton.disabled = !sameShop;
       }
-
-    } finally {
-      select.disabled = false;
     }
-  }
-);
+  );
 
+  savePaymentTimingButton.dataset.listener = "ready";
+}
 
 /* =====================================================
    KOPIHUB — OWNER INVOICE / TAGIHAN

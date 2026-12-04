@@ -3400,19 +3400,19 @@ let pageHistory = [];
 let currentMenuPanel = "menu-home-panel";
 let menuPanelHistory = [];
 
-  /* RIWAYAT PANEL TRANSAKSI */
+/* RIWAYAT PANEL TRANSAKSI */
 let currentTransactionPanel = "transaction-home-panel";
 let transactionPanelHistory = [];
 
-  /* RIWAYAT PANEL LAPORAN */
+/* RIWAYAT PANEL LAPORAN */
 let currentReportPanel = "report-home-panel";
 let reportPanelHistory = [];
 
 /* RIWAYAT PANEL PENGATURAN */
 let currentSettingsPanel = "settings-home-panel";
 let settingsPanelHistory = [];
-  
-  const pageTitles = {
+
+const pageTitles = {
   home: "Dashboard Owner",
   menu: "Kelola Menu",
   transaksi: "Transaksi",
@@ -3478,16 +3478,16 @@ function updateOwnerStickyTitle() {
 
   else if (currentPage === "lainnya") {
     const settingsTitles = {
-  "settings-home-panel": "Pengaturan Kedai",
-  "profil-kedai": "Identitas Kedai",
-  "pengaturan-pbjt": "Pengaturan Pajak PBJT",
-  "manajemen-kasir": "Manajemen Kasir",
-  "pengaturan-metode-pembayaran": "Metode Pembayaran",
-  "pengaturan-waktu-pembayaran": "Pengaturan Waktu Pembayaran",
-  "tagihan-kopihub": "Tagihan KopiHub",
-  "pengaturan-akun": "Pengaturan Akun"
-};
-
+      "settings-home-panel": "Pengaturan Kedai",
+      "profil-kedai": "Identitas Kedai",
+      "pengaturan-pbjt": "Pengaturan Pajak PBJT",
+      "manajemen-kasir": "Manajemen Kasir",
+      "pengaturan-metode-pembayaran": "Metode Pembayaran",
+      "pengaturan-waktu-pembayaran": "Pengaturan Waktu Pembayaran",
+      "pengaturan-jam-operasional": "Jam Operasional",
+      "tagihan-kopihub": "Tagihan KopiHub",
+      "pengaturan-akun": "Pengaturan Akun"
+    };
 
     title =
       settingsTitles[currentSettingsPanel] || "Pengaturan Kedai";
@@ -3496,23 +3496,17 @@ function updateOwnerStickyTitle() {
   titleElement.textContent = title;
 }
 
-  
+
 /* =========================================
-
-   TOMBOL KEMBALI GLOBAL & JUDUL TOOLBAR STICKY
-
-   - Mengatur visibilitas tombol Kembali
-
-   - Mempertahankan toolbar agar selalu tampil
-
-   - Memperbarui judul sesuai halaman dan submenu aktif
-
-   - Menjaga navigasi halaman dan panel tetap konsisten
-
+   TOMBOL KEMBALI GLOBAL & TOOLBAR STICKY
 ========================================= */
 
-  function updateGlobalBackButton() {
-  const hasPageHistory = pageHistory.length > 0;
+function updateGlobalBackButton() {
+  const nav = window.KopiHubNavigation;
+
+  const hasPageHistory = nav
+    ? nav.canGoBackPage("owner")
+    : pageHistory.length > 0;
 
   const orderDetailPanel = $("owner-order-detail-panel");
 
@@ -3535,7 +3529,11 @@ function updateOwnerStickyTitle() {
 
   const hasSettingsPanelHistory =
     currentPage === "lainnya" &&
-    settingsPanelHistory.length > 0;
+    (
+      nav
+        ? nav.canGoBackPanel("owner", "owner-settings")
+        : settingsPanelHistory.length > 0
+    );
 
   const hasHistory =
     hasPageHistory ||
@@ -3545,7 +3543,6 @@ function updateOwnerStickyTitle() {
     hasReportPanelHistory ||
     hasSettingsPanelHistory;
 
-  /* TOMBOL KEMBALI TOOLBAR */
   if (headerBackButton) {
     headerBackButton.hidden = !hasHistory;
 
@@ -3555,19 +3552,20 @@ function updateOwnerStickyTitle() {
     );
   }
 
-  /* TOOLBAR SELALU TAMPIL */
   const ownerPageToolbar = $("owner-page-toolbar");
 
   if (ownerPageToolbar) {
     ownerPageToolbar.hidden = false;
   }
 
-  /* PERBARUI JUDUL HALAMAN */
   updateOwnerStickyTitle();
 }
 
 
-/* PINDAH HALAMAN UTAMA — GLOBAL NAVIGATION */
+/* =========================================
+   PINDAH HALAMAN UTAMA
+========================================= */
+
 function navigateToPage(pageName, options = {}) {
   if (!pages[pageName]) return;
 
@@ -3576,7 +3574,6 @@ function navigateToPage(pageName, options = {}) {
 
   if (pageName === previousPage) return;
 
-  /* SINKRONISASI NAVIGASI GLOBAL */
   if (nav) {
     const state = nav.getState("owner");
 
@@ -3588,7 +3585,6 @@ function navigateToPage(pageName, options = {}) {
       replace: options.replace === true
     });
   } else {
-    /* FALLBACK JIKA NAVIGASI GLOBAL BELUM TERSEDIA */
     if (
       options.fromBack !== true &&
       options.replace !== true &&
@@ -3708,7 +3704,6 @@ function navigateToPage(pageName, options = {}) {
     });
   }
 
-  /* PERBARUI LAPORAN */
   if (
     pageName === "laporan" &&
     currentReport === null &&
@@ -3719,9 +3714,11 @@ function navigateToPage(pageName, options = {}) {
 }
 
 
-/* TOMBOL KEMBALI GLOBAL — OWNER */
-function goBackPage() {
+/* =========================================
+   TOMBOL KEMBALI GLOBAL — OWNER
+========================================= */
 
+function goBackPage() {
   const nav = window.KopiHubNavigation;
 
   /* PRIORITAS 1: DETAIL TRANSAKSI */
@@ -3789,36 +3786,45 @@ function goBackPage() {
   }
 
   /* PRIORITAS 5: PANEL PENGATURAN */
-  if (
-    currentPage === "lainnya" &&
-    settingsPanelHistory.length > 0
-  ) {
-    const previousPanel = settingsPanelHistory.pop();
+  if (currentPage === "lainnya") {
+    let previousPanel = null;
 
-    showSettingsPanel(
-      previousPanel,
-      true,
-      true
-    );
+    if (
+      nav &&
+      nav.canGoBackPanel("owner", "owner-settings")
+    ) {
+      previousPanel = nav.backPanel(
+        "owner",
+        "owner-settings"
+      );
+    } else if (
+      !nav &&
+      settingsPanelHistory.length > 0
+    ) {
+      previousPanel = settingsPanelHistory.pop();
+    }
 
-    updateGlobalBackButton();
-    return;
+    if (previousPanel) {
+      showSettingsPanel(
+        previousPanel,
+        true,
+        true
+      );
+
+      updateGlobalBackButton();
+      return;
+    }
   }
 
   /* PRIORITAS 6: RIWAYAT HALAMAN GLOBAL */
   let previousPage = null;
 
   if (nav) {
-    const result = nav.backPage("owner");
-
-    if (result) {
-      previousPage = result;
-    }
+    previousPage = nav.backPage("owner");
   } else if (pageHistory.length > 0) {
     previousPage = pageHistory.pop();
   }
 
-  /* TIDAK MEMAKSA KEMBALI KE DASHBOARD */
   if (!previousPage || !pages[previousPage]) {
     updateGlobalBackButton();
     return;
@@ -3842,9 +3848,10 @@ function goBackPage() {
   }
 }
 
+
 /* =====================================================
    NAVIGASI PANEL TRANSAKSI OWNER
-   ===================================================== */
+===================================================== */
 
 function showTransactionPanel(
   panelId,
@@ -3931,8 +3938,9 @@ $("open-transaction-cashier")?.addEventListener(
     showTransactionPanel("transaction-cashier-panel");
   }
 );
-  /* AKTIFKAN TOMBOL KEMBALI HEADER */
 
+
+/* AKTIFKAN TOMBOL KEMBALI HEADER */
 if (headerBackButton) {
   headerBackButton.addEventListener(
     "click",
@@ -3954,7 +3962,11 @@ document.querySelectorAll("[data-page]").forEach(button => {
     }
   });
 });
-  /* TOMBOL PROFIL HEADER */
+
+
+/* =========================================
+   TOMBOL PROFIL HEADER
+========================================= */
 
 $("header-profile-button")?.addEventListener("click", () => {
   if (!selectedShop()) return;
@@ -3967,9 +3979,9 @@ $("header-profile-button")?.addEventListener("click", () => {
   showIdentityTab("profile");
 });
 
-  /* =========================================
+
+/* =========================================
    HEADER TETAP
-   TIDAK ADA COLLAPSE SAAT SCROLL
 ========================================= */
 
 /*
@@ -3977,7 +3989,8 @@ $("header-profile-button")?.addEventListener("click", () => {
   Tidak ada listener scroll untuk mengecilkan header.
 */
 
-  /* =========================================
+
+/* =========================================
    NAVIGASI PANEL LAPORAN PENJUALAN
 ========================================= */
 
@@ -4049,8 +4062,9 @@ function showReportPanel(
     });
   }
 }
-/* TOMBOL PILIHAN LAPORAN */
 
+
+/* TOMBOL PILIHAN LAPORAN */
 
 $("open-report-products")?.addEventListener("click", () => {
   showReportPanel("report-products-panel");
@@ -4063,8 +4077,6 @@ $("open-report-payments")?.addEventListener("click", () => {
 $("open-report-download")?.addEventListener("click", () => {
   showReportPanel("report-download-panel");
 });
-
-
 
 
 /* =========================================
@@ -4118,36 +4130,25 @@ function showSettingsPanel(
       nav.replacePanel(
         "owner",
         "owner-settings",
-        previousPanel
-      );
-    }
-
-    if (fromBack) {
-      nav.replacePanel(
-        "owner",
-        "owner-settings",
         panelId
       );
-    } else if (panelId !== previousPanel) {
+    } else if (
+      !fromBack &&
+      panelId !== previousPanel
+    ) {
       nav.navigatePanel(
         "owner",
         "owner-settings",
         panelId
       );
     }
-  }
-
-  /* FALLBACK RIWAYAT PANEL LOKAL */
-  if (!nav) {
+  } else {
+    /* FALLBACK RIWAYAT PANEL LOKAL */
     if (
       !fromBack &&
       panelId !== previousPanel
     ) {
       settingsPanelHistory.push(previousPanel);
-    }
-
-    if (fromBack) {
-      settingsPanelHistory.pop();
     }
   }
 
@@ -4173,10 +4174,6 @@ function showSettingsPanel(
   if ($("settings-page-description")) {
     $("settings-page-description").hidden = !isHome;
   }
-
-  /* =====================================
-     MUAT DATA PANEL
-  ===================================== */
 
   /* MANAJEMEN KASIR */
   if (
@@ -4218,10 +4215,8 @@ function showSettingsPanel(
     loadOwnerThemeSetting();
   }
 
-  /* PERBARUI TOMBOL KEMBALI DAN JUDUL */
   updateGlobalBackButton();
 
-  /* KEMBALI KE POSISI ATAS */
   if (!skipScroll && appScroll) {
     appScroll.scrollTo({
       top: 0,
@@ -4231,8 +4226,9 @@ function showSettingsPanel(
 }
 
 
-  
-/* TAB IDENTITAS KEDAI */
+/* =========================================
+   TAB IDENTITAS KEDAI
+========================================= */
 
 function showIdentityTab(tab) {
   const profileContent = $("identity-profile-content");
@@ -4242,11 +4238,21 @@ function showIdentityTab(tab) {
 
   const showHours = tab === "hours";
 
-  profileContent.hidden = showHours;
-  hoursContent.hidden = !showHours;
+  if (profileContent) {
+    profileContent.hidden = showHours;
+  }
 
-  profileButton.classList.toggle("active", !showHours);
-  hoursButton.classList.toggle("active", showHours);
+  if (hoursContent) {
+    hoursContent.hidden = !showHours;
+  }
+
+  if (profileButton) {
+    profileButton.classList.toggle("active", !showHours);
+  }
+
+  if (hoursButton) {
+    hoursButton.classList.toggle("active", showHours);
+  }
 
   if (showHours && selectedShop()) {
     loadOperatingHours();
@@ -4269,7 +4275,9 @@ $("identity-tab-hours")?.addEventListener("click", () => {
 });
 
 
-/* TOMBOL PILIHAN PENGATURAN */
+/* =========================================
+   TOMBOL PILIHAN PENGATURAN
+========================================= */
 
 $("open-settings-profile")?.addEventListener("click", () => {
   showSettingsPanel("profil-kedai");
@@ -4294,6 +4302,7 @@ $("open-settings-timing")?.addEventListener("click", () => {
 $("open-settings-invoices")?.addEventListener("click", () => {
   showSettingsPanel("tagihan-kopihub");
 });
+
 
 /* =========================================
    PENGATURAN AKUN OWNER
@@ -4361,22 +4370,19 @@ async function loadOwnerAccountSettings() {
     }
   }
 }
+
+
 /* BUKA PENGATURAN AKUN */
 
 $("open-settings-account")?.addEventListener("click", async () => {
-  // Pastikan halaman Pengaturan Kedai aktif
   if (currentPage !== "lainnya") {
     navigateToPage("lainnya");
   }
 
-  // Buka panel Pengaturan Akun
   showSettingsPanel("pengaturan-akun");
 
-  // Muat informasi akun pemilik
   await loadOwnerAccountSettings();
 });
-
-
 
 
 /* =========================================
@@ -4513,8 +4519,10 @@ $("owner-theme-select")?.addEventListener("change", event => {
   const message = $("owner-theme-message");
 
   if (!window.KopiHubTheme) {
-    message.textContent =
-      "Pengaturan tema global tidak tersedia.";
+    if (message) {
+      message.textContent =
+        "Pengaturan tema global tidak tersedia.";
+    }
     return;
   }
 
@@ -4522,11 +4530,14 @@ $("owner-theme-select")?.addEventListener("change", event => {
 
   window.KopiHubTheme.setTheme(selectedTheme);
 
-  message.textContent =
-    selectedTheme === "dark"
-      ? "Mode Gelap berhasil diterapkan."
-      : "Mode Terang berhasil diterapkan.";
+  if (message) {
+    message.textContent =
+      selectedTheme === "dark"
+        ? "Mode Gelap berhasil diterapkan."
+        : "Mode Terang berhasil diterapkan.";
+  }
 });
+
 
 /* Sinkronisasi apabila tema berubah dari halaman lain */
 
@@ -4538,19 +4549,24 @@ window.addEventListener("kopihub:theme-change", event => {
   }
 });
 
-  
-  
-/* WAKTU OPERASIONAL */
+
+/* =========================================
+   WAKTU OPERASIONAL
+========================================= */
+
 $("open-settings-hours")?.addEventListener("click", () => {
   showSettingsPanel("pengaturan-jam-operasional");
 });
 
+
 /* QR MENU KEDAI */
+
 $("open-settings-qr")?.addEventListener("click", () => {
   showMenuPanel("menu-qr-panel");
 });
 
-  /* =========================================
+
+/* =========================================
    UTILITAS
 ========================================= */
 
@@ -4612,6 +4628,14 @@ let paymentDetailsCurrentPath = null;
 let paymentDetailsRemoveQr = false;
 let paymentQrObjectUrl = null;
 
+/* Salinan detail rekening yang benar-benar tersimpan */
+let savedPaymentBankDetails = {
+  bankName: "",
+  accountNumber: "",
+  accountHolder: ""
+};
+
+
 /* =========================================
    ELEMENT DAN INPUT
 ========================================= */
@@ -4648,6 +4672,7 @@ function setPaymentMethodsMessage(message) {
   if (element) element.textContent = message;
 }
 
+
 /* =========================================
    TAMPILKAN PREVIEW QRIS
 ========================================= */
@@ -4669,6 +4694,7 @@ function showShopQrisPreview(url) {
   controls.qrisPreviewWrap.hidden = false;
 }
 
+
 /* =========================================
    MUAT DETAIL PEMBAYARAN KEDAI
 ========================================= */
@@ -4680,6 +4706,12 @@ async function loadOwnerPaymentDetails() {
   paymentDetailsLoadedShopId = null;
   paymentDetailsCurrentPath = null;
   paymentDetailsRemoveQr = false;
+
+  savedPaymentBankDetails = {
+    bankName: "",
+    accountNumber: "",
+    accountHolder: ""
+  };
 
   if (controls.saveButton) {
     controls.saveButton.disabled = true;
@@ -4707,9 +4739,27 @@ async function loadOwnerPaymentDetails() {
       return;
     }
 
-    controls.bankName.value = data?.bank_name || "";
-    controls.accountNumber.value = data?.account_number || "";
-    controls.accountHolder.value = data?.account_holder || "";
+    const bankName = data?.bank_name || "";
+    const accountNumber = data?.account_number || "";
+    const accountHolder = data?.account_holder || "";
+
+    if (controls.bankName) {
+      controls.bankName.value = bankName;
+    }
+
+    if (controls.accountNumber) {
+      controls.accountNumber.value = accountNumber;
+    }
+
+    if (controls.accountHolder) {
+      controls.accountHolder.value = accountHolder;
+    }
+
+    savedPaymentBankDetails = {
+      bankName: bankName.trim(),
+      accountNumber: accountNumber.trim(),
+      accountHolder: accountHolder.trim()
+    };
 
     paymentDetailsCurrentPath =
       data?.qris_image_path || null;
@@ -4722,9 +4772,15 @@ async function loadOwnerPaymentDetails() {
 
       if (signedError) throw signedError;
 
-      showShopQrisPreview(signedData?.signedUrl || null);
+      showShopQrisPreview(
+        signedData?.signedUrl || null
+      );
     } else {
       showShopQrisPreview(null);
+    }
+
+    if (String(selectedShop()?.id) !== String(shop.id)) {
+      return;
     }
 
     paymentDetailsLoadedShopId = String(shop.id);
@@ -4738,7 +4794,10 @@ async function loadOwnerPaymentDetails() {
     );
 
   } catch (error) {
-    console.error("Gagal memuat detail pembayaran:", error);
+    console.error(
+      "Gagal memuat detail pembayaran:",
+      error
+    );
 
     setPaymentDetailsMessage(
       "Gagal memuat detail pembayaran: " +
@@ -4746,6 +4805,7 @@ async function loadOwnerPaymentDetails() {
     );
   }
 }
+
 
 /* =========================================
    PILIH GAMBAR QRIS
@@ -4771,6 +4831,7 @@ function setupShopQrisInput() {
 
       if (!allowedTypes.includes(file.type)) {
         controls.qrisFile.value = "";
+
         setPaymentDetailsMessage(
           "Format gambar harus PNG, JPG, atau WebP."
         );
@@ -4779,6 +4840,7 @@ function setupShopQrisInput() {
 
       if (file.size > 5 * 1024 * 1024) {
         controls.qrisFile.value = "";
+
         setPaymentDetailsMessage(
           "Ukuran gambar QRIS maksimal 5 MB."
         );
@@ -4818,6 +4880,7 @@ function setupShopQrisInput() {
       }
 
       paymentDetailsRemoveQr = true;
+
       showShopQrisPreview(null);
 
       setPaymentDetailsMessage(
@@ -4828,6 +4891,7 @@ function setupShopQrisInput() {
     controls.removeQr.dataset.paymentListener = "ready";
   }
 }
+
 
 /* =========================================
    SIMPAN DETAIL PEMBAYARAN
@@ -4935,9 +4999,16 @@ async function saveOwnerPaymentDetails() {
 
     if (saveError) throw saveError;
 
-    /* Database sudah berhasil disimpan. */
+    /* DATABASE BERHASIL DISIMPAN */
     paymentDetailsCurrentPath = newPath;
     paymentDetailsRemoveQr = false;
+
+    /* PERBARUI SALINAN REKENING TERSIMPAN */
+    savedPaymentBankDetails = {
+      bankName: bankName.trim(),
+      accountNumber: accountNumber.trim(),
+      accountHolder: accountHolder.trim()
+    };
 
     if (controls.qrisFile) {
       controls.qrisFile.value = "";
@@ -4948,7 +5019,7 @@ async function saveOwnerPaymentDetails() {
       paymentQrObjectUrl = null;
     }
 
-    /* Hapus gambar lama setelah database berhasil diperbarui. */
+    /* HAPUS GAMBAR LAMA SETELAH DATABASE DIPERBARUI */
     if (oldPath && oldPath !== newPath) {
       const { error: deleteError } = await client.storage
         .from(SHOP_PAYMENT_ASSET_BUCKET)
@@ -4970,26 +5041,34 @@ async function saveOwnerPaymentDetails() {
 
       if (signedError) {
         showShopQrisPreview(null);
+
         setPaymentDetailsMessage(
           "Detail tersimpan, tetapi preview QRIS belum dapat dimuat. Buka kembali pengaturan untuk mencoba lagi."
         );
       } else {
-        showShopQrisPreview(signedData?.signedUrl || null);
+        showShopQrisPreview(
+          signedData?.signedUrl || null
+        );
+
         setPaymentDetailsMessage(
           "Detail pembayaran berhasil disimpan."
         );
       }
     } else {
       showShopQrisPreview(null);
+
       setPaymentDetailsMessage(
         "Detail pembayaran berhasil disimpan."
       );
     }
 
   } catch (error) {
-    console.error("Gagal menyimpan detail pembayaran:", error);
+    console.error(
+      "Gagal menyimpan detail pembayaran:",
+      error
+    );
 
-    /* Hapus file baru jika penyimpanan database gagal. */
+    /* HAPUS FILE BARU JIKA PENYIMPANAN DATABASE GAGAL */
     if (uploadedPath) {
       await client.storage
         .from(SHOP_PAYMENT_ASSET_BUCKET)
@@ -5005,6 +5084,308 @@ async function saveOwnerPaymentDetails() {
     if (controls.saveButton) {
       controls.saveButton.disabled =
         paymentDetailsLoadedShopId !==
+        String(selectedShop()?.id);
+    }
+  }
+}
+
+
+/* =========================================
+   MUAT METODE PEMBAYARAN
+========================================= */
+
+async function loadOwnerPaymentMethods() {
+  const shop = selectedShop();
+  const controls = getPaymentMethodControls();
+  const saveButton = $("save-payment-methods");
+
+  const inputs = [
+    controls.cash,
+    controls.qris,
+    controls.bankTransfer
+  ];
+
+  paymentMethodsLoadedShopId = null;
+
+  inputs.forEach(input => {
+    if (input) input.disabled = true;
+  });
+
+  if (saveButton) {
+    saveButton.disabled = true;
+  }
+
+  if (!client || !shop) {
+    setPaymentMethodsMessage("Pilih kedai terlebih dahulu.");
+    return;
+  }
+
+  setPaymentMethodsMessage("Memuat metode pembayaran...");
+
+  try {
+    const { data, error } = await client
+      .from("kh_shop_payment_methods")
+      .select("method_code,is_enabled")
+      .eq("shop_id", shop.id);
+
+    if (error) throw error;
+
+    const methods = {
+      cash: null,
+      qris: null,
+      bank_transfer: null
+    };
+
+    (data || []).forEach(row => {
+      if (
+        Object.prototype.hasOwnProperty.call(
+          methods,
+          row.method_code
+        )
+      ) {
+        methods[row.method_code] = row.is_enabled === true;
+      }
+    });
+
+    if (
+      methods.cash === null ||
+      methods.qris === null ||
+      methods.bank_transfer === null
+    ) {
+      throw new Error(
+        "Data metode pembayaran belum lengkap."
+      );
+    }
+
+    if (String(selectedShop()?.id) !== String(shop.id)) {
+      return;
+    }
+
+    controls.cash.checked = methods.cash;
+    controls.qris.checked = methods.qris;
+    controls.bankTransfer.checked = methods.bank_transfer;
+
+    paymentMethodsLoadedShopId = String(shop.id);
+
+    inputs.forEach(input => {
+      if (input) input.disabled = false;
+    });
+
+    if (saveButton) {
+      saveButton.disabled = false;
+    }
+
+    setPaymentMethodsMessage(
+      "Metode pembayaran berhasil dimuat."
+    );
+
+  } catch (error) {
+    console.error(
+      "Gagal memuat metode pembayaran:",
+      error
+    );
+
+    setPaymentMethodsMessage(
+      "Gagal memuat metode pembayaran: " +
+      (error.message || "Terjadi kesalahan.")
+    );
+  }
+}
+
+
+/* =========================================
+   VALIDASI SWITCH METODE PEMBAYARAN
+========================================= */
+
+function validatePaymentMethods(event) {
+  const controls = getPaymentMethodControls();
+
+  const activeCount = [
+    controls.cash,
+    controls.qris,
+    controls.bankTransfer
+  ].filter(input => input && input.checked).length;
+
+  if (activeCount === 0) {
+    event.target.checked = true;
+
+    setPaymentMethodsMessage(
+      "Minimal satu metode pembayaran harus tetap aktif."
+    );
+  }
+}
+
+function setupPaymentMethodListeners() {
+  const controls = getPaymentMethodControls();
+
+  [
+    controls.cash,
+    controls.qris,
+    controls.bankTransfer
+  ].forEach(input => {
+    if (
+      input &&
+      input.dataset.paymentListener !== "ready"
+    ) {
+      input.addEventListener(
+        "change",
+        validatePaymentMethods
+      );
+
+      input.dataset.paymentListener = "ready";
+    }
+  });
+}
+
+
+/* =========================================
+   SIMPAN METODE PEMBAYARAN
+========================================= */
+
+async function saveOwnerPaymentMethods() {
+  const shop = selectedShop();
+  const controls = getPaymentMethodControls();
+  const saveButton = $("save-payment-methods");
+
+  if (!client || !shop) {
+    setPaymentMethodsMessage("Pilih kedai terlebih dahulu.");
+    return;
+  }
+
+  if (paymentMethodsLoadedShopId !== String(shop.id)) {
+    setPaymentMethodsMessage(
+      "Muat ulang pengaturan kedai sebelum menyimpan."
+    );
+    return;
+  }
+
+  const cashEnabled = controls.cash.checked;
+  const qrisEnabled = controls.qris.checked;
+  const bankTransferEnabled = controls.bankTransfer.checked;
+
+  if (!cashEnabled && !qrisEnabled && !bankTransferEnabled) {
+    setPaymentMethodsMessage(
+      "Minimal satu metode pembayaran harus aktif."
+    );
+    return;
+  }
+
+  const details = getPaymentDetailControls();
+
+  /* DETAIL PEMBAYARAN HARUS SUDAH DIMUAT */
+  if (qrisEnabled || bankTransferEnabled) {
+    if (
+      paymentDetailsLoadedShopId !== String(shop.id)
+    ) {
+      setPaymentMethodsMessage(
+        "Detail pembayaran belum berhasil dimuat. Muat ulang halaman pengaturan pembayaran."
+      );
+      return;
+    }
+  }
+
+  /* VALIDASI QRIS */
+  if (qrisEnabled) {
+    const hasSavedQr =
+      Boolean(paymentDetailsCurrentPath);
+
+    const hasNewQr =
+      Boolean(details.qrisFile?.files?.length);
+
+    if (
+      !hasSavedQr ||
+      hasNewQr ||
+      paymentDetailsRemoveQr
+    ) {
+      setPaymentMethodsMessage(
+        "Simpan gambar QRIS terlebih dahulu sebelum mengaktifkan QRIS."
+      );
+      return;
+    }
+  }
+
+  /* VALIDASI TRANSFER BANK */
+  if (bankTransferEnabled) {
+    const bankName =
+      details.bankName.value.trim();
+
+    const accountNumber =
+      details.accountNumber.value.trim();
+
+    const accountHolder =
+      details.accountHolder.value.trim();
+
+    if (
+      !bankName ||
+      !accountNumber ||
+      !accountHolder
+    ) {
+      setPaymentMethodsMessage(
+        "Lengkapi nama bank, nomor rekening, dan nama pemilik rekening."
+      );
+      return;
+    }
+
+    const isSameAsSaved =
+      bankName === savedPaymentBankDetails.bankName &&
+      accountNumber === savedPaymentBankDetails.accountNumber &&
+      accountHolder === savedPaymentBankDetails.accountHolder;
+
+    if (!isSameAsSaved) {
+      setPaymentMethodsMessage(
+        "Detail rekening belum disimpan. Tekan Simpan Detail Pembayaran terlebih dahulu."
+      );
+      return;
+    }
+  }
+
+  if (saveButton) {
+    saveButton.disabled = true;
+  }
+
+  setPaymentMethodsMessage(
+    "Menyimpan metode pembayaran..."
+  );
+
+  try {
+    const { data, error } = await client.rpc(
+      "kh_owner_update_shop_payment_methods",
+      {
+        p_shop_id: shop.id,
+        p_cash_enabled: cashEnabled,
+        p_qris_enabled: qrisEnabled,
+        p_bank_transfer_enabled: bankTransferEnabled
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true) {
+      throw new Error(
+        data?.message ||
+        "Pengaturan belum berhasil disimpan."
+      );
+    }
+
+    setPaymentMethodsMessage(
+      "Metode pembayaran berhasil disimpan."
+    );
+
+  } catch (error) {
+    console.error(
+      "Gagal menyimpan metode pembayaran:",
+      error
+    );
+
+    setPaymentMethodsMessage(
+      "Gagal menyimpan: " +
+      (error.message || "Terjadi kesalahan.")
+    );
+
+  } finally {
+    if (saveButton) {
+      saveButton.disabled =
+        paymentMethodsLoadedShopId !==
         String(selectedShop()?.id);
     }
   }

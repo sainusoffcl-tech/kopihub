@@ -11388,7 +11388,6 @@ if (logoutButton) {
 }
 
 
-
 /* =========================================
    INTEGRASI GLOBAL HEADER — OWNER
 ========================================= */
@@ -11398,7 +11397,10 @@ document.addEventListener("kopihub:navigate", event => {
 
   if (detail.role !== "owner") return;
 
-  switch (detail.action || detail.page) {
+  const action = detail.action || detail.page;
+
+  switch (action) {
+
     case "home":
     case "dashboard":
       navigateToPage("home");
@@ -11426,23 +11428,25 @@ document.addEventListener("kopihub:navigate", event => {
       showIdentityTab("profile");
       break;
 
-    case "cashiers":
+    case "payment-settings":
       if (!selectedShop()) return;
 
       navigateToPage("lainnya");
-      showSettingsPanel("manajemen-kasir");
+      showSettingsPanel("pengaturan-metode-pembayaran");
       break;
 
-    case "payments":
+    case "tax-service-fees":
       if (!selectedShop()) return;
 
       navigateToPage("lainnya");
-      showSettingsPanel("tagihan-kopihub");
+      showSettingsPanel("pengaturan-pbjt");
       break;
 
-    case "settings":
+    case "business-hours":
+      if (!selectedShop()) return;
+
       navigateToPage("lainnya");
-      showSettingsPanel("settings-home-panel");
+      showSettingsPanel("pengaturan-jam-operasional");
       break;
 
     case "account-settings":
@@ -11450,6 +11454,130 @@ document.addEventListener("kopihub:navigate", event => {
       showSettingsPanel("pengaturan-akun");
       loadOwnerAccountSettings();
       break;
+
+    /* MENU LAMA: TAGIHAN KOPIHUB */
+    case "payments":
+      if (!selectedShop()) return;
+
+      navigateToPage("lainnya");
+      showSettingsPanel("tagihan-kopihub");
+      break;
+
+    case "cashiers":
+      if (!selectedShop()) return;
+
+      navigateToPage("lainnya");
+      showSettingsPanel("manajemen-kasir");
+      break;
+
+    case "settings":
+      navigateToPage("lainnya");
+      showSettingsPanel("settings-home-panel");
+      break;
+
+    /* FITUR YANG BELUM TERSEDIA */
+    case "shop-location":
+      navigateToPage("lainnya");
+      showSettingsPanel("settings-home-panel");
+
+      showStatus(
+        "Pengaturan Lokasi Kedai belum tersedia.",
+        true
+      );
+      break;
+
+    case "account-security":
+    case "change-password":
+      navigateToPage("lainnya");
+      showSettingsPanel("pengaturan-akun");
+
+      showStatus(
+        "Pengaturan keamanan dan ubah kata sandi belum tersedia pada dashboard ini.",
+        true
+      );
+      break;
+  }
+});
+
+/* =========================================
+   SINKRONISASI KEMBALI GLOBAL — OWNER
+========================================= */
+
+document.addEventListener("kopihub:back", event => {
+  const detail = event.detail || {};
+
+  if (detail.role !== "owner") return;
+
+  /* KEMBALI KE PANEL SEBELUMNYA */
+  if (detail.level === "panel") {
+
+    switch (detail.group) {
+
+      case "owner-menu":
+        if (menuPanelHistory.length > 0) {
+          menuPanelHistory.pop();
+        }
+
+        showMenuPanel(
+          detail.panel,
+          true,
+          true
+        );
+        break;
+
+      case "owner-transactions":
+        if (transactionPanelHistory.length > 0) {
+          transactionPanelHistory.pop();
+        }
+
+        showTransactionPanel(
+          detail.panel,
+          true,
+          true
+        );
+        break;
+
+      case "owner-reports":
+        if (reportPanelHistory.length > 0) {
+          reportPanelHistory.pop();
+        }
+
+        showReportPanel(
+          detail.panel,
+          true,
+          true
+        );
+        break;
+
+      case "owner-settings":
+        if (settingsPanelHistory.length > 0) {
+          settingsPanelHistory.pop();
+        }
+
+        showSettingsPanel(
+          detail.panel,
+          true,
+          true
+        );
+        break;
+    }
+
+    updateGlobalBackButton();
+    return;
+  }
+
+  /* KEMBALI KE HALAMAN SEBELUMNYA */
+  if (
+    detail.level === "page" &&
+    detail.page &&
+    pages[detail.page]
+  ) {
+    navigateToPage(
+      detail.page,
+      { fromBack: true }
+    );
+
+    updateGlobalBackButton();
   }
 });
 

@@ -2698,6 +2698,7 @@ a,
   </section>
 
   
+
 <!-- METODE PEMBAYARAN KEDAI -->
 <section class="panel" id="pengaturan-metode-pembayaran" hidden>
 
@@ -2710,41 +2711,142 @@ a,
 
   <div class="payment-method-list">
 
+    <!-- TUNAI -->
     <label class="payment-method-card">
       <span class="payment-method-icon">💵</span>
+
       <span class="payment-method-copy">
         <strong>Tunai</strong>
         <small>Pelanggan membayar secara langsung di kedai.</small>
       </span>
+
       <span class="payment-switch">
-        <input type="checkbox" id="payment-method-cash"
-          aria-label="Aktifkan Tunai">
+        <input
+          type="checkbox"
+          id="payment-method-cash"
+          aria-label="Aktifkan Tunai"
+        >
         <span class="payment-switch-track"></span>
       </span>
     </label>
 
-    <label class="payment-method-card">
-      <span class="payment-method-icon">▦</span>
-      <span class="payment-method-copy">
-        <strong>QRIS</strong>
-        <small>Pelanggan membayar menggunakan QRIS.</small>
-      </span>
-      <span class="payment-switch">
-        <input type="checkbox" id="payment-method-qris"
-          aria-label="Aktifkan QRIS">
-        <span class="payment-switch-track"></span>
-      </span>
-    </label>
+    <!-- KATEGORI QRIS -->
+    <details class="payment-method-group" id="payment-method-qris-group">
 
+      <summary class="payment-method-card">
+        <span class="payment-method-icon">▦</span>
+
+        <span class="payment-method-copy">
+          <strong>QRIS</strong>
+          <small>QRIS Statis dan QRIS Dinamis.</small>
+        </span>
+
+        <span class="payment-method-group-arrow">⌄</span>
+      </summary>
+
+      <div class="payment-method-sublist">
+
+        <!-- QRIS STATIS -->
+        <label class="payment-method-card">
+          <span class="payment-method-icon">📱</span>
+
+          <span class="payment-method-copy">
+            <strong>QRIS Statis</strong>
+            <small>
+              Menggunakan gambar QRIS milik kedai.
+              Pembayaran diverifikasi oleh Kasir.
+            </small>
+          </span>
+
+          <span class="payment-switch">
+            <input
+              type="checkbox"
+              id="payment-method-qris-static"
+              aria-label="Aktifkan QRIS Statis"
+            >
+            <span class="payment-switch-track"></span>
+          </span>
+        </label>
+
+        <!-- QRIS DINAMIS -->
+        <label class="payment-method-card">
+          <span class="payment-method-icon">⚡</span>
+
+          <span class="payment-method-copy">
+            <strong>QRIS Dinamis</strong>
+            <small>
+              QR unik untuk setiap pesanan.
+              Pembayaran diverifikasi otomatis oleh provider.
+            </small>
+            <small
+              id="qris-dynamic-provider-status"
+              class="muted"
+            >
+              Memerlukan koneksi provider aktif dan disetujui.
+            </small>
+          </span>
+
+          <span class="payment-switch">
+            <input
+              type="checkbox"
+              id="payment-method-qris-dynamic"
+              aria-label="Aktifkan QRIS Dinamis"
+              disabled
+            >
+            <span class="payment-switch-track"></span>
+          </span>
+        </label>
+
+      </div>
+    </details>
+
+    <!-- TRANSFER BANK MANUAL -->
     <label class="payment-method-card">
       <span class="payment-method-icon">🏦</span>
+
       <span class="payment-method-copy">
-        <strong>Transfer Bank</strong>
-        <small>Pelanggan membayar melalui transfer bank.</small>
+        <strong>Transfer Bank Manual</strong>
+        <small>
+          Pelanggan membayar ke rekening kedai.
+          Pembayaran diverifikasi oleh Kasir.
+        </small>
       </span>
+
       <span class="payment-switch">
-        <input type="checkbox" id="payment-method-transfer"
-          aria-label="Aktifkan Transfer Bank">
+        <input
+          type="checkbox"
+          id="payment-method-bank-transfer"
+          aria-label="Aktifkan Transfer Bank Manual"
+        >
+        <span class="payment-switch-track"></span>
+      </span>
+    </label>
+
+    <!-- VIRTUAL ACCOUNT -->
+    <label class="payment-method-card">
+      <span class="payment-method-icon">🏧</span>
+
+      <span class="payment-method-copy">
+        <strong>Virtual Account</strong>
+        <small>
+          Nomor VA unik untuk setiap pesanan.
+          Pembayaran diverifikasi otomatis oleh provider.
+        </small>
+        <small
+          id="virtual-account-provider-status"
+          class="muted"
+        >
+          Memerlukan koneksi provider aktif dan disetujui.
+        </small>
+      </span>
+
+      <span class="payment-switch">
+        <input
+          type="checkbox"
+          id="payment-method-virtual-account"
+          aria-label="Aktifkan Virtual Account"
+          disabled
+        >
         <span class="payment-switch-track"></span>
       </span>
     </label>
@@ -4479,19 +4581,177 @@ function selectedShop() {
   ) || null;
 }
 
+
 /* =========================================
    PENGATURAN METODE PEMBAYARAN KOPIHUB
+   V2 - LIMA METODE PEMBAYARAN
 ========================================= */
 
 let paymentMethodsLoadedShopId = null;
+
+let paymentMethodProviderAvailability = {
+  qris_dynamic: false,
+  virtual_account: false
+};
 
 /* AMBIL INPUT METODE PEMBAYARAN */
 function getPaymentMethodControls() {
   return {
     cash: $("payment-method-cash"),
-    qris: $("payment-method-qris"),
-    bankTransfer: $("payment-method-transfer")
+    qrisStatic: $("payment-method-qris-static"),
+    qrisDynamic: $("payment-method-qris-dynamic"),
+    bankTransfer: $("payment-method-bank-transfer"),
+    virtualAccount: $("payment-method-virtual-account")
   };
+}
+
+/* PERIKSA KETERSEDIAAN PROVIDER PER KEDAI */
+async function loadOwnerProviderMethodAvailability(shopId) {
+  const unavailable = {
+    qris_dynamic: false,
+    virtual_account: false
+  };
+
+  try {
+    const { data: routes, error: routeError } = await client
+      .from("kh_shop_payment_method_provider_routes")
+      .select("method_code,connection_id")
+      .eq("shop_id", shopId);
+
+    if (routeError) throw routeError;
+
+    const routeRows = routes || [];
+
+    if (!routeRows.length) return unavailable;
+
+    const connectionIds = [
+      ...new Set(routeRows.map(row => row.connection_id))
+    ];
+
+    const { data: connections, error: connectionError } =
+      await client
+        .from("kh_shop_payment_provider_connections")
+        .select("id,provider_id,connection_status")
+        .eq("shop_id", shopId)
+        .in("id", connectionIds);
+
+    if (connectionError) throw connectionError;
+
+    const connectionRows = connections || [];
+
+    const activeConnections = connectionRows.filter(
+      row => row.connection_status === "active"
+    );
+
+    if (!activeConnections.length) return unavailable;
+
+    const providerIds = [
+      ...new Set(activeConnections.map(row => row.provider_id))
+    ];
+
+    const { data: providers, error: providerError } =
+      await client
+        .from("kh_payment_providers")
+        .select("id,provider_status")
+        .in("id", providerIds);
+
+    if (providerError) throw providerError;
+
+    const activeProviders = (providers || []).filter(
+      row => row.provider_status === "active"
+    );
+
+    if (!activeProviders.length) return unavailable;
+
+    const activeProviderIds = activeProviders.map(
+      row => row.id
+    );
+
+    const { data: providerMethods, error: methodError } =
+      await client
+        .from("kh_payment_provider_methods")
+        .select("provider_id,method_code,is_enabled")
+        .in("provider_id", activeProviderIds);
+
+    if (methodError) throw methodError;
+
+    const enabledRoutes = routeRows.filter(route => {
+      const connection = activeConnections.find(
+        row => row.id === route.connection_id
+      );
+
+      if (!connection) return false;
+
+      const provider = activeProviders.find(
+        row => row.id === connection.provider_id
+      );
+
+      if (!provider) return false;
+
+      return (providerMethods || []).some(method =>
+        method.provider_id === provider.id &&
+        method.method_code === route.method_code &&
+        method.is_enabled === true
+      );
+    });
+
+    return {
+      qris_dynamic: enabledRoutes.some(
+        row => row.method_code === "qris_dynamic"
+      ),
+      virtual_account: enabledRoutes.some(
+        row => row.method_code === "virtual_account"
+      )
+    };
+
+  } catch (error) {
+    console.error(
+      "Gagal memeriksa koneksi provider:",
+      error
+    );
+
+    return unavailable;
+  }
+}
+
+/* ATUR STATUS SWITCH PROVIDER */
+function updateProviderMethodControls() {
+  const controls = getPaymentMethodControls();
+
+  const dynamicStatus = $("qris-dynamic-provider-status");
+  const vaStatus = $("virtual-account-provider-status");
+
+  const dynamicAvailable =
+    paymentMethodProviderAvailability.qris_dynamic;
+
+  const vaAvailable =
+    paymentMethodProviderAvailability.virtual_account;
+
+  if (controls.qrisDynamic) {
+    controls.qrisDynamic.disabled =
+      !dynamicAvailable && !controls.qrisDynamic.checked;
+  }
+
+  if (controls.virtualAccount) {
+    controls.virtualAccount.disabled =
+      !vaAvailable && !controls.virtualAccount.checked;
+  }
+
+  if (dynamicStatus) {
+    dynamicStatus.textContent = dynamicAvailable
+      ? "Provider QRIS Dinamis aktif dan tersedia."
+      : controls.qrisDynamic?.checked
+        ? "Koneksi provider tidak aktif. Nonaktifkan metode ini sebelum menyimpan."
+        : "Belum tersedia. Memerlukan koneksi provider aktif dan disetujui.";
+  }
+
+  if (vaStatus) {
+    vaStatus.textContent = vaAvailable
+      ? "Provider Virtual Account aktif dan tersedia."
+      : controls.virtualAccount?.checked
+        ? "Koneksi provider tidak aktif. Nonaktifkan metode ini sebelum menyimpan."
+        : "Belum tersedia. Memerlukan koneksi provider aktif dan disetujui.";
+  }
 }
 
 /* MUAT METODE PEMBAYARAN */
@@ -4503,11 +4763,18 @@ async function loadOwnerPaymentMethods() {
 
   const inputs = [
     controls.cash,
-    controls.qris,
-    controls.bankTransfer
+    controls.qrisStatic,
+    controls.qrisDynamic,
+    controls.bankTransfer,
+    controls.virtualAccount
   ];
 
   paymentMethodsLoadedShopId = null;
+
+  paymentMethodProviderAvailability = {
+    qris_dynamic: false,
+    virtual_account: false
+  };
 
   inputs.forEach(input => {
     if (input) input.disabled = true;
@@ -4537,7 +4804,9 @@ async function loadOwnerPaymentMethods() {
     const methods = {
       cash: null,
       qris: null,
-      bank_transfer: null
+      qris_dynamic: false,
+      bank_transfer: null,
+      virtual_account: false
     };
 
     (data || []).forEach(row => {
@@ -4558,7 +4827,7 @@ async function loadOwnerPaymentMethods() {
       methods.bank_transfer === null
     ) {
       throw new Error(
-        "Data metode pembayaran belum lengkap."
+        "Data metode pembayaran lama belum lengkap."
       );
     }
 
@@ -4567,12 +4836,27 @@ async function loadOwnerPaymentMethods() {
     }
 
     controls.cash.checked = methods.cash;
-    controls.qris.checked = methods.qris;
+    controls.qrisStatic.checked = methods.qris;
+    controls.qrisDynamic.checked = methods.qris_dynamic;
     controls.bankTransfer.checked = methods.bank_transfer;
+    controls.virtualAccount.checked = methods.virtual_account;
+
+    paymentMethodProviderAvailability =
+      await loadOwnerProviderMethodAvailability(shop.id);
+
+    if (String(selectedShop()?.id) !== String(shop.id)) {
+      return;
+    }
 
     paymentMethodsLoadedShopId = String(shop.id);
 
-    inputs.forEach(input => {
+    updateProviderMethodControls();
+
+    [
+      controls.cash,
+      controls.qrisStatic,
+      controls.bankTransfer
+    ].forEach(input => {
       if (input) input.disabled = false;
     });
 
@@ -4600,15 +4884,52 @@ async function loadOwnerPaymentMethods() {
 /* CEGAH SEMUA METODE DINONAKTIFKAN */
 function validatePaymentMethods(event) {
   const controls = getPaymentMethodControls();
+  const input = event.target;
+
+  if (
+    input === controls.qrisDynamic &&
+    input.checked &&
+    !paymentMethodProviderAvailability.qris_dynamic
+  ) {
+    input.checked = false;
+
+    const message = $("payment-methods-message");
+
+    if (message) {
+      message.textContent =
+        "QRIS Dinamis memerlukan koneksi provider aktif dan disetujui.";
+    }
+
+    return;
+  }
+
+  if (
+    input === controls.virtualAccount &&
+    input.checked &&
+    !paymentMethodProviderAvailability.virtual_account
+  ) {
+    input.checked = false;
+
+    const message = $("payment-methods-message");
+
+    if (message) {
+      message.textContent =
+        "Virtual Account memerlukan koneksi provider aktif dan disetujui.";
+    }
+
+    return;
+  }
 
   const activeCount = [
     controls.cash,
-    controls.qris,
-    controls.bankTransfer
+    controls.qrisStatic,
+    controls.qrisDynamic,
+    controls.bankTransfer,
+    controls.virtualAccount
   ].filter(input => input && input.checked).length;
 
   if (activeCount === 0) {
-    event.target.checked = true;
+    input.checked = true;
 
     const message = $("payment-methods-message");
 
@@ -4625,8 +4946,10 @@ function setupPaymentMethodListeners() {
 
   [
     controls.cash,
-    controls.qris,
-    controls.bankTransfer
+    controls.qrisStatic,
+    controls.qrisDynamic,
+    controls.bankTransfer,
+    controls.virtualAccount
   ].forEach(input => {
     if (
       input &&
@@ -4642,7 +4965,7 @@ function setupPaymentMethodListeners() {
   });
 }
 
-/* SIMPAN METODE PEMBAYARAN */
+/* SIMPAN METODE PEMBAYARAN V2 */
 async function saveOwnerPaymentMethods() {
   const shop = selectedShop();
   const message = $("payment-methods-message");
@@ -4667,18 +4990,43 @@ async function saveOwnerPaymentMethods() {
   }
 
   const cashEnabled = controls.cash.checked;
-  const qrisEnabled = controls.qris.checked;
-  const bankTransferEnabled =
-    controls.bankTransfer.checked;
+  const qrisEnabled = controls.qrisStatic.checked;
+  const qrisDynamicEnabled = controls.qrisDynamic.checked;
+  const bankTransferEnabled = controls.bankTransfer.checked;
+  const virtualAccountEnabled = controls.virtualAccount.checked;
 
   if (
     !cashEnabled &&
     !qrisEnabled &&
-    !bankTransferEnabled
+    !qrisDynamicEnabled &&
+    !bankTransferEnabled &&
+    !virtualAccountEnabled
   ) {
     if (message) {
       message.textContent =
         "Minimal satu metode pembayaran harus aktif.";
+    }
+    return;
+  }
+
+  if (
+    qrisDynamicEnabled &&
+    !paymentMethodProviderAvailability.qris_dynamic
+  ) {
+    if (message) {
+      message.textContent =
+        "QRIS Dinamis memerlukan koneksi provider aktif dan disetujui.";
+    }
+    return;
+  }
+
+  if (
+    virtualAccountEnabled &&
+    !paymentMethodProviderAvailability.virtual_account
+  ) {
+    if (message) {
+      message.textContent =
+        "Virtual Account memerlukan koneksi provider aktif dan disetujui.";
     }
     return;
   }
@@ -4692,12 +5040,14 @@ async function saveOwnerPaymentMethods() {
 
   try {
     const { data, error } = await client.rpc(
-      "kh_owner_update_shop_payment_methods",
+      "kh_owner_update_shop_payment_methods_v2",
       {
         p_shop_id: shop.id,
         p_cash_enabled: cashEnabled,
         p_qris_enabled: qrisEnabled,
-        p_bank_transfer_enabled: bankTransferEnabled
+        p_qris_dynamic_enabled: qrisDynamicEnabled,
+        p_bank_transfer_enabled: bankTransferEnabled,
+        p_virtual_account_enabled: virtualAccountEnabled
       }
     );
 
@@ -4712,7 +5062,7 @@ async function saveOwnerPaymentMethods() {
 
     if (message) {
       message.textContent =
-        "Metode pembayaran berhasil disimpan.";
+        "Lima metode pembayaran berhasil disimpan.";
     }
 
   } catch (error) {

@@ -3562,6 +3562,7 @@ function updateGlobalBackButton() {
 }
 
 
+
 /* =========================================
    PINDAH HALAMAN UTAMA
 ========================================= */
@@ -3598,6 +3599,15 @@ function navigateToPage(pageName, options = {}) {
     }
   }
 
+  /* TAMPILKAN HALAMAN TUJUAN */
+  Object.entries(pages).forEach(([name, element]) => {
+    if (element) {
+      element.hidden = name !== pageName;
+    }
+  });
+
+  currentPage = pageName;
+
   /* MASUK KELOLA MENU */
   if (
     pageName === "menu" &&
@@ -3619,15 +3629,6 @@ function navigateToPage(pageName, options = {}) {
       true
     );
   }
-
-  /* TAMPILKAN HALAMAN TUJUAN */
-  Object.entries(pages).forEach(([name, element]) => {
-    if (element) {
-      element.hidden = name !== pageName;
-    }
-  });
-
-  currentPage = pageName;
 
   /* MASUK TRANSAKSI */
   if (
@@ -3735,54 +3736,105 @@ function goBackPage() {
   }
 
   /* PRIORITAS 2: PANEL TRANSAKSI */
-  if (
-    currentPage === "transaksi" &&
-    transactionPanelHistory.length > 0
-  ) {
-    const previousPanel = transactionPanelHistory.pop();
+  if (currentPage === "transaksi") {
+    let previousPanel = null;
 
-    showTransactionPanel(
-      previousPanel,
-      true,
-      true
-    );
+    if (
+      nav &&
+      nav.canGoBackPanel(
+        "owner",
+        "owner-transactions"
+      )
+    ) {
+      previousPanel = nav.backPanel(
+        "owner",
+        "owner-transactions"
+      );
+    } else if (
+      !nav &&
+      transactionPanelHistory.length > 0
+    ) {
+      previousPanel = transactionPanelHistory.pop();
+    }
 
-    updateGlobalBackButton();
-    return;
+    if (previousPanel) {
+      showTransactionPanel(
+        previousPanel,
+        true,
+        true
+      );
+
+      updateGlobalBackButton();
+      return;
+    }
   }
 
   /* PRIORITAS 3: PANEL KELOLA MENU */
-  if (
-    currentPage === "menu" &&
-    menuPanelHistory.length > 0
-  ) {
-    const previousPanel = menuPanelHistory.pop();
+  if (currentPage === "menu") {
+    let previousPanel = null;
 
-    showMenuPanel(
-      previousPanel,
-      false,
-      true
-    );
+    if (
+      nav &&
+      nav.canGoBackPanel(
+        "owner",
+        "owner-menu"
+      )
+    ) {
+      previousPanel = nav.backPanel(
+        "owner",
+        "owner-menu"
+      );
+    } else if (
+      !nav &&
+      menuPanelHistory.length > 0
+    ) {
+      previousPanel = menuPanelHistory.pop();
+    }
 
-    updateGlobalBackButton();
-    return;
+    if (previousPanel) {
+      showMenuPanel(
+        previousPanel,
+        false,
+        true
+      );
+
+      updateGlobalBackButton();
+      return;
+    }
   }
 
   /* PRIORITAS 4: PANEL LAPORAN */
-  if (
-    currentPage === "laporan" &&
-    reportPanelHistory.length > 0
-  ) {
-    const previousPanel = reportPanelHistory.pop();
+  if (currentPage === "laporan") {
+    let previousPanel = null;
 
-    showReportPanel(
-      previousPanel,
-      true,
-      true
-    );
+    if (
+      nav &&
+      nav.canGoBackPanel(
+        "owner",
+        "owner-reports"
+      )
+    ) {
+      previousPanel = nav.backPanel(
+        "owner",
+        "owner-reports"
+      );
+    } else if (
+      !nav &&
+      reportPanelHistory.length > 0
+    ) {
+      previousPanel = reportPanelHistory.pop();
+    }
 
-    updateGlobalBackButton();
-    return;
+    if (previousPanel) {
+      showReportPanel(
+        previousPanel,
+        true,
+        true
+      );
+
+      updateGlobalBackButton();
+      return;
+    }
   }
 
   /* PRIORITAS 5: PANEL PENGATURAN */
@@ -3791,7 +3843,10 @@ function goBackPage() {
 
     if (
       nav &&
-      nav.canGoBackPanel("owner", "owner-settings")
+      nav.canGoBackPanel(
+        "owner",
+        "owner-settings"
+      )
     ) {
       previousPanel = nav.backPanel(
         "owner",
@@ -3825,7 +3880,10 @@ function goBackPage() {
     previousPage = pageHistory.pop();
   }
 
-  if (!previousPage || !pages[previousPage]) {
+  if (
+    !previousPage ||
+    !pages[previousPage]
+  ) {
     updateGlobalBackButton();
     return;
   }
@@ -3851,6 +3909,7 @@ function goBackPage() {
 
 /* =====================================================
    NAVIGASI PANEL TRANSAKSI OWNER
+   GLOBAL NAVIGATION v1.2.0
 ===================================================== */
 
 function showTransactionPanel(
@@ -3874,10 +3933,42 @@ function showTransactionPanel(
     return;
   }
 
-  const previousPanel =
-    currentTransactionPanel || "transaction-home-panel";
+  const nav = window.KopiHubNavigation;
 
-  if (!fromBack && panelId !== previousPanel) {
+  const previousPanel =
+    currentTransactionPanel ||
+    "transaction-home-panel";
+
+  /* SINKRONISASI RIWAYAT GLOBAL */
+  if (nav) {
+    const state = nav.getState("owner");
+
+    const panelState =
+      state?.panels?.["owner-transactions"];
+
+    if (
+      !panelState ||
+      !panelState.currentPanel
+    ) {
+      nav.replacePanel(
+        "owner",
+        "owner-transactions",
+        panelId
+      );
+    } else if (
+      !fromBack &&
+      panelId !== previousPanel
+    ) {
+      nav.navigatePanel(
+        "owner",
+        "owner-transactions",
+        panelId
+      );
+    }
+  } else if (
+    !fromBack &&
+    panelId !== previousPanel
+  ) {
     transactionPanelHistory.push(previousPanel);
   }
 
@@ -3891,7 +3982,8 @@ function showTransactionPanel(
     }
   });
 
-  const isHome = panelId === "transaction-home-panel";
+  const isHome =
+    panelId === "transaction-home-panel";
 
   if ($("transaction-page-heading")) {
     $("transaction-page-heading").hidden = !isHome;
@@ -3916,7 +4008,9 @@ function showTransactionPanel(
 $("open-transaction-summary")?.addEventListener(
   "click",
   () => {
-    showTransactionPanel("transaction-summary-panel");
+    showTransactionPanel(
+      "transaction-summary-panel"
+    );
   }
 );
 
@@ -3925,7 +4019,10 @@ $("open-transaction-summary")?.addEventListener(
 $("open-transaction-history")?.addEventListener(
   "click",
   () => {
-    showTransactionPanel("transaction-history-panel");
+    showTransactionPanel(
+      "transaction-history-panel"
+    );
+
     renderOwnerOrderList();
   }
 );
@@ -3935,7 +4032,9 @@ $("open-transaction-history")?.addEventListener(
 $("open-transaction-cashier")?.addEventListener(
   "click",
   () => {
-    showTransactionPanel("transaction-cashier-panel");
+    showTransactionPanel(
+      "transaction-cashier-panel"
+    );
   }
 );
 
@@ -3968,16 +4067,20 @@ document.querySelectorAll("[data-page]").forEach(button => {
    TOMBOL PROFIL HEADER
 ========================================= */
 
-$("header-profile-button")?.addEventListener("click", () => {
-  if (!selectedShop()) return;
+$("header-profile-button")?.addEventListener(
+  "click",
+  () => {
+    if (!selectedShop()) return;
 
-  if (currentPage !== "lainnya") {
-    navigateToPage("lainnya");
+    if (currentPage !== "lainnya") {
+      navigateToPage("lainnya");
+    }
+
+    showSettingsPanel("profil-kedai");
+
+    showIdentityTab("profile");
   }
-
-  showSettingsPanel("profil-kedai");
-  showIdentityTab("profile");
-});
+);
 
 
 /* =========================================
@@ -3992,6 +4095,7 @@ $("header-profile-button")?.addEventListener("click", () => {
 
 /* =========================================
    NAVIGASI PANEL LAPORAN PENJUALAN
+   GLOBAL NAVIGATION v1.2.0
 ========================================= */
 
 function showReportPanel(
@@ -4007,20 +4111,56 @@ function showReportPanel(
   ];
 
   if (!validPanels.includes(panelId)) {
-    console.warn("Panel laporan tidak ditemukan:", panelId);
+    console.warn(
+      "Panel laporan tidak ditemukan:",
+      panelId
+    );
     return;
   }
 
-  const previousPanel =
-    currentReportPanel || "report-summary-panel";
+  const nav = window.KopiHubNavigation;
 
-  if (!fromBack && panelId !== previousPanel) {
+  const previousPanel =
+    currentReportPanel ||
+    "report-summary-panel";
+
+  /* SINKRONISASI RIWAYAT GLOBAL */
+  if (nav) {
+    const state = nav.getState("owner");
+
+    const panelState =
+      state?.panels?.["owner-reports"];
+
+    if (
+      !panelState ||
+      !panelState.currentPanel
+    ) {
+      nav.replacePanel(
+        "owner",
+        "owner-reports",
+        panelId
+      );
+    } else if (
+      !fromBack &&
+      panelId !== previousPanel
+    ) {
+      nav.navigatePanel(
+        "owner",
+        "owner-reports",
+        panelId
+      );
+    }
+  } else if (
+    !fromBack &&
+    panelId !== previousPanel
+  ) {
     reportPanelHistory.push(previousPanel);
   }
 
   currentReportPanel = panelId;
 
-  const isHome = panelId === "report-summary-panel";
+  const isHome =
+    panelId === "report-summary-panel";
 
   const summaryPanel = $("report-summary-panel");
   const homePanel = $("report-home-panel");
@@ -4066,17 +4206,26 @@ function showReportPanel(
 
 /* TOMBOL PILIHAN LAPORAN */
 
-$("open-report-products")?.addEventListener("click", () => {
-  showReportPanel("report-products-panel");
-});
+$("open-report-products")?.addEventListener(
+  "click",
+  () => {
+    showReportPanel("report-products-panel");
+  }
+);
 
-$("open-report-payments")?.addEventListener("click", () => {
-  showReportPanel("report-payments-panel");
-});
+$("open-report-payments")?.addEventListener(
+  "click",
+  () => {
+    showReportPanel("report-payments-panel");
+  }
+);
 
-$("open-report-download")?.addEventListener("click", () => {
-  showReportPanel("report-download-panel");
-});
+$("open-report-download")?.addEventListener(
+  "click",
+  () => {
+    showReportPanel("report-download-panel");
+  }
+);
 
 
 /* =========================================
@@ -4112,7 +4261,8 @@ function showSettingsPanel(
   const nav = window.KopiHubNavigation;
 
   const previousPanel =
-    currentSettingsPanel || "settings-home-panel";
+    currentSettingsPanel ||
+    "settings-home-panel";
 
   /* SINKRONISASI RIWAYAT PANEL GLOBAL */
   if (nav) {
@@ -4125,8 +4275,6 @@ function showSettingsPanel(
       !panelState ||
       !panelState.currentPanel
     ) {
-      nav.init("owner", currentPage || "home");
-
       nav.replacePanel(
         "owner",
         "owner-settings",
@@ -4142,14 +4290,11 @@ function showSettingsPanel(
         panelId
       );
     }
-  } else {
-    /* FALLBACK RIWAYAT PANEL LOKAL */
-    if (
-      !fromBack &&
-      panelId !== previousPanel
-    ) {
-      settingsPanelHistory.push(previousPanel);
-    }
+  } else if (
+    !fromBack &&
+    panelId !== previousPanel
+  ) {
+    settingsPanelHistory.push(previousPanel);
   }
 
   currentSettingsPanel = panelId;
@@ -4224,7 +4369,6 @@ function showSettingsPanel(
     });
   }
 }
-
 
 /* =========================================
    TAB IDENTITAS KEDAI

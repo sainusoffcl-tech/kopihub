@@ -4077,7 +4077,6 @@ function showSettingsPanel(
   fromBack = false,
   skipScroll = false
 ) {
-  
   const panels = [
     "settings-home-panel",
     "profil-kedai",
@@ -4090,7 +4089,6 @@ function showSettingsPanel(
     "pengaturan-akun"
   ];
 
-
   if (!panels.includes(panelId)) {
     console.warn(
       "Panel pengaturan tidak ditemukan:",
@@ -4100,12 +4098,14 @@ function showSettingsPanel(
   }
 
   const nav = window.KopiHubNavigation;
+
   const previousPanel =
     currentSettingsPanel || "settings-home-panel";
 
   /* SINKRONISASI RIWAYAT PANEL GLOBAL */
   if (nav) {
     const state = nav.getState("owner");
+
     const panelState =
       state?.panels?.["owner-settings"];
 
@@ -4128,7 +4128,7 @@ function showSettingsPanel(
         "owner-settings",
         panelId
       );
-    } else {
+    } else if (panelId !== previousPanel) {
       nav.navigatePanel(
         "owner",
         "owner-settings",
@@ -4137,7 +4137,7 @@ function showSettingsPanel(
     }
   }
 
-  /* FALLBACK RIWAYAT LOKAL */
+  /* FALLBACK RIWAYAT PANEL LOKAL */
   if (!nav) {
     if (
       !fromBack &&
@@ -4152,12 +4152,8 @@ function showSettingsPanel(
   }
 
   currentSettingsPanel = panelId;
-console.log("Panel tujuan:", panelId);
-console.log("Elemen panel:", $("pengaturan-akun"));
-console.log("Elemen tombol:", $("open-settings-account"));
-console.log("Status hidden sebelum:", $("pengaturan-akun")?.hidden);
-  
-   /* TAMPILKAN PANEL */
+
+  /* TAMPILKAN PANEL TUJUAN */
   panels.forEach(id => {
     const element = $(id);
 
@@ -4165,7 +4161,7 @@ console.log("Status hidden sebelum:", $("pengaturan-akun")?.hidden);
       element.hidden = id !== panelId;
     }
   });
-console.log("Status hidden sesudah:", $("pengaturan-akun")?.hidden);
+
   /* JUDUL DAN DESKRIPSI HALAMAN */
   const isHome =
     panelId === "settings-home-panel";
@@ -4178,9 +4174,11 @@ console.log("Status hidden sesudah:", $("pengaturan-akun")?.hidden);
     $("settings-page-description").hidden = !isHome;
   }
 
+  /* =====================================
+     MUAT DATA PANEL
+  ===================================== */
 
-  /* MUAT DATA PANEL */
-
+  /* MANAJEMEN KASIR */
   if (
     panelId === "manajemen-kasir" &&
     selectedShop()
@@ -4188,37 +4186,42 @@ console.log("Status hidden sesudah:", $("pengaturan-akun")?.hidden);
     loadCashierStaff();
   }
 
+  /* JAM OPERASIONAL */
   if (
     panelId === "pengaturan-jam-operasional" &&
     selectedShop()
   ) {
     loadOperatingHours();
-  
-     /* METODE PEMBAYARAN */
-if (
-  panelId === "pengaturan-metode-pembayaran" &&
-  selectedShop()
-) {
-  setupPaymentMethodListeners();
-  setupShopQrisInput();
+  }
 
-  Promise.all([
-    loadOwnerPaymentMethods(),
-    loadOwnerPaymentDetails()
-  ]).catch(error => {
-    console.error(
-      "Gagal memuat pengaturan pembayaran:",
-      error
-    );
-  });
-}
-     /* PENGATURAN AKUN */
+  /* METODE PEMBAYARAN */
+  if (
+    panelId === "pengaturan-metode-pembayaran" &&
+    selectedShop()
+  ) {
+    setupPaymentMethodListeners();
+    setupShopQrisInput();
+
+    Promise.all([
+      loadOwnerPaymentMethods(),
+      loadOwnerPaymentDetails()
+    ]).catch(error => {
+      console.error(
+        "Gagal memuat pengaturan pembayaran:",
+        error
+      );
+    });
+  }
+
+  /* PENGATURAN AKUN */
   if (panelId === "pengaturan-akun") {
     loadOwnerThemeSetting();
   }
 
+  /* PERBARUI TOMBOL KEMBALI DAN JUDUL */
   updateGlobalBackButton();
 
+  /* KEMBALI KE POSISI ATAS */
   if (!skipScroll && appScroll) {
     appScroll.scrollTo({
       top: 0,

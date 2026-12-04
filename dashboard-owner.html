@@ -5393,51 +5393,6 @@ async function saveOwnerPaymentMethods() {
 
 
 /* =========================================
-   VALIDASI SWITCH METODE PEMBAYARAN
-========================================= */
-
-function validatePaymentMethods(event) {
-  const controls = getPaymentMethodControls();
-
-  const activeCount = [
-    controls.cash,
-    controls.qris,
-    controls.bankTransfer
-  ].filter(input => input && input.checked).length;
-
-  if (activeCount === 0) {
-    event.target.checked = true;
-
-    setPaymentMethodsMessage(
-      "Minimal satu metode pembayaran harus tetap aktif."
-    );
-  }
-}
-
-function setupPaymentMethodListeners() {
-  const controls = getPaymentMethodControls();
-
-  [
-    controls.cash,
-    controls.qris,
-    controls.bankTransfer
-  ].forEach(input => {
-    if (
-      input &&
-      input.dataset.paymentListener !== "ready"
-    ) {
-      input.addEventListener(
-        "change",
-        validatePaymentMethods
-      );
-
-      input.dataset.paymentListener = "ready";
-    }
-  });
-}
-
-
-/* =========================================
    PASANG EVENT LISTENER
 ========================================= */
 

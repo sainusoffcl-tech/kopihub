@@ -5550,18 +5550,32 @@ status.innerHTML = `
   });
 }
 
+   
+/* =========================================
+   MUAT JAM OPERASIONAL
+========================================= */
+
 async function loadOperatingHours() {
   const shop = selectedShop();
+
   const message = $("operating-hours-message");
   const timezoneLabel = $("operating-hours-timezone");
   const saveButton = $("save-operating-hours");
 
   if (!shop || !client) {
     if (message) {
-      message.textContent = "Pilih kedai terlebih dahulu.";
+      message.textContent =
+        "Pilih kedai terlebih dahulu.";
     }
+
+    if (saveButton) {
+      saveButton.disabled = true;
+    }
+
     return;
   }
+
+  const shopId = String(shop.id);
 
   if (timezoneLabel) {
     timezoneLabel.textContent =
@@ -5570,10 +5584,13 @@ async function loadOperatingHours() {
   }
 
   if (message) {
-    message.textContent = "Memuat jadwal operasional...";
+    message.textContent =
+      "Memuat jadwal operasional...";
   }
 
-  if (saveButton) saveButton.disabled = true;
+  if (saveButton) {
+    saveButton.disabled = true;
+  }
 
   try {
     const { data, error } = await client
@@ -5586,6 +5603,13 @@ async function loadOperatingHours() {
 
     if (error) throw error;
 
+    /* CEK KEDAI SETELAH PERMINTAAN SELESAI */
+    if (
+      String(selectedShop()?.id || "") !== shopId
+    ) {
+      return;
+    }
+
     renderOperatingHoursRows(data || []);
 
     if (message) {
@@ -5593,111 +5617,29 @@ async function loadOperatingHours() {
         ? "Jadwal operasional berhasil dimuat."
         : "Jadwal belum diatur. Silakan atur jam operasional setiap hari.";
     }
-  } catch (error) {
-    console.error("Gagal memuat jam operasional:", error);
 
-    if (message) {
+  } catch (error) {
+    console.error(
+      "Gagal memuat jam operasional:",
+      error
+    );
+
+    if (
+      String(selectedShop()?.id || "") === shopId &&
+      message
+    ) {
       message.textContent =
         "Gagal memuat jadwal: " +
         (error.message || "Terjadi kesalahan.");
     }
+
   } finally {
     if (saveButton) {
-      saveButton.disabled = !selectedShop();
+      saveButton.disabled =
+        String(selectedShop()?.id || "") !== shopId;
     }
   }
 }
-
-/* SIMPAN JADWAL OPERASIONAL */
-
-$("operating-hours-form")?.addEventListener(
-  "submit",
-  async event => {
-    event.preventDefault();
-
-    const shop = selectedShop();
-    const message = $("operating-hours-message");
-    const saveButton = $("save-operating-hours");
-
-    if (!client || !shop) {
-      message.textContent = "Pilih kedai terlebih dahulu.";
-      return;
-    }
-
-    const rows = [];
-
-    for (const day of operatingDays) {
-      const status = $("operating-status-" + day.day);
-      const open = $("operating-open-" + day.day);
-      const close = $("operating-close-" + day.day);
-
-      if (!status || !open || !close || !status.value) {
-        message.textContent =
-          "Pilih status Buka atau Tutup untuk setiap hari.";
-        return;
-      }
-
-      const isOpen = status.value === "open";
-
-      if (isOpen) {
-        if (!open.value || !close.value) {
-          message.textContent =
-            "Jam buka dan tutup wajib diisi untuk " +
-            day.name + ".";
-          return;
-        }
-
-        if (close.value <= open.value) {
-          message.textContent =
-            "Jam tutup harus lebih besar daripada jam buka pada " +
-            day.name + ".";
-          return;
-        }
-      }
-
-      rows.push({
-        shop_id: shop.id,
-        day_of_week: day.day,
-        is_open: isOpen,
-        open_time: isOpen ? open.value : null,
-        close_time: isOpen ? close.value : null,
-        updated_at: new Date().toISOString()
-      });
-    }
-
-    saveButton.disabled = true;
-    message.textContent = "Menyimpan jam operasional...";
-
-    try {
-      const { error } = await client
-        .from("kh_shop_operating_hours")
-        .upsert(rows, {
-          onConflict: "shop_id,day_of_week"
-        });
-
-      if (error) throw error;
-
-      message.textContent =
-        "Jam operasional berhasil disimpan.";
-
-      await loadOperatingHours();
-
-      message.textContent =
-        "Jam operasional berhasil disimpan.";
-    } catch (error) {
-      console.error(
-        "Gagal menyimpan jam operasional:",
-        error
-      );
-
-      message.textContent =
-        "Gagal menyimpan jadwal: " +
-        (error.message || "Terjadi kesalahan.");
-    } finally {
-      saveButton.disabled = !selectedShop();
-    }
-  }
-);
 
   
 /* =========================================

@@ -5413,9 +5413,9 @@ async function loadShops() {
       error: shopError
     } = await client
       .from("kh_shops")
-      .select(
-        "id,name,slug,is_active,timezone,logo_url,description,preparation_before_payment,tax_percent"
-      )
+    .select(
+  "id,name,slug,is_active,timezone,logo_url,description,preparation_before_payment,allow_payment_before_preparation,allow_payment_after_preparation,tax_percent"
+)
       .eq("id", shopId)
       .maybeSingle();
 

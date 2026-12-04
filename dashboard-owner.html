@@ -4334,11 +4334,12 @@ async function loadOwnerAccountSettings() {
       user.user_metadata?.name ||
       "";
 
-    const { data: profile, error: profileError } = await client
-      .from("kh_profiles")
-      .select("full_name")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: profile, error: profileError } =
+      await client
+        .from("kh_profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
 
     if (profileError) throw profileError;
 
@@ -4366,141 +4367,320 @@ async function loadOwnerAccountSettings() {
   } catch (error) {
     if (message) {
       message.textContent =
-        "Gagal memuat informasi akun: " + error.message;
+        "Gagal memuat informasi akun: " +
+        error.message;
     }
   }
 }
 
 
-/* BUKA PENGATURAN AKUN */
+/* =========================================
+   BUKA PENGATURAN AKUN
+========================================= */
 
-$("open-settings-account")?.addEventListener("click", async () => {
-  if (currentPage !== "lainnya") {
-    navigateToPage("lainnya");
+$("open-settings-account")?.addEventListener(
+  "click",
+  async () => {
+    if (currentPage !== "lainnya") {
+      navigateToPage("lainnya");
+    }
+
+    showSettingsPanel("pengaturan-akun");
+
+    await loadOwnerAccountSettings();
   }
-
-  showSettingsPanel("pengaturan-akun");
-
-  await loadOwnerAccountSettings();
-});
+);
 
 
 /* =========================================
    UBAH EMAIL LOGIN
 ========================================= */
 
-$("owner-email-form")?.addEventListener("submit", async event => {
-  event.preventDefault();
+$("owner-email-form")?.addEventListener(
+  "submit",
+  async event => {
+    event.preventDefault();
 
-  const button = $("save-owner-email");
-  const message = $("owner-email-message");
+    const button = $("save-owner-email");
+    const message = $("owner-email-message");
+    const newEmailInput = $("owner-new-email");
 
-  const newEmail =
-    $("owner-new-email").value.trim().toLowerCase();
+    const newEmail =
+      newEmailInput?.value.trim().toLowerCase() || "";
 
-  if (!client || !newEmail) return;
+    if (!client || !newEmail) {
+      if (message) {
+        message.textContent =
+          "Masukkan alamat email baru terlebih dahulu.";
+      }
+      return;
+    }
 
-  button.disabled = true;
-  message.textContent = "Memproses perubahan email...";
+    button.disabled = true;
 
-  try {
-    const { data, error } = await client.auth.updateUser({
-      email: newEmail
-    });
+    if (message) {
+      message.textContent =
+        "Memproses perubahan email...";
+    }
 
-    if (error) throw error;
+    try {
+      const { data: userData, error: userError } =
+        await client.auth.getUser();
 
-    message.textContent =
-      "Permintaan perubahan email berhasil. " +
-      "Silakan periksa email untuk menyelesaikan konfirmasi.";
+      if (userError) throw userError;
 
-    $("owner-new-email").value = "";
+      const user = userData.user;
 
-  } catch (error) {
-    message.textContent =
-      "Gagal mengubah email: " + error.message;
-  } finally {
-    button.disabled = false;
+      if (!user) {
+        throw new Error("Sesi akun tidak ditemukan.");
+      }
+
+      if (
+        newEmail.toLowerCase() ===
+        (user.email || "").toLowerCase()
+      ) {
+        throw new Error(
+          "Email baru tidak boleh sama dengan email saat ini."
+        );
+      }
+
+      const { error } = await client.auth.updateUser({
+        email: newEmail
+      });
+
+      if (error) throw error;
+
+      if (message) {
+        message.textContent =
+          "Permintaan perubahan email berhasil dikirim. " +
+          "Silakan periksa email untuk menyelesaikan konfirmasi.";
+      }
+
+      if (newEmailInput) {
+        newEmailInput.value = "";
+      }
+
+    } catch (error) {
+      if (message) {
+        message.textContent =
+          "Gagal mengubah email: " + error.message;
+      }
+    } finally {
+      button.disabled = false;
+    }
   }
-});
+);
 
 
 /* =========================================
-   UBAH KATA SANDI
+   VERIFIKASI KATA SANDI OWNER
+   MENGGUNAKAN KLIEN SEMENTARA
+
+   Tidak mengganti sesi utama Owner.
 ========================================= */
 
-$("owner-password-form")?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const button = $("save-owner-password");
-  const message = $("owner-password-message");
-
-  const currentPassword =
-    $("owner-password-current").value;
-
-  const newPassword =
-    $("owner-password-new").value;
-
-  const confirmPassword =
-    $("owner-password-confirm").value;
-
-  if (!client) return;
-
-  if (newPassword.length < 8) {
-    message.textContent =
-      "Kata sandi baru minimal 8 karakter.";
-    return;
+async function verifyOwnerCurrentPassword(
+  email,
+  currentPassword
+) {
+  if (
+    !window.supabase ||
+    typeof window.supabase.createClient !== "function"
+  ) {
+    throw new Error(
+      "Library Supabase tidak tersedia."
+    );
   }
 
-  if (newPassword !== confirmPassword) {
-    message.textContent =
-      "Konfirmasi kata sandi baru tidak cocok.";
-    return;
+  if (
+    typeof SUPABASE_URL === "undefined" ||
+    typeof SUPABASE_PUBLISHABLE_KEY === "undefined"
+  ) {
+    throw new Error(
+      "Konfigurasi Supabase tidak tersedia."
+    );
   }
 
-  button.disabled = true;
-  message.textContent = "Memverifikasi kata sandi...";
+  const verificationClient =
+    window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY,
+      {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+          storageKey: "kopihub-owner-password-verification"
+        }
+      }
+    );
 
   try {
-    const { data, error } = await client.auth.getUser();
-
-    if (error) throw error;
-
-    const user = data.user;
-
-    if (!user?.email) {
-      throw new Error("Email akun tidak ditemukan.");
-    }
-
-    const { error: verifyError } =
-      await client.auth.signInWithPassword({
-        email: user.email,
+    const { data, error } =
+      await verificationClient.auth.signInWithPassword({
+        email,
         password: currentPassword
       });
 
-    if (verifyError) {
-      throw new Error("Kata sandi saat ini tidak benar.");
+    if (error) {
+      throw new Error(
+        "Kata sandi saat ini tidak benar."
+      );
     }
 
-    const { error: updateError } =
-      await client.auth.updateUser({
-        password: newPassword
-      });
+    if (!data?.user) {
+      throw new Error(
+        "Verifikasi akun gagal."
+      );
+    }
 
-    if (updateError) throw updateError;
+    return true;
 
-    $("owner-password-form").reset();
-
-    message.textContent =
-      "Kata sandi berhasil diperbarui.";
-
-  } catch (error) {
-    message.textContent =
-      "Gagal mengubah kata sandi: " + error.message;
   } finally {
-    button.disabled = false;
+    /*
+      Membersihkan sesi sementara saja.
+      Sesi utama Owner tidak disentuh.
+    */
+
+    await verificationClient.auth.signOut({
+      scope: "local"
+    }).catch(() => {});
   }
-});
+}
+
+
+/* =========================================
+   UBAH KATA SANDI OWNER
+========================================= */
+
+$("owner-password-form")?.addEventListener(
+  "submit",
+  async event => {
+    event.preventDefault();
+
+    const form = $("owner-password-form");
+    const button = $("save-owner-password");
+    const message = $("owner-password-message");
+
+    const currentPassword =
+      $("owner-password-current")?.value || "";
+
+    const newPassword =
+      $("owner-password-new")?.value || "";
+
+    const confirmPassword =
+      $("owner-password-confirm")?.value || "";
+
+    if (!client) {
+      if (message) {
+        message.textContent =
+          "Koneksi akun tidak tersedia.";
+      }
+      return;
+    }
+
+    if (!currentPassword) {
+      if (message) {
+        message.textContent =
+          "Masukkan kata sandi saat ini.";
+      }
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      if (message) {
+        message.textContent =
+          "Kata sandi baru minimal 8 karakter.";
+      }
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      if (message) {
+        message.textContent =
+          "Konfirmasi kata sandi baru tidak cocok.";
+      }
+      return;
+    }
+
+    if (currentPassword === newPassword) {
+      if (message) {
+        message.textContent =
+          "Kata sandi baru harus berbeda dari kata sandi saat ini.";
+      }
+      return;
+    }
+
+    button.disabled = true;
+
+    if (message) {
+      message.textContent =
+        "Memverifikasi kata sandi saat ini...";
+    }
+
+    try {
+      /*
+        Ambil identitas Owner dari sesi utama.
+      */
+
+      const { data: userData, error: userError } =
+        await client.auth.getUser();
+
+      if (userError) throw userError;
+
+      const user = userData.user;
+
+      if (!user?.email) {
+        throw new Error(
+          "Email akun Owner tidak ditemukan."
+        );
+      }
+
+      /*
+        Verifikasi menggunakan klien sementara.
+        Sesi utama Owner tetap dipertahankan.
+      */
+
+      await verifyOwnerCurrentPassword(
+        user.email,
+        currentPassword
+      );
+
+      if (message) {
+        message.textContent =
+          "Verifikasi berhasil. Memperbarui kata sandi...";
+      }
+
+      /*
+        Perbarui kata sandi melalui sesi utama Owner.
+      */
+
+      const { error: updateError } =
+        await client.auth.updateUser({
+          password: newPassword
+        });
+
+      if (updateError) throw updateError;
+
+      form.reset();
+
+      if (message) {
+        message.textContent =
+          "Kata sandi berhasil diperbarui.";
+      }
+
+    } catch (error) {
+      if (message) {
+        message.textContent =
+          "Gagal mengubah kata sandi: " +
+          error.message;
+      }
+    } finally {
+      button.disabled = false;
+    }
+  }
+);
+
 
 
 /* =========================================

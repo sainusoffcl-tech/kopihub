@@ -11341,83 +11341,141 @@ document.addEventListener("kopihub:navigate", event => {
 
   const action = detail.action || detail.page;
 
+  /*
+   * Jika navigasi global sudah mengelola
+   * perpindahan halaman, jangan jalankan
+   * navigasi lokal untuk kedua kalinya.
+   */
+  if (detail.navigationManaged === true) {
+    return;
+  }
+
+  const shop = selectedShop();
+
   switch (action) {
 
+    /* DASHBOARD */
     case "home":
     case "dashboard":
       navigateToPage("home");
       break;
 
+    /* MANAJEMEN MENU */
     case "menu":
+      if (!shop) {
+        showStatus("Pilih kedai terlebih dahulu.", true);
+        return;
+      }
+
       navigateToPage("menu");
       break;
 
+    /* TRANSAKSI */
     case "transactions":
     case "transaksi":
+      if (!shop) {
+        showStatus("Pilih kedai terlebih dahulu.", true);
+        return;
+      }
+
       navigateToPage("transaksi");
       break;
 
+    /* LAPORAN */
     case "reports":
     case "laporan":
+      if (!shop) {
+        showStatus("Pilih kedai terlebih dahulu.", true);
+        return;
+      }
+
       navigateToPage("laporan");
       break;
 
+    /* INFORMASI KEDAI */
     case "identity":
-      if (!selectedShop()) return;
+      if (!shop) {
+        showStatus("Pilih kedai terlebih dahulu.", true);
+        return;
+      }
 
       navigateToPage("lainnya");
       showSettingsPanel("profil-kedai");
       showIdentityTab("profile");
       break;
 
+    /* PENGATURAN PEMBAYARAN */
     case "payment-settings":
-      if (!selectedShop()) return;
+      if (!shop) {
+        showStatus("Pilih kedai terlebih dahulu.", true);
+        return;
+      }
 
       navigateToPage("lainnya");
       showSettingsPanel("pengaturan-metode-pembayaran");
       break;
 
+    /* PAJAK DAN BIAYA LAYANAN */
     case "tax-service-fees":
-      if (!selectedShop()) return;
+      if (!shop) {
+        showStatus("Pilih kedai terlebih dahulu.", true);
+        return;
+      }
 
       navigateToPage("lainnya");
       showSettingsPanel("pengaturan-pbjt");
       break;
 
+    /* JAM OPERASIONAL */
     case "business-hours":
-      if (!selectedShop()) return;
+      if (!shop) {
+        showStatus("Pilih kedai terlebih dahulu.", true);
+        return;
+      }
 
       navigateToPage("lainnya");
       showSettingsPanel("pengaturan-jam-operasional");
       break;
 
+    /* PENGATURAN AKUN */
     case "account-settings":
       navigateToPage("lainnya");
       showSettingsPanel("pengaturan-akun");
-      loadOwnerAccountSettings();
+
+      if (typeof loadOwnerAccountSettings === "function") {
+        loadOwnerAccountSettings();
+      }
       break;
 
-    /* MENU LAMA: TAGIHAN KOPIHUB */
+    /* TAGIHAN KOPIHUB */
     case "payments":
-      if (!selectedShop()) return;
+      if (!shop) {
+        showStatus("Pilih kedai terlebih dahulu.", true);
+        return;
+      }
 
       navigateToPage("lainnya");
       showSettingsPanel("tagihan-kopihub");
       break;
 
+    /* MANAJEMEN KASIR */
     case "cashiers":
-      if (!selectedShop()) return;
+      if (!shop) {
+        showStatus("Pilih kedai terlebih dahulu.", true);
+        return;
+      }
 
       navigateToPage("lainnya");
       showSettingsPanel("manajemen-kasir");
       break;
 
+    /* HALAMAN PENGATURAN */
     case "settings":
       navigateToPage("lainnya");
       showSettingsPanel("settings-home-panel");
       break;
 
-    /* FITUR YANG BELUM TERSEDIA */
+    /* LOKASI KEDAI */
     case "shop-location":
       navigateToPage("lainnya");
       showSettingsPanel("settings-home-panel");
@@ -11428,108 +11486,32 @@ document.addEventListener("kopihub:navigate", event => {
       );
       break;
 
+    /* KEAMANAN AKUN */
     case "account-security":
     case "change-password":
       navigateToPage("lainnya");
       showSettingsPanel("pengaturan-akun");
 
       showStatus(
-        "Pengaturan keamanan dan ubah kata sandi belum tersedia pada dashboard ini.",
+        "Silakan gunakan pengaturan akun yang tersedia untuk mengelola keamanan akun.",
         true
       );
       break;
   }
 });
 
+
 /* =========================================
-   SINKRONISASI KEMBALI GLOBAL — OWNER
+   LOGOUT DARI GLOBAL HEADER — OWNER
 ========================================= */
-
-document.addEventListener("kopihub:back", event => {
-  const detail = event.detail || {};
-
-  if (detail.role !== "owner") return;
-
-  /* KEMBALI KE PANEL SEBELUMNYA */
-  if (detail.level === "panel") {
-
-    switch (detail.group) {
-
-      case "owner-menu":
-        if (menuPanelHistory.length > 0) {
-          menuPanelHistory.pop();
-        }
-
-        showMenuPanel(
-          detail.panel,
-          true,
-          true
-        );
-        break;
-
-      case "owner-transactions":
-        if (transactionPanelHistory.length > 0) {
-          transactionPanelHistory.pop();
-        }
-
-        showTransactionPanel(
-          detail.panel,
-          true,
-          true
-        );
-        break;
-
-      case "owner-reports":
-        if (reportPanelHistory.length > 0) {
-          reportPanelHistory.pop();
-        }
-
-        showReportPanel(
-          detail.panel,
-          true,
-          true
-        );
-        break;
-
-      case "owner-settings":
-        if (settingsPanelHistory.length > 0) {
-          settingsPanelHistory.pop();
-        }
-
-        showSettingsPanel(
-          detail.panel,
-          true,
-          true
-        );
-        break;
-    }
-
-    updateGlobalBackButton();
-    return;
-  }
-
-  /* KEMBALI KE HALAMAN SEBELUMNYA */
-  if (
-    detail.level === "page" &&
-    detail.page &&
-    pages[detail.page]
-  ) {
-    navigateToPage(
-      detail.page,
-      { fromBack: true }
-    );
-
-    updateGlobalBackButton();
-  }
-});
-
-/* LOGOUT DARI GLOBAL HEADER */
 
 document.addEventListener("kopihub:logout", async event => {
   if (event.detail?.role !== "owner") return;
 
   if (!client) {
-    alert("Sesi belum tersedia. Silakan muat ulang halaman.");
+    alert(
+      "Sesi belum tersedia. Silakan muat ulang halaman."
+    );
     return;
   }
 
@@ -11541,8 +11523,15 @@ document.addEventListener("kopihub:logout", async event => {
     window.location.replace("akun.html");
 
   } catch (error) {
-    console.error("Gagal logout Owner:", error);
-    alert("Logout gagal: " + error.message);
+    console.error(
+      "Gagal logout Owner:",
+      error
+    );
+
+    alert(
+      "Logout gagal: " +
+      (error.message || "Terjadi kesalahan.")
+    );
   }
 });
 

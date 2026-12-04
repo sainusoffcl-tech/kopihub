@@ -2968,30 +2968,60 @@ a,
 
   </section>
 
-  <!-- WAKTU PEMBAYARAN -->
-  <section class="panel" id="pengaturan-waktu-pembayaran" hidden>
+     
+<!-- WAKTU PEMBAYARAN -->
+<section class="panel" id="pengaturan-waktu-pembayaran" hidden>
 
-    <h2>Waktu Pembayaran</h2>
+  <h2>Waktu Pembayaran</h2>
 
-    <p class="muted">
-      Tentukan kapan pelanggan harus membayar pesanannya.
-    </p>
+  <p class="muted">
+    Tentukan kapan pelanggan dapat membayar pesanannya.
+    Owner dapat mengaktifkan salah satu atau kedua pilihan.
+  </p>
 
-    <select id="owner-payment-timing">
-      <option value="false">Bayar di Awal</option>
-      <option value="true">Bayar di Akhir</option>
-    </select>
-
-    <p
-      id="owner-payment-timing-message"
-      class="muted"
-      style="margin:8px 0 0;font-size:12px"
+  <label class="payment-timing-option">
+    <input
+      type="checkbox"
+      id="owner-payment-before"
     >
-      Pengaturan mengikuti kebijakan pembayaran kedai.
-    </p>
+    <span>
+      <strong>Bayar di Awal</strong>
+      <small>
+        Pelanggan harus membayar sebelum pesanan dipersiapkan.
+      </small>
+    </span>
+  </label>
 
-    </section>
-   
+  <label class="payment-timing-option">
+    <input
+      type="checkbox"
+      id="owner-payment-after"
+    >
+    <span>
+      <strong>Bayar di Akhir</strong>
+      <small>
+        Pesanan dapat dipersiapkan sebelum pembayaran dikonfirmasi.
+      </small>
+    </span>
+  </label>
+
+  <button
+    type="button"
+    id="save-owner-payment-timing"
+  >
+    Simpan Pengaturan
+  </button>
+
+  <p
+    id="owner-payment-timing-message"
+    class="muted"
+    style="margin:8px 0 0;font-size:12px"
+  >
+    Pengaturan mengikuti kebijakan pembayaran kedai.
+  </p>
+
+</section>
+
 <!-- PENGATURAN AKUN OWNER -->
 <section class="panel" id="pengaturan-akun" hidden>
 

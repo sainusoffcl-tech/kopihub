@@ -4193,22 +4193,26 @@ console.log("Status hidden sesudah:", $("pengaturan-akun")?.hidden);
     selectedShop()
   ) {
     loadOperatingHours();
-  }
+  
+     /* METODE PEMBAYARAN */
+if (
+  panelId === "pengaturan-metode-pembayaran" &&
+  selectedShop()
+) {
+  setupPaymentMethodListeners();
+  setupShopQrisInput();
 
-  /* METODE PEMBAYARAN */
-  if (
-    panelId === "pengaturan-metode-pembayaran" &&
-    selectedShop()
-  ) {
-    setupPaymentMethodListeners();
-    setupShopQrisInput();
-
-    await Promise.all([
-      loadOwnerPaymentMethods(),
-      loadOwnerPaymentDetails()
-    ]);
-  }
-  /* PENGATURAN AKUN */
+  Promise.all([
+    loadOwnerPaymentMethods(),
+    loadOwnerPaymentDetails()
+  ]).catch(error => {
+    console.error(
+      "Gagal memuat pengaturan pembayaran:",
+      error
+    );
+  });
+}
+     /* PENGATURAN AKUN */
   if (panelId === "pengaturan-akun") {
     loadOwnerThemeSetting();
   }

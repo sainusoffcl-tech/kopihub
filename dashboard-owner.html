@@ -4201,17 +4201,13 @@ console.log("Status hidden sesudah:", $("pengaturan-akun")?.hidden);
     selectedShop()
   ) {
     setupPaymentMethodListeners();
-    loadOwnerPaymentMethods();
+    setupShopQrisInput();
+
+    await Promise.all([
+      loadOwnerPaymentMethods(),
+      loadOwnerPaymentDetails()
+    ]);
   }
-
-  if (
-    panelId === "tagihan-kopihub" &&
-    selectedShop()
-  ) {
-    loadOwnerInvoices();
-  }
-
-
   /* PENGATURAN AKUN */
   if (panelId === "pengaturan-akun") {
     loadOwnerThemeSetting();

@@ -1,27 +1,24 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL NAVIGATION SYSTEM
-   Versi: 1.2.0
+   Version: 2.0.0
 
-   INTEGRASI:
-   - js/header.js
-   - components/header.html
-   - css/header.css
+   SISTEM:
+   - Riwayat berurutan per peran.
+   - Mendukung halaman, panel, subpanel, dan formulir.
+   - Tombol Kembali mengikuti urutan kunjungan.
+   - Riwayat setiap peran tetap terisolasi.
+   - Mempertahankan API versi 1.x.
+   - Admin dan Kasir tidak dipaksa migrasi.
 
-   FUNGSI:
-   1. Mengelola riwayat halaman setiap peran.
-   2. Mengelola riwayat panel secara terpisah.
-   3. Memprioritaskan tombol Kembali ke panel.
-   4. Kembali ke halaman jika riwayat panel habis.
-   5. Mencegah riwayat antarperan bercampur.
-   6. Mengirim event navigasi kepada halaman.
-   7. Menyediakan API global untuk seluruh halaman.
-
-   STANDAR GLOBAL:
-   - Tidak menggunakan Toolbar putih.
-   - Judul halaman tetap berada di area konten.
-   - Tombol Kembali berada di bawah judul halaman.
-   - Riwayat navigasi setiap peran tetap terisolasi.
+   EVENT:
+   - kopihub:navigation-change
+   - kopihub:panel-navigation-change
+   - kopihub:navigation-step-change
+   - kopihub:navigation-back
+   - kopihub:navigation-role-change
+   - kopihub:navigation-reset
+   - kopihub:navigation-reset-all
 
    TIDAK MENGUBAH:
    - Autentikasi
@@ -34,8 +31,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "1.2.0";
-
+  const VERSION = "2.0.0";
   const roles = new Map();
 
   let activeRole = null;
@@ -58,16 +54,32 @@
     );
   }
 
-  /* =====================================================
-     MEMBUAT RUANG NAVIGASI SETIAP PERAN
-  ===================================================== */
+  function clonePanels(panels) {
+    const result = new Map();
+
+    panels.forEach((value, key) => {
+      result.set(key, {
+        currentPanel: value.currentPanel,
+        history: [...value.history]
+      });
+    });
+
+    return result;
+  }
 
   function createRoleState(initialPage = null) {
     return {
       currentPage: initialPage,
       pageHistory: [],
+
       panels: new Map(),
-      activePanelGroup: null
+      activePanelGroup: null,
+
+      // Riwayat gabungan seluruh tingkat navigasi.
+      history: [],
+
+      // Untuk halaman tindakan atau formulir.
+      currentStep: null
     };
   }
 
@@ -90,7 +102,34 @@
   }
 
   /* =====================================================
-     EVENT PERUBAHAN HALAMAN
+     SNAPSHOT KONDISI NAVIGASI
+  ===================================================== */
+
+  function createSnapshot(state) {
+    return {
+      currentPage: state.currentPage,
+      panels: clonePanels(state.panels),
+      activePanelGroup: state.activePanelGroup,
+      currentStep: state.currentStep
+    };
+  }
+
+  function pushHistory(state) {
+    state.history.push(
+      createSnapshot(state)
+    );
+  }
+
+  function getCurrentPanel(state, group) {
+    const panelState = state.panels.get(
+      String(group)
+    );
+
+    return panelState?.currentPanel || null;
+  }
+
+  /* =====================================================
+     EVENT HALAMAN
   ===================================================== */
 
   function emitPageChange(
@@ -109,12 +148,51 @@
   }
 
   /* =====================================================
-     INISIALISASI NAVIGASI
+     EVENT PANEL
+  ===================================================== */
+
+  function emitPanelChange(
+    role,
+    group,
+    panel,
+    previousPanel,
+    options = {}
+  ) {
+    dispatch("kopihub:panel-navigation-change", {
+      role,
+      group,
+      panel,
+      previousPanel,
+      direction: options.direction || "forward",
+      replace: Boolean(options.replace)
+    });
+  }
+
+  /* =====================================================
+     EVENT STEP / FORMULIR
+  ===================================================== */
+
+  function emitStepChange(
+    role,
+    step,
+    previousStep,
+    options = {}
+  ) {
+    dispatch("kopihub:navigation-step-change", {
+      role,
+      step,
+      previousStep,
+      direction: options.direction || "forward",
+      replace: Boolean(options.replace)
+    });
+  }
+
+  /* =====================================================
+     INISIALISASI
   ===================================================== */
 
   function init(role, initialPage, options = {}) {
     const key = normalizeRole(role);
-
     const state = getRoleState(key);
 
     if (!state) return null;
@@ -133,10 +211,7 @@
       activeRole = key;
     }
 
-    if (
-      page &&
-      previousPage !== page
-    ) {
+    if (page && previousPage !== page) {
       emitPageChange(
         key,
         page,
@@ -161,7 +236,6 @@
     if (!key) return false;
 
     getRoleState(key);
-
     activeRole = key;
 
     dispatch("kopihub:navigation-role-change", {
@@ -177,7 +251,6 @@
 
   function navigate(role, page, options = {}) {
     const key = normalizeRole(role);
-
     const state = getRoleState(key);
 
     if (!state || !page) return false;
@@ -190,15 +263,19 @@
     }
 
     if (options.replace === true) {
+      state.history = [];
       state.pageHistory = [];
-    } else if (current) {
-      state.pageHistory.push(current);
+    } else {
+      pushHistory(state);
+
+      if (current) {
+        state.pageHistory.push(current);
+      }
     }
 
     state.currentPage = target;
-
-    // Navigasi halaman baru memulai konteks panel baru.
     state.activePanelGroup = null;
+    state.currentStep = null;
 
     if (options.activate !== false) {
       activeRole = key;
@@ -217,10 +294,6 @@
     return true;
   }
 
-  /* =====================================================
-     MENGGANTI HALAMAN TANPA MENAMBAH RIWAYAT
-  ===================================================== */
-
   function replace(role, page) {
     return navigate(role, page, {
       replace: true
@@ -228,12 +301,11 @@
   }
 
   /* =====================================================
-     RIWAYAT PANEL / SUBMENU
+     STATUS PANEL
   ===================================================== */
 
   function getPanelState(role, group) {
     const key = normalizeRole(role);
-
     const roleState = getRoleState(key);
 
     if (
@@ -258,7 +330,9 @@
   }
 
   /* =====================================================
-     MEMBUKA PANEL
+     NAVIGASI PANEL
+
+     Panel masuk ke riwayat gabungan.
   ===================================================== */
 
   function navigatePanel(
@@ -268,220 +342,303 @@
     options = {}
   ) {
     const key = normalizeRole(role);
-
     const roleState = getRoleState(key);
+    const panelState = getPanelState(key, group);
 
-    const state = getPanelState(key, group);
-
-    if (!state || !panel) return false;
+    if (!roleState || !panelState || !panel) {
+      return false;
+    }
 
     const groupKey = String(group);
     const target = String(panel);
-    const current = state.currentPanel;
+    const current = panelState.currentPanel;
 
     if (target === current) {
       roleState.activePanelGroup = groupKey;
       return true;
     }
 
-    if (options.replace === true) {
-      state.history = [];
-    } else if (current) {
-      state.history.push(current);
+    if (options.replace !== true) {
+      pushHistory(roleState);
+
+      if (current) {
+        panelState.history.push(current);
+      }
+    } else {
+      panelState.history = [];
     }
 
-    state.currentPanel = target;
-
+    panelState.currentPanel = target;
     roleState.activePanelGroup = groupKey;
+    roleState.currentStep = null;
 
     if (options.activate !== false) {
       activeRole = key;
     }
 
-    dispatch("kopihub:panel-navigation-change", {
-      role: key,
-      group: groupKey,
-      panel: target,
-      previousPanel: current,
-      direction: "forward",
-      replace: Boolean(options.replace)
-    });
+    emitPanelChange(
+      key,
+      groupKey,
+      target,
+      current,
+      {
+        direction: "forward",
+        replace: options.replace
+      }
+    );
 
     return true;
   }
 
+  function replacePanel(role, group, panel) {
+    return navigatePanel(
+      role,
+      group,
+      panel,
+      { replace: true }
+    );
+  }
+
   /* =====================================================
-     KEMBALI KE PANEL SEBELUMNYA
+     NAVIGASI STEP / SUBPANEL / FORMULIR
+
+     Gunakan untuk tingkat navigasi yang lebih dalam.
+     Contoh:
+     navigateStep("owner", "qris-form")
   ===================================================== */
 
-  function backPanel(role, group) {
+  function navigateStep(
+    role,
+    step,
+    options = {}
+  ) {
     const key = normalizeRole(role);
+    const state = getRoleState(key);
 
-    const roleState = getRoleState(key);
+    if (!state || !step) return false;
 
-    const state = getPanelState(key, group);
+    const target = String(step);
+    const current = state.currentStep;
+
+    if (target === current) {
+      return true;
+    }
+
+    if (options.replace === true) {
+      state.currentStep = null;
+    } else {
+      pushHistory(state);
+    }
+
+    state.currentStep = target;
+
+    if (options.activate !== false) {
+      activeRole = key;
+    }
+
+    emitStepChange(
+      key,
+      target,
+      current,
+      {
+        direction: "forward",
+        replace: options.replace
+      }
+    );
+
+    return true;
+  }
+
+  function replaceStep(role, step) {
+    return navigateStep(
+      role,
+      step,
+      { replace: true }
+    );
+  }
+
+  /* =====================================================
+     PEMULIHAN SNAPSHOT
+  ===================================================== */
+
+  function restoreSnapshot(role, state, snapshot) {
+    const previousPage = state.currentPage;
+    const previousGroup = state.activePanelGroup;
+    const previousStep = state.currentStep;
+
+    const previousPanels = state.panels;
+// Sinkronisasi riwayat halaman API lama.
+if (
+  previousPage !== snapshot.currentPage &&
+  state.pageHistory.length > 0 &&
+  state.pageHistory[state.pageHistory.length - 1] ===
+    snapshot.currentPage
+) {
+  state.pageHistory.pop();
+}
+    state.currentPage = snapshot.currentPage;
+    state.panels = clonePanels(snapshot.panels);
+    state.activePanelGroup = snapshot.activePanelGroup;
+    state.currentStep = snapshot.currentStep;
+
+    activeRole = role;
+
+    // Pulihkan halaman jika berubah.
+    if (previousPage !== state.currentPage) {
+      emitPageChange(
+        role,
+        state.currentPage,
+        previousPage,
+        { direction: "back" }
+      );
+    }
+
+    // Pulihkan panel jika konteks panel berubah.
+    const groups = new Set([
+      ...previousPanels.keys(),
+      ...state.panels.keys()
+    ]);
+
+    groups.forEach(group => {
+      const oldPanel = getCurrentPanel(
+        { panels: previousPanels },
+        group
+      );
+
+      const newPanel = getCurrentPanel(
+        state,
+        group
+      );
+
+      if (
+        oldPanel !== newPanel &&
+        (
+          previousGroup === group ||
+          state.activePanelGroup === group
+        )
+      ) {
+        emitPanelChange(
+          role,
+          group,
+          newPanel,
+          oldPanel,
+          { direction: "back" }
+        );
+      }
+    });
+
+    if (previousStep !== state.currentStep) {
+      emitStepChange(
+        role,
+        state.currentStep,
+        previousStep,
+        { direction: "back" }
+      );
+    }
+
+    dispatch("kopihub:navigation-back", {
+      role,
+      state: getState(role)
+    });
+  }
+
+  /* =====================================================
+     KEMBALI GLOBAL — RIWAYAT BERURUTAN
+  ===================================================== */
+
+  function back(role = activeRole) {
+    const key = normalizeRole(role);
+    const state = getRoleState(key);
 
     if (!state || state.history.length === 0) {
       return null;
     }
 
+    const previous = state.history.pop();
+
+    restoreSnapshot(key, state, previous);
+
+    return {
+      level: "history",
+      role: key,
+      page: state.currentPage,
+      group: state.activePanelGroup,
+      panel: state.activePanelGroup
+        ? getCurrentPanel(
+            state,
+            state.activePanelGroup
+          )
+        : null,
+      step: state.currentStep
+    };
+  }
+
+  /* =====================================================
+     KEMBALI KHUSUS PANEL — API LAMA
+  ===================================================== */
+
+  function backPanel(role, group) {
+    const key = normalizeRole(role);
+    const state = getRoleState(key);
+    const panelState = getPanelState(key, group);
+
+    if (!state || !panelState) return null;
+
     const groupKey = String(group);
 
-    const currentPanel = state.currentPanel;
+    if (panelState.history.length === 0) {
+      return null;
+    }
 
-    const previousPanel = state.history.pop();
+    const current = panelState.currentPanel;
+    const previous = panelState.history.pop();
 
-    state.currentPanel = previousPanel;
+    // Sinkronkan riwayat gabungan jika langkah
+    // terakhir memang berasal dari panel ini.
+    const last = state.history[state.history.length - 1];
 
-    roleState.activePanelGroup = groupKey;
+    if (
+      last &&
+      last.activePanelGroup === groupKey &&
+      getCurrentPanel(last, groupKey) === previous
+    ) {
+      state.history.pop();
+    }
+
+    panelState.currentPanel = previous;
+    state.activePanelGroup = groupKey;
 
     activeRole = key;
 
-    dispatch("kopihub:panel-navigation-change", {
-      role: key,
-      group: groupKey,
-      panel: previousPanel,
-      previousPanel: currentPanel,
-      direction: "back",
-      replace: false
-    });
+    emitPanelChange(
+      key,
+      groupKey,
+      previous,
+      current,
+      { direction: "back" }
+    );
 
-    return previousPanel;
+    return previous;
   }
 
   /* =====================================================
-     MENGATUR PANEL TANPA MENAMBAH RIWAYAT
-  ===================================================== */
-
-  function replacePanel(role, group, panel) {
-    return navigatePanel(role, group, panel, {
-      replace: true
-    });
-  }
-
-  /* =====================================================
-     KEMBALI GLOBAL
-
-     PRIORITAS:
-     1. Riwayat panel aktif.
-     2. Riwayat halaman.
-
-     group bersifat opsional.
-     Jika tidak diberikan, sistem menggunakan
-     grup panel yang terakhir aktif.
-  ===================================================== */
-
-  function back(role = activeRole, group = null) {
-    const key = normalizeRole(role);
-
-    const roleState = getRoleState(key);
-
-    if (!roleState) return null;
-
-    const groupKey = group !== null &&
-      group !== undefined
-      ? String(group)
-      : roleState.activePanelGroup;
-
-    // Prioritas pertama: kembali dari panel.
-    if (groupKey) {
-      const panelState = roleState.panels.get(
-        groupKey
-      );
-
-      if (
-        panelState &&
-        panelState.history.length > 0
-      ) {
-        const currentPanel = panelState.currentPanel;
-
-        const previousPanel =
-          panelState.history.pop();
-
-        panelState.currentPanel = previousPanel;
-
-        roleState.activePanelGroup = groupKey;
-
-        activeRole = key;
-
-        dispatch(
-          "kopihub:panel-navigation-change",
-          {
-            role: key,
-            group: groupKey,
-            panel: previousPanel,
-            previousPanel: currentPanel,
-            direction: "back",
-            replace: false
-          }
-        );
-
-        return {
-          level: "panel",
-          role: key,
-          group: groupKey,
-          panel: previousPanel,
-          previousPanel: currentPanel
-        };
-      }
-    }
-
-    // Prioritas kedua: kembali ke halaman.
-    if (roleState.pageHistory.length > 0) {
-      const currentPage = roleState.currentPage;
-
-      const previousPage =
-        roleState.pageHistory.pop();
-
-      roleState.currentPage = previousPage;
-
-      roleState.activePanelGroup = null;
-
-      activeRole = key;
-
-      emitPageChange(
-        key,
-        previousPage,
-        currentPage,
-        { direction: "back" }
-      );
-
-      return {
-        level: "page",
-        role: key,
-        page: previousPage,
-        previousPage: currentPage
-      };
-    }
-
-    return null;
-  }
-
-  /* =====================================================
-     KEMBALI KHUSUS HALAMAN
-
-     Dipertahankan untuk kompatibilitas API lama.
+     KEMBALI KHUSUS HALAMAN — API LAMA
   ===================================================== */
 
   function backPage(role = activeRole) {
     const key = normalizeRole(role);
-
     const state = getRoleState(key);
 
-    if (
-      !state ||
-      state.pageHistory.length === 0
-    ) {
+    if (!state || state.pageHistory.length === 0) {
       return null;
     }
 
     const currentPage = state.currentPage;
-
     const previousPage = state.pageHistory.pop();
 
     state.currentPage = previousPage;
-
     state.activePanelGroup = null;
+    state.currentStep = null;
 
     activeRole = key;
 
@@ -517,41 +674,21 @@
     );
   }
 
-  function canGoBack(role = activeRole, group = null) {
-    const key = normalizeRole(role);
+  function canGoBack(role = activeRole) {
+    const state = getRoleState(role);
 
-    const state = getRoleState(key);
-
-    if (!state) return false;
-
-    const groupKey = group !== null &&
-      group !== undefined
-      ? String(group)
-      : state.activePanelGroup;
-
-    if (groupKey) {
-      const panelState = state.panels.get(
-        groupKey
-      );
-
-      if (
-        panelState &&
-        panelState.history.length > 0
-      ) {
-        return true;
-      }
-    }
-
-    return state.pageHistory.length > 0;
+    return Boolean(
+      state &&
+      state.history.length > 0
+    );
   }
 
   /* =====================================================
-     MENGAMBIL STATUS NAVIGASI
+     STATUS NAVIGASI
   ===================================================== */
 
   function getState(role) {
     const key = normalizeRole(role);
-
     const state = getRoleState(key);
 
     if (!state) return null;
@@ -571,15 +708,25 @@
       currentPage: state.currentPage,
       pageHistory: [...state.pageHistory],
       activePanelGroup: state.activePanelGroup,
+      currentStep: state.currentStep,
+
+      // Riwayat gabungan.
+      history: state.history.map(item => ({
+        currentPage: item.currentPage,
+        activePanelGroup: item.activePanelGroup,
+        currentStep: item.currentStep
+      })),
+
+      historyLength: state.history.length,
       canGoBackPage: state.pageHistory.length > 0,
-      canGoBack: canGoBack(key),
+      canGoBack: state.history.length > 0,
       isActive: activeRole === key,
       panels
     };
   }
 
   /* =====================================================
-     RESET RIWAYAT SATU PERAN
+     RESET SATU PERAN
   ===================================================== */
 
   function reset(role, initialPage = null) {
@@ -608,14 +755,13 @@
 
   function resetAll() {
     roles.clear();
-
     activeRole = null;
 
     dispatch("kopihub:navigation-reset-all");
   }
 
   /* =====================================================
-     API GLOBAL KOPIHUB
+     API GLOBAL
   ===================================================== */
 
   window.KopiHubNavigation = {
@@ -627,12 +773,15 @@
     navigate,
     replace,
 
-    back,
-    backPage,
-
     navigatePanel,
     replacePanel,
     backPanel,
+
+    navigateStep,
+    replaceStep,
+
+    back,
+    backPage,
 
     canGoBack,
     canGoBackPage,

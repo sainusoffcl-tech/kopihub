@@ -10376,14 +10376,21 @@ async function optimizeShopLogo(file) {
     }
   }
 }
+
+
 /* HAPUS LOGO KEDAI */
-$("remove-shop-logo").addEventListener("click", () => {
+$("remove-shop-logo")?.addEventListener("click", () => {
   $("profile-shop-logo").value = "";
+
   $("profile-logo-image").removeAttribute("src");
+
   $("profile-logo-preview").hidden = true;
 
+  ownerProfileFormDirty = true;
+
   $("profile-message").textContent =
-    "Logo ditandai untuk dihapus. Klik Simpan Profil Kedai untuk menerapkan perubahan.";
+    "Logo ditandai untuk dihapus. " +
+    "Periksa perubahan sebelum menyimpan.";
 });
 
 
@@ -10516,11 +10523,6 @@ $("shop-profile-form").addEventListener("submit", async event => {
       ? null
       : originalLogoUrl;
 
-
-  try {
-    let logoUrl = removeLogo
-      ? null
-      : originalLogoUrl;
 
     /* UNGGAH LOGO BARU DENGAN OPTIMASI */
 

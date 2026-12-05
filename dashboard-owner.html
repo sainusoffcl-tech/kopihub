@@ -3533,7 +3533,7 @@ let settingsPanelHistory = [];
   menu: "Kelola Menu",
   transaksi: "Transaksi",
   laporan: "Laporan Penjualan",
-  lainnya: "Pengaturan Kedai"
+  lainnya: "Pengaturan Kedai",
   identity: "Informasi Kedai"
 };
 
@@ -4326,16 +4326,13 @@ document.querySelectorAll("[data-page]").forEach(button => {
   /* TOMBOL PROFIL HEADER */
 
 $("header-profile-button")?.addEventListener("click", () => {
-  if (!selectedShop()) return;
-
-  if (currentPage !== "lainnya") {
-    navigateToPage("lainnya");
+  if (!selectedShop()) {
+    alert("Silakan pilih kedai terlebih dahulu.");
+    return;
   }
 
-  showSettingsPanel("profil-kedai");
-  showIdentityTab("profile");
+  openOwnerIdentityPage();
 });
-
   /* =========================================
    HEADER TETAP
    TIDAK ADA COLLAPSE SAAT SCROLL

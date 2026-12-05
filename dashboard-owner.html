@@ -3533,7 +3533,16 @@ function navigateToPage(pageName, options = {}) {
   const nav = window.KopiHubNavigation;
   const previousPage = currentPage;
 
-  if (pageName === previousPage) return;
+  if (pageName === previousPage) {
+  Object.entries(pages).forEach(([name, element]) => {
+    if (element) {
+      element.hidden = name !== pageName;
+    }
+  });
+
+  updateGlobalBackButton();
+  return;
+}
 
 /* SINKRONISASI NAVIGASI GLOBAL */
 if (nav) {
@@ -11462,12 +11471,38 @@ document.addEventListener("kopihub:logout", async event => {
   }
 });
 
+
 /* =========================================
    MULAI DASHBOARD OWNER
+   GLOBAL NAVIGATION v2.0.0
 ========================================= */
 
-navigateToPage("home");
-loadShops();
+(function initializeOwnerDashboard() {
+  const nav = window.KopiHubNavigation;
+
+  // Pastikan halaman awal Owner tercatat.
+  if (nav) {
+    nav.init("owner", "home");
+    nav.setActiveRole("owner");
+  }
+
+  // Pastikan hanya halaman Dashboard yang terlihat.
+  Object.entries(pages).forEach(([name, element]) => {
+    if (element) {
+      element.hidden = name !== "home";
+    }
+  });
+
+  // Sinkronkan variabel halaman lokal.
+  currentPage = "home";
+
+  // Perbarui judul dan tombol Kembali.
+  updateGlobalBackButton();
+
+  // Muat data kedai seperti sebelumnya.
+  loadShops();
+})();
+
 
 </script>
 

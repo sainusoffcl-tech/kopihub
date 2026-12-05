@@ -7199,13 +7199,30 @@ async function showMenuPanel(
     return;
   }
 
-  const previousPanel = currentMenuPanel || "menu-home-panel";
+  const previousPanel =
+  currentMenuPanel || "menu-home-panel";
 
-  // Simpan riwayat panel untuk tombol Kembali global.
-  if (!fromBack && panelId !== previousPanel) {
+const nav = window.KopiHubNavigation;
+
+if (panelId !== previousPanel) {
+  if (nav) {
+    if (fromBack) {
+      nav.replacePanel(
+        "owner",
+        "owner-menu",
+        panelId
+      );
+    } else {
+      nav.navigatePanel(
+        "owner",
+        "owner-menu",
+        panelId
+      );
+    }
+  } else if (!fromBack) {
     menuPanelHistory.push(previousPanel);
   }
-
+}
   currentMenuPanel = panelId;
 
   // Tampilkan panel yang dipilih.
@@ -11275,8 +11292,10 @@ if (logoutButton) {
 
 
 
+
 /* =========================================
    INTEGRASI GLOBAL HEADER — OWNER
+   KOPIHUB HEADER v3.0.0
 ========================================= */
 
 document.addEventListener("kopihub:navigate", event => {
@@ -11284,62 +11303,130 @@ document.addEventListener("kopihub:navigate", event => {
 
   if (detail.role !== "owner") return;
 
-  switch (detail.action || detail.page) {
-    case "home":
-    case "dashboard":
-      navigateToPage("home");
-      break;
+  const action = detail.action || detail.page;
 
-    case "menu":
-      navigateToPage("menu");
-      break;
+  /* Navigasi halaman utama */
+  const mainPages = {
+    home: "home",
+    dashboard: "home",
+    menu: "menu",
+    transactions: "transaksi",
+    transaksi: "transaksi",
+    reports: "laporan",
+    laporan: "laporan"
+  };
 
-    case "transactions":
-    case "transaksi":
-      navigateToPage("transaksi");
-      break;
+  if (mainPages[action]) {
+    navigateToPage(mainPages[action], {
+      navigationManaged: true
+    });
+    return;
+  }
 
-    case "reports":
-    case "laporan":
-      navigateToPage("laporan");
-      break;
+  /* Pastikan kedai sudah dipilih */
+  const shopRequiredActions = [
+    "identity",
+    "cashiers",
+    "payments",
+    "payment-settings",
+    "tax-service-fees",
+    "business-hours",
+    "shop-location"
+  ];
+
+  if (
+    shopRequiredActions.includes(action) &&
+    !selectedShop()
+  ) {
+    alert("Silakan pilih kedai terlebih dahulu.");
+    return;
+  }
+
+  /* Pengaturan Kedai dan Pengaturan Akun */
+  switch (action) {
 
     case "identity":
-      if (!selectedShop()) return;
-
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
       showSettingsPanel("profil-kedai");
       showIdentityTab("profile");
       break;
 
     case "cashiers":
-      if (!selectedShop()) return;
-
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
       showSettingsPanel("manajemen-kasir");
       break;
 
     case "payments":
-      if (!selectedShop()) return;
-
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
       showSettingsPanel("tagihan-kopihub");
       break;
 
-    case "settings":
-      navigateToPage("lainnya");
-      showSettingsPanel("settings-home-panel");
+    case "payment-settings":
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
+      showSettingsPanel("pengaturan-metode-pembayaran");
+      break;
+
+    case "tax-service-fees":
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
+      showSettingsPanel("pengaturan-pbjt");
+      break;
+
+    case "business-hours":
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
+      showSettingsPanel("pengaturan-jam-operasional");
+      break;
+
+    case "shop-location":
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
+      showSettingsPanel("profil-kedai");
+      showIdentityTab("location");
       break;
 
     case "account-settings":
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
       showSettingsPanel("pengaturan-akun");
       loadOwnerAccountSettings();
+      break;
+
+    case "account-security":
+    case "change-password":
+    case "notification-preferences":
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
+      showSettingsPanel("pengaturan-akun");
+      loadOwnerAccountSettings();
+      break;
+
+    case "settings":
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
+      showSettingsPanel("settings-home-panel");
       break;
   }
 });
 
-/* LOGOUT DARI GLOBAL HEADER */
+
+/* =========================================
+   LOGOUT DARI GLOBAL HEADER
+========================================= */
 
 document.addEventListener("kopihub:logout", async event => {
   if (event.detail?.role !== "owner") return;
@@ -11363,7 +11450,10 @@ document.addEventListener("kopihub:logout", async event => {
 });
 
 
-<!-- MULAI DASHBOARD OWNER -->
+/* =========================================
+   MULAI DASHBOARD OWNER
+========================================= */
+
 navigateToPage("home");
 loadShops();
 

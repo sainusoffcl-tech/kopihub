@@ -3989,14 +3989,39 @@ if (nav) {
   }
 }
 
+
 function goBackPage() {
   const nav = window.KopiHubNavigation;
 
-  /* RIWAYAT GABUNGAN GLOBAL */
+  /* =========================================
+     PEMERIKSAAN FORMULIR BELUM DISIMPAN
+  ========================================= */
+
+  if (
+    nav &&
+    currentPage === "identity" &&
+    nav.getState("owner")?.currentStep === "identity-form" &&
+    ownerProfileFormDirty
+  ) {
+    const leave = confirm(
+      "Perubahan formulir belum disimpan. " +
+      "Apakah Anda yakin ingin meninggalkan formulir?"
+    );
+
+    if (!leave) return;
+
+    ownerProfileFormDirty = false;
+  }
+
+  /* =========================================
+     RIWAYAT GABUNGAN GLOBAL
+  ========================================= */
+
   if (nav) {
     const result = nav.back("owner");
 
     if (!result) {
+      updateOwnerStickyTitle();
       updateGlobalBackButton();
       return;
     }
@@ -4012,64 +4037,86 @@ function goBackPage() {
       pageAliases[result.page] || result.page;
 
     /* PULIHKAN HALAMAN */
-    if (pages[targetPage] && targetPage !== currentPage) {
-      navigateToPage(targetPage, {
-        fromBack: true,
-        navigationManaged: true
-      });
+    if (pages[targetPage]) {
+      if (targetPage !== currentPage) {
+        navigateToPage(targetPage, {
+          fromBack: true,
+          navigationManaged: true
+        });
+      } else {
+        Object.entries(pages).forEach(([name, element]) => {
+          if (element) {
+            element.hidden = name !== targetPage;
+          }
+        });
+
+        currentPage = targetPage;
+      }
     }
 
-   /* PULIHKAN PANEL YANG TERAKHIR DIKUNJUNGI */
-if (result.group && result.panel) {
-  switch (result.group) {
-    case "owner-menu":
-      showMenuPanel(
-        result.panel,
-        false,
-        true
-      );
-      break;
+    /* =========================================
+       PULIHKAN PANEL TERAKHIR
+    ========================================= */
 
-    case "owner-transactions":
-      showTransactionPanel(
-        result.panel,
-        true,
-        true
-      );
-      break;
+    if (result.group && result.panel) {
+      switch (result.group) {
+        case "owner-menu":
+          showMenuPanel(
+            result.panel,
+            false,
+            true
+          );
+          break;
 
-    case "owner-reports":
-      showReportPanel(
-        result.panel,
-        true,
-        true
-      );
-      break;
+        case "owner-transactions":
+          showTransactionPanel(
+            result.panel,
+            true,
+            true
+          );
+          break;
 
-    case "owner-settings":
-      showSettingsPanel(
-        result.panel,
-        true,
-        true
-      );
-      break;
-  }
-}
+        case "owner-reports":
+          showReportPanel(
+            result.panel,
+            true,
+            true
+          );
+          break;
 
-/* PULIHKAN STEP / SUBPANEL / FORMULIR */
-document.dispatchEvent(
-  new CustomEvent("kopihub:owner-step-restore", {
-    detail: {
-      role: "owner",
-      step: result.step || null,
-      page: result.page,
-      group: result.group,
-      panel: result.panel
+        case "owner-settings":
+          showSettingsPanel(
+            result.panel,
+            true,
+            true
+          );
+          break;
+      }
     }
-  })
-);
+
+    /* =========================================
+       PULIHKAN STEP / SUBPANEL / FORMULIR
+    ========================================= */
+
+    document.dispatchEvent(
+      new CustomEvent("kopihub:owner-step-restore", {
+        detail: {
+          role: "owner",
+          step: result.step || null,
+          page: targetPage,
+          group: result.group,
+          panel: result.panel
+        }
+      })
+    );
+
+    /* PERBARUI JUDUL TOOLBAR */
+    updateOwnerStickyTitle();
+
+    /* PERBARUI TOMBOL KEMBALI */
     updateGlobalBackButton();
 
+    /* KEMBALI KE BAGIAN ATAS HALAMAN */
     if (appScroll) {
       appScroll.scrollTo({
         top: 0,
@@ -4080,7 +4127,10 @@ document.dispatchEvent(
     return;
   }
 
-  /* FALLBACK JIKA NAVIGASI GLOBAL TIDAK TERSEDIA */
+  /* =========================================
+     FALLBACK JIKA NAVIGASI GLOBAL TIDAK ADA
+  ========================================= */
+
   const orderDetailPanel = $("owner-order-detail-panel");
 
   if (
@@ -4089,6 +4139,7 @@ document.dispatchEvent(
     !orderDetailPanel.hidden
   ) {
     closeOwnerOrderDetail();
+    updateOwnerStickyTitle();
     updateGlobalBackButton();
     return;
   }
@@ -4115,13 +4166,16 @@ document.dispatchEvent(
       showSettingsPanel(previousPanel, true, true);
     }
 
+    updateOwnerStickyTitle();
     updateGlobalBackButton();
     return;
   }
 
+  /* PULIHKAN HALAMAN SEBELUMNYA */
   const previousPage = pageHistory.pop();
 
   if (!previousPage || !pages[previousPage]) {
+    updateOwnerStickyTitle();
     updateGlobalBackButton();
     return;
   }
@@ -4134,6 +4188,7 @@ document.dispatchEvent(
 
   currentPage = previousPage;
 
+  updateOwnerStickyTitle();
   updateGlobalBackButton();
 }
 
@@ -11780,7 +11835,6 @@ document.addEventListener("kopihub:logout", async event => {
   }
 });
 
-
 /* =========================================
    MULAI DASHBOARD OWNER
    GLOBAL NAVIGATION v2.0.0
@@ -11795,6 +11849,11 @@ document.addEventListener("kopihub:logout", async event => {
     nav.setActiveRole("owner");
   }
 
+  // Pindahkan formulir lama ke halaman Informasi Kedai.
+  if (typeof mountOwnerIdentityForm === "function") {
+    mountOwnerIdentityForm();
+  }
+
   // Pastikan hanya halaman Dashboard yang terlihat.
   Object.entries(pages).forEach(([name, element]) => {
     if (element) {
@@ -11805,7 +11864,10 @@ document.addEventListener("kopihub:logout", async event => {
   // Sinkronkan variabel halaman lokal.
   currentPage = "home";
 
-  // Perbarui judul dan tombol Kembali.
+  // Sinkronkan judul toolbar.
+  updateOwnerStickyTitle();
+
+  // Perbarui tombol Kembali.
   updateGlobalBackButton();
 
   // Muat data kedai seperti sebelumnya.

@@ -4013,7 +4013,7 @@ function goBackPage() {
   const nav = window.KopiHubNavigation;
 
   /* =========================================
-     PEMERIKSAAN FORMULIR BELUM DISIMPAN
+     PERLINDUNGAN PERUBAHAN INFORMASI KEDAI
   ========================================= */
 
   if (
@@ -4023,15 +4023,17 @@ function goBackPage() {
     ownerProfileFormDirty
   ) {
     const leave = confirm(
-      "Perubahan formulir belum disimpan. " +
+      "Perubahan Informasi Kedai belum disimpan. " +
       "Apakah Anda yakin ingin meninggalkan formulir?"
     );
 
     if (!leave) return;
 
     ownerProfileFormDirty = false;
+    ownerProfileSaveConfirmed = false;
   }
 
+ 
   /* =========================================
      RIWAYAT GABUNGAN GLOBAL
   ========================================= */

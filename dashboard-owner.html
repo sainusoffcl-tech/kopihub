@@ -3498,61 +3498,32 @@ function updateOwnerStickyTitle() {
 ========================================= */
 
   function updateGlobalBackButton() {
-  const hasPageHistory = pageHistory.length > 0;
+  const nav = window.KopiHubNavigation;
+  const navState = nav?.getState("owner");
 
-  const orderDetailPanel = $("owner-order-detail-panel");
+  const hasHistory = nav
+    ? Boolean(navState?.canGoBack)
+    : (
+        pageHistory.length > 0 ||
+        menuPanelHistory.length > 0 ||
+        transactionPanelHistory.length > 0 ||
+        reportPanelHistory.length > 0 ||
+        settingsPanelHistory.length > 0
+      );
 
-  const hasOrderDetail =
-    currentPage === "transaksi" &&
-    orderDetailPanel &&
-    !orderDetailPanel.hidden;
-
-  const hasMenuPanelHistory =
-    currentPage === "menu" &&
-    menuPanelHistory.length > 0;
-
-  const hasTransactionPanelHistory =
-    currentPage === "transaksi" &&
-    transactionPanelHistory.length > 0;
-
-  const hasReportPanelHistory =
-    currentPage === "laporan" &&
-    reportPanelHistory.length > 0;
-
-  const hasSettingsPanelHistory =
-    currentPage === "lainnya" &&
-    settingsPanelHistory.length > 0;
-
-  const hasHistory =
-    hasPageHistory ||
-    hasOrderDetail ||
-    hasMenuPanelHistory ||
-    hasTransactionPanelHistory ||
-    hasReportPanelHistory ||
-    hasSettingsPanelHistory;
-
-  /* TOMBOL KEMBALI TOOLBAR */
   if (headerBackButton) {
     headerBackButton.hidden = !hasHistory;
-
-    headerBackButton.setAttribute(
-      "aria-label",
-      "Kembali"
-    );
+    headerBackButton.setAttribute("aria-label", "Kembali");
   }
 
-  /* TOOLBAR SELALU TAMPIL */
   const ownerPageToolbar = $("owner-page-toolbar");
 
   if (ownerPageToolbar) {
     ownerPageToolbar.hidden = false;
   }
 
-  /* PERBARUI JUDUL HALAMAN */
   updateOwnerStickyTitle();
 }
-
-
 /* PINDAH HALAMAN UTAMA — GLOBAL NAVIGATION */
 function navigateToPage(pageName, options = {}) {
   if (!pages[pageName]) return;
@@ -3562,8 +3533,9 @@ function navigateToPage(pageName, options = {}) {
 
   if (pageName === previousPage) return;
 
-  /* SINKRONISASI NAVIGASI GLOBAL */
-  if (nav) {
+/* SINKRONISASI NAVIGASI GLOBAL */
+if (nav) {
+  if (options.navigationManaged !== true) {
     const state = nav.getState("owner");
 
     if (!state || !state.currentPage) {
@@ -3573,7 +3545,9 @@ function navigateToPage(pageName, options = {}) {
     nav.navigate("owner", pageName, {
       replace: options.replace === true
     });
-  } else {
+  }
+} else {
+   
     /* FALLBACK JIKA NAVIGASI GLOBAL BELUM TERSEDIA */
     if (
       options.fromBack !== true &&
@@ -3704,13 +3678,86 @@ function navigateToPage(pageName, options = {}) {
   }
 }
 
-
-/* TOMBOL KEMBALI GLOBAL — OWNER */
 function goBackPage() {
-
   const nav = window.KopiHubNavigation;
 
-  /* PRIORITAS 1: DETAIL TRANSAKSI */
+  /* RIWAYAT GABUNGAN GLOBAL */
+  if (nav) {
+    const result = nav.back("owner");
+
+    if (!result) {
+      updateGlobalBackButton();
+      return;
+    }
+
+    /* SAMAKAN ID HEADER DENGAN ID HALAMAN OWNER */
+    const pageAliases = {
+      dashboard: "home",
+      transactions: "transaksi",
+      reports: "laporan"
+    };
+
+    const targetPage =
+      pageAliases[result.page] || result.page;
+
+    /* PULIHKAN HALAMAN */
+    if (pages[targetPage] && targetPage !== currentPage) {
+      navigateToPage(targetPage, {
+        fromBack: true,
+        navigationManaged: true
+      });
+    }
+
+    /* PULIHKAN PANEL YANG TERAKHIR DIKUNJUNGI */
+    if (result.group && result.panel) {
+      switch (result.group) {
+        case "owner-menu":
+          showMenuPanel(
+            result.panel,
+            false,
+            true
+          );
+          break;
+
+        case "owner-transactions":
+          showTransactionPanel(
+            result.panel,
+            true,
+            true
+          );
+          break;
+
+        case "owner-reports":
+          showReportPanel(
+            result.panel,
+            true,
+            true
+          );
+          break;
+
+        case "owner-settings":
+          showSettingsPanel(
+            result.panel,
+            true,
+            true
+          );
+          break;
+      }
+    }
+
+    updateGlobalBackButton();
+
+    if (appScroll) {
+      appScroll.scrollTo({
+        top: 0,
+        behavior: "instant"
+      });
+    }
+
+    return;
+  }
+
+  /* FALLBACK JIKA NAVIGASI GLOBAL TIDAK TERSEDIA */
   const orderDetailPanel = $("owner-order-detail-panel");
 
   if (
@@ -3723,88 +3770,34 @@ function goBackPage() {
     return;
   }
 
-  /* PRIORITAS 2: PANEL TRANSAKSI */
-  if (
-    currentPage === "transaksi" &&
-    transactionPanelHistory.length > 0
-  ) {
-    const previousPanel = transactionPanelHistory.pop();
+  const localHistories = {
+    menu: menuPanelHistory,
+    transaksi: transactionPanelHistory,
+    laporan: reportPanelHistory,
+    lainnya: settingsPanelHistory
+  };
 
-    showTransactionPanel(
-      previousPanel,
-      true,
-      true
-    );
+  const localHistory = localHistories[currentPage];
 
-    updateGlobalBackButton();
-    return;
-  }
+  if (localHistory?.length) {
+    const previousPanel = localHistory.pop();
 
-  /* PRIORITAS 3: PANEL KELOLA MENU */
-  if (
-    currentPage === "menu" &&
-    menuPanelHistory.length > 0
-  ) {
-    const previousPanel = menuPanelHistory.pop();
-
-    showMenuPanel(
-      previousPanel,
-      false,
-      true
-    );
-
-    updateGlobalBackButton();
-    return;
-  }
-
-  /* PRIORITAS 4: PANEL LAPORAN */
-  if (
-    currentPage === "laporan" &&
-    reportPanelHistory.length > 0
-  ) {
-    const previousPanel = reportPanelHistory.pop();
-
-    showReportPanel(
-      previousPanel,
-      true,
-      true
-    );
-
-    updateGlobalBackButton();
-    return;
-  }
-
-  /* PRIORITAS 5: PANEL PENGATURAN */
-  if (
-    currentPage === "lainnya" &&
-    settingsPanelHistory.length > 0
-  ) {
-    const previousPanel = settingsPanelHistory.pop();
-
-    showSettingsPanel(
-      previousPanel,
-      true,
-      true
-    );
-
-    updateGlobalBackButton();
-    return;
-  }
-
-  /* PRIORITAS 6: RIWAYAT HALAMAN GLOBAL */
-  let previousPage = null;
-
-  if (nav) {
-    const result = nav.backPage("owner");
-
-    if (result) {
-      previousPage = result;
+    if (currentPage === "menu") {
+      showMenuPanel(previousPanel, false, true);
+    } else if (currentPage === "transaksi") {
+      showTransactionPanel(previousPanel, true, true);
+    } else if (currentPage === "laporan") {
+      showReportPanel(previousPanel, true, true);
+    } else if (currentPage === "lainnya") {
+      showSettingsPanel(previousPanel, true, true);
     }
-  } else if (pageHistory.length > 0) {
-    previousPage = pageHistory.pop();
+
+    updateGlobalBackButton();
+    return;
   }
 
-  /* TIDAK MEMAKSA KEMBALI KE DASHBOARD */
+  const previousPage = pageHistory.pop();
+
   if (!previousPage || !pages[previousPage]) {
     updateGlobalBackButton();
     return;
@@ -3819,14 +3812,8 @@ function goBackPage() {
   currentPage = previousPage;
 
   updateGlobalBackButton();
-
-  if (appScroll) {
-    appScroll.scrollTo({
-      top: 0,
-      behavior: "instant"
-    });
-  }
 }
+
 
 /* =====================================================
    NAVIGASI PANEL TRANSAKSI OWNER
@@ -3856,9 +3843,27 @@ function showTransactionPanel(
   const previousPanel =
     currentTransactionPanel || "transaction-home-panel";
 
-  if (!fromBack && panelId !== previousPanel) {
+  const nav = window.KopiHubNavigation;
+
+if (panelId !== previousPanel) {
+  if (nav) {
+    if (fromBack) {
+      nav.replacePanel(
+        "owner",
+        "owner-transactions",
+        panelId
+      );
+    } else {
+      nav.navigatePanel(
+        "owner",
+        "owner-transactions",
+        panelId
+      );
+    }
+  } else if (!fromBack) {
     transactionPanelHistory.push(previousPanel);
   }
+}
 
   currentTransactionPanel = panelId;
 
@@ -3987,9 +3992,27 @@ function showReportPanel(
   const previousPanel =
     currentReportPanel || "report-summary-panel";
 
-  if (!fromBack && panelId !== previousPanel) {
+  const nav = window.KopiHubNavigation;
+
+if (panelId !== previousPanel) {
+  if (nav) {
+    if (fromBack) {
+      nav.replacePanel(
+        "owner",
+        "owner-reports",
+        panelId
+      );
+    } else {
+      nav.navigatePanel(
+        "owner",
+        "owner-reports",
+        panelId
+      );
+    }
+  } else if (!fromBack) {
     reportPanelHistory.push(previousPanel);
   }
+}
 
   currentReportPanel = panelId;
 

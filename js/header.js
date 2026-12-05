@@ -1,22 +1,25 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.5.5
+   Versi: 3.0.0
 
    TERINTEGRASI DENGAN:
-   - js/navigation.js v1.2.0
+   - js/navigation.js v2.0.0
    - components/header.html v1.5.0
-   - css/header.css v2.4.0
+   - css/header.css v3.0.0
    - css/design-system.css v1.9.0
 
-   REVISI v2.5.4:
-   - Mempertahankan kelompok accordion Admin
-   - Menambahkan accordion Operasional Kedai untuk Owner
-   - Menambahkan accordion Pengaturan untuk Owner
-   - Menambahkan accordion Operasional Kasir untuk Kasir
-   - Menambahkan accordion Akun & Preferensi untuk Kasir
-   - Mempertahankan seluruh ID aksi navigasi sebelumnya
-   - Mempertahankan accordion satu kelompok terbuka
+   REVISI v3.0.0:
+   - Menyelaraskan Header dengan Navigation v2.0.0
+   - Mendukung menu full-screen slide-in dari kiri
+   - Accordion tertutup setiap kali menu dibuka
+   - Mempertahankan satu kelompok accordion terbuka
+   - Memisahkan tujuan halaman submenu Owner
+   - Mengaktifkan Preferensi Notifikasi Owner
+   - Menggunakan riwayat navigasi gabungan untuk tombol Kembali
+   - Menambahkan pengelolaan fokus dan Escape
+   - Menjaga penguncian scroll ketika menu terbuka
+   - Mempertahankan ID aksi navigasi yang sudah ada
 
    TIDAK MENGUBAH:
    - Autentikasi
@@ -29,8 +32,12 @@
 (() => {
   "use strict";
 
-  const HEADER_VERSION = "2.5.5";
-  const CSS_VERSION = "2.4.0";
+  /* =====================================================
+     KONFIGURASI VERSI
+  ===================================================== */
+
+  const HEADER_VERSION = "3.0.0";
+  const CSS_VERSION = "3.0.0";
 
   const BASE_PATH = "/kopihub/";
 
@@ -38,7 +45,7 @@
   const ROOT_SELECTOR = "[data-kh-header-root]";
 
   const MENU_OPEN_CLASS = "kh-active";
-  const MENU_CLOSE_DELAY = 250;
+  const MENU_CLOSE_DELAY = 300;
 
   const initializedRoots = new WeakSet();
 
@@ -62,6 +69,10 @@
 
   const ROLE_CONFIG = {
 
+    /* =================================================
+       ADMIN
+    ================================================= */
+
     admin: {
       identity: "Admin",
       tagline: "Platform Management Center",
@@ -79,6 +90,7 @@
           id: "group-users",
           label: "Pengguna & Akses",
           icon: "users",
+
           children: [
             {
               id: "users",
@@ -102,6 +114,7 @@
           id: "group-platform",
           label: "Pengelolaan Platform",
           icon: "layers",
+
           children: [
             {
               id: "orders",
@@ -120,6 +133,7 @@
           id: "group-commission",
           label: "Komisi KopiHub",
           icon: "wallet",
+
           children: [
             {
               id: "commission-summary",
@@ -153,6 +167,7 @@
           id: "group-settings",
           label: "Pengaturan Platform",
           icon: "settings",
+
           children: [
             {
               id: "service-fee",
@@ -192,7 +207,6 @@
       ]
     },
 
-     
     /* =================================================
        OWNER
     ================================================= */
@@ -216,6 +230,7 @@
           id: "group-owner-operations",
           label: "Operasional Kedai",
           icon: "store",
+
           children: [
             {
               id: "transactions",
@@ -241,6 +256,7 @@
           id: "group-owner-shop-settings",
           label: "Pengaturan Kedai",
           icon: "store",
+
           children: [
             {
               id: "identity",
@@ -276,6 +292,7 @@
           id: "group-owner-account-settings",
           label: "Pengaturan Akun",
           icon: "user-round-cog",
+
           children: [
             {
               id: "account-settings",
@@ -295,8 +312,7 @@
             {
               id: "notification-preferences",
               label: "Preferensi Notifikasi",
-              icon: "bell",
-              disabled: true
+              icon: "bell"
             }
           ]
         },
@@ -312,8 +328,7 @@
       ]
     },
 
-     
- /* =================================================
+    /* =================================================
        KASIR
     ================================================= */
 
@@ -334,6 +349,7 @@
           id: "group-cashier-operations",
           label: "Operasional Kasir",
           icon: "shopping-bag",
+
           children: [
             {
               id: "orders",
@@ -357,6 +373,7 @@
           id: "group-cashier-account",
           label: "Akun & Preferensi",
           icon: "user-round-cog",
+
           children: [
             {
               id: "profile",
@@ -418,12 +435,23 @@
   const MENU_DESCRIPTIONS = {
 
     admin: {
-      dashboard: "Ringkasan dan pemantauan platform KopiHub",
-      partners: "Kelola kedai yang bergabung dengan KopiHub",
-      applications: "Periksa dan kelola pendaftaran kedai mitra",
-      users: "Kelola akun pengguna dan hak akses platform",
-      orders: "Pantau pesanan dari seluruh kedai mitra",
-      transactions: "Pantau transaksi pada platform KopiHub",
+      dashboard:
+        "Ringkasan dan pemantauan platform KopiHub",
+
+      partners:
+        "Kelola kedai yang bergabung dengan KopiHub",
+
+      applications:
+        "Periksa dan kelola pendaftaran kedai mitra",
+
+      users:
+        "Kelola akun pengguna dan hak akses platform",
+
+      orders:
+        "Pantau pesanan dari seluruh kedai mitra",
+
+      transactions:
+        "Pantau transaksi pada platform KopiHub",
 
       "commission-summary":
         "Ringkasan komisi dan biaya layanan KopiHub",
@@ -462,16 +490,21 @@
         "Keluar dari akun Admin KopiHub"
     },
 
-        owner: {
-      home: "Lihat ringkasan aktivitas dan performa kedai",
+    owner: {
+      home:
+        "Lihat ringkasan aktivitas dan performa kedai",
 
-      transactions: "Pantau dan kelola transaksi kedai",
+      transactions:
+        "Pantau dan kelola transaksi kedai",
 
-      reports: "Lihat laporan penjualan dan performa kedai",
+      reports:
+        "Lihat laporan penjualan dan performa kedai",
 
-      menu: "Tambah, ubah, dan kelola daftar menu kedai",
+      menu:
+        "Tambah, ubah, dan kelola daftar menu kedai",
 
-      identity: "Lihat dan kelola informasi kedai",
+      identity:
+        "Lihat dan kelola informasi kedai",
 
       "payment-settings":
         "Atur metode dan rekening pembayaran kedai",
@@ -497,23 +530,42 @@
       "notification-preferences":
         "Atur preferensi pemberitahuan akun",
 
-      logout: "Keluar dari akun"
+      logout:
+        "Keluar dari akun"
     },
 
     cashier: {
-      home: "Lihat ringkasan aktivitas kasir",
-      orders: "Lihat dan proses pesanan pelanggan",
-      pos: "Buat pesanan langsung melalui kasir",
-      profile: "Lihat informasi akun dan profil kasir",
-      settings: "Atur preferensi dan pemberitahuan kasir",
-      refresh: "Perbarui daftar pesanan terbaru",
-      logout: "Akhiri sesi dan shift kasir"
+      home:
+        "Lihat ringkasan aktivitas kasir",
+
+      orders:
+        "Lihat dan proses pesanan pelanggan",
+
+      pos:
+        "Buat pesanan langsung melalui kasir",
+
+      profile:
+        "Lihat informasi akun dan profil kasir",
+
+      settings:
+        "Atur preferensi dan pemberitahuan kasir",
+
+      refresh:
+        "Perbarui daftar pesanan terbaru",
+
+      logout:
+        "Akhiri sesi dan shift kasir"
     },
 
     customer: {
-      "customer-orders": "Pantau status pesanan Anda",
-      "shop-info": "Lihat informasi kedai ini",
-      "about-kopihub": "Kenali platform KopiHub"
+      "customer-orders":
+        "Pantau status pesanan Anda",
+
+      "shop-info":
+        "Lihat informasi kedai ini",
+
+      "about-kopihub":
+        "Kenali platform KopiHub"
     }
 
   };
@@ -523,10 +575,13 @@
   ===================================================== */
 
   const ADMIN_PAGE_MAP = {
+
     dashboard: "dashboard",
+
     partners: "shops",
     applications: "applications",
     users: "users",
+
     orders: "orders",
     transactions: "platformTransactions",
 
@@ -541,31 +596,40 @@
     "platform-logo": "settings-platform-logo",
     "platform-info": "settings-platform-info",
 
-    settings: "settings"
+    settings: "settings",
+    audit: "audit"
+
   };
 
-     /* =====================================================
+  /* =====================================================
      PEMETAAN HALAMAN OWNER
+     
+     Setiap submenu memiliki ID tujuan sendiri.
+     Tidak lagi diarahkan ke halaman "lainnya".
   ===================================================== */
 
   const OWNER_PAGE_MAP = {
+
     home: "home",
-    transactions: "transaksi",
-    reports: "laporan",
+
+    transactions: "transactions",
+    reports: "reports",
     menu: "menu",
 
-    identity: "lainnya",
-    "payment-settings": "lainnya",
-    "tax-service-fees": "lainnya",
-    "business-hours": "lainnya",
-    "shop-location": "lainnya",
+    identity: "identity",
+    "payment-settings": "payment-settings",
+    "tax-service-fees": "tax-service-fees",
+    "business-hours": "business-hours",
+    "shop-location": "shop-location",
 
-    "account-settings": "lainnya",
-    "account-security": "lainnya",
-    "change-password": "lainnya"
+    "account-settings": "account-settings",
+    "account-security": "account-security",
+    "change-password": "change-password",
+    "notification-preferences": "notification-preferences"
+
   };
- 
-/* =====================================================
+
+  /* =====================================================
      UTILITAS DASAR
   ===================================================== */
 
@@ -1136,9 +1200,11 @@
           "false"
         );
 
-        const submenu = list.querySelector(
-          `[data-kh-submenu="${id}"]`
-        );
+        const submenu = Array.from(
+          list.querySelectorAll("[data-kh-submenu]")
+        ).find(element => {
+          return element.dataset.khSubmenu === id;
+        });
 
         if (submenu) {
           submenu.hidden = true;
@@ -1149,13 +1215,17 @@
         );
 
         if (icon) {
+
           icon.setAttribute(
             "data-lucide",
             "chevron-down"
           );
+
         }
 
       });
+
+    refreshIcons(list);
 
   }
 
@@ -1163,13 +1233,17 @@
 
     if (!list || !id) return;
 
-    const toggle = list.querySelector(
-      `[data-kh-accordion="${id}"]`
-    );
+    const toggle = Array.from(
+      list.querySelectorAll("[data-kh-accordion]")
+    ).find(element => {
+      return element.dataset.khAccordion === id;
+    });
 
-    const submenu = list.querySelector(
-      `[data-kh-submenu="${id}"]`
-    );
+    const submenu = Array.from(
+      list.querySelectorAll("[data-kh-submenu]")
+    ).find(element => {
+      return element.dataset.khSubmenu === id;
+    });
 
     if (!toggle || !submenu) return;
 
@@ -1219,7 +1293,23 @@
   }
 
   /* =====================================================
-     MEMBUKA MENU
+     MENGEMBALIKAN FOKUS KE TOMBOL HAMBURGER
+  ===================================================== */
+
+  function restoreMenuFocus(root) {
+
+    const openButton = root.querySelector(
+      "[data-kh-menu-open]"
+    );
+
+    if (openButton) {
+      openButton.focus();
+    }
+
+  }
+
+  /* =====================================================
+     MEMBUKA MENU GLOBAL
   ===================================================== */
 
   function openMenu(root) {
@@ -1236,15 +1326,27 @@
       "[data-kh-menu-open]"
     );
 
+    const closeButton = root.querySelector(
+      "[data-kh-menu-close]"
+    );
+
+    const list = root.querySelector(
+      "[data-kh-menu-list]"
+    );
+
     if (!menu || !overlay) return;
 
     if (isMenuOpen(root)) return;
 
+    // Accordion selalu tertutup saat menu dibuka.
+    closeAllSubmenus(list);
+
+    // Tampilkan elemen sebelum animasi.
     overlay.hidden = false;
     menu.hidden = false;
 
-    menu.classList.add(MENU_OPEN_CLASS);
-    overlay.classList.add(MENU_OPEN_CLASS);
+    menu.classList.remove(MENU_OPEN_CLASS);
+    overlay.classList.remove(MENU_OPEN_CLASS);
 
     menu.setAttribute(
       "aria-hidden",
@@ -1253,22 +1355,34 @@
 
     menu.inert = false;
 
+    // Kunci halaman di belakang menu.
+    document.body.classList.add(
+      "kh-header-menu-open"
+    );
+
     openButton?.setAttribute(
       "aria-expanded",
       "true"
     );
 
-    document.body.classList.add(
-      "kh-header-menu-open"
-    );
+    // Jalankan animasi setelah elemen ditampilkan.
+    requestAnimationFrame(() => {
+
+      menu.classList.add(MENU_OPEN_CLASS);
+
+      overlay.classList.add(MENU_OPEN_CLASS);
+
+      closeButton?.focus();
+
+    });
 
   }
 
   /* =====================================================
-     MENUTUP MENU
+     MENUTUP MENU GLOBAL
   ===================================================== */
 
-  function closeMenu(root) {
+  function closeMenu(root, restoreFocus = true) {
 
     const menu = root.querySelector(
       "[data-kh-menu]"
@@ -1284,7 +1398,10 @@
 
     if (!menu || !overlay) return;
 
+    if (!isMenuOpen(root)) return;
+
     menu.classList.remove(MENU_OPEN_CLASS);
+
     overlay.classList.remove(MENU_OPEN_CLASS);
 
     menu.setAttribute(
@@ -1305,10 +1422,16 @@
 
     window.setTimeout(() => {
 
+      // Jangan sembunyikan jika menu sudah dibuka kembali.
       if (!isMenuOpen(root)) {
 
         overlay.hidden = true;
+
         menu.hidden = true;
+
+        if (restoreFocus) {
+          restoreMenuFocus(root);
+        }
 
       }
 
@@ -1326,7 +1449,8 @@
     action
   ) {
 
-    closeMenu(root);
+    // Navigasi tidak perlu mengembalikan fokus ke hamburger.
+    closeMenu(root, false);
 
     role = normalizeRole(role);
 
@@ -1341,7 +1465,7 @@
 
     }
 
-        const page =
+    const page =
       role === "admin"
         ? ADMIN_PAGE_MAP[action] || action
         : role === "owner"
@@ -1377,9 +1501,12 @@
 
   /* =====================================================
      NAVIGASI KEMBALI GLOBAL
+     
+     Navigation v2.0.0 menggunakan riwayat gabungan:
+     halaman, panel, subpanel, dan langkah.
   ===================================================== */
 
-  function handleBack(role, group = null) {
+  function handleBack(role) {
 
     role = normalizeRole(role);
 
@@ -1387,45 +1514,25 @@
       window.KopiHubNavigation;
 
     if (
-      navigation &&
-      typeof navigation.back === "function"
+      !navigation ||
+      typeof navigation.back !== "function"
     ) {
 
-      const result = navigation.back(
-        role,
-        group
+      dispatchDocumentEvent(
+        "kopihub:back",
+        {
+          role,
+          navigationManaged: false
+        }
       );
 
-      if (result) {
+      return null;
 
-        const detail = {
-          role,
-          level: result.level,
-          navigationManaged: true,
-          result
-        };
+    }
 
-        if (result.level === "panel") {
+    const result = navigation.back(role);
 
-          detail.group = result.group;
-          detail.previousPanel = result.previousPanel;
-          detail.panel = result.panel;
-
-        } else if (result.level === "page") {
-
-          detail.previousPage = result.previousPage;
-          detail.page = result.page;
-
-        }
-
-        dispatchDocumentEvent(
-          "kopihub:back",
-          detail
-        );
-
-        return result;
-
-      }
+    if (!result) {
 
       dispatchDocumentEvent(
         "kopihub:back-unavailable",
@@ -1443,11 +1550,19 @@
       "kopihub:back",
       {
         role,
-        navigationManaged: false
+        level: "history",
+        navigationManaged: true,
+
+        page: result.page,
+        group: result.group,
+        panel: result.panel,
+        step: result.step,
+
+        result
       }
     );
 
-    return null;
+    return result;
 
   }
 
@@ -1483,19 +1598,27 @@
 
     openButton?.addEventListener(
       "click",
-      () => openMenu(root)
+      () => {
+        openMenu(root);
+      }
     );
 
-    /* MENUTUP MENU */
+    /* MENUTUP MENU DENGAN TOMBOL X */
 
     closeButton?.addEventListener(
       "click",
-      () => closeMenu(root)
+      () => {
+        closeMenu(root);
+      }
     );
+
+    /* MENUTUP MENU DENGAN OVERLAY */
 
     overlay?.addEventListener(
       "click",
-      () => closeMenu(root)
+      () => {
+        closeMenu(root);
+      }
     );
 
     /* ACCORDION DAN AKSI NAVIGASI */
@@ -1554,6 +1677,8 @@
           event.key === "Escape" &&
           isMenuOpen(root)
         ) {
+
+          event.preventDefault();
 
           closeMenu(root);
 
@@ -1739,7 +1864,9 @@
 
       document
         .querySelectorAll(ROOT_SELECTOR)
-        .forEach(root => refreshIcons(root));
+        .forEach(root => {
+          refreshIcons(root);
+        });
 
     },
 
@@ -1777,7 +1904,7 @@
 
     },
 
-    back(role = null, group = null) {
+    back(role = null) {
 
       const placeholder = document.querySelector(
         HEADER_SELECTOR
@@ -1789,10 +1916,7 @@
         "customer"
       );
 
-      return handleBack(
-        targetRole,
-        group
-      );
+      return handleBack(targetRole);
 
     }
 

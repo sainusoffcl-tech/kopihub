@@ -3595,7 +3595,6 @@ function updateOwnerStickyTitle() {
   else if (currentPage === "lainnya") {
     const settingsTitles = {
       "settings-home-panel": "Pengaturan Kedai",
-      "profil-kedai": "Identitas Kedai",
       "pengaturan-pbjt": "Pengaturan Pajak PBJT",
       "manajemen-kasir": "Manajemen Kasir",
       "pengaturan-metode-pembayaran": "Metode Pembayaran",
@@ -4549,7 +4548,7 @@ function showSettingsPanel(
       element.hidden = id !== panelId;
     }
   });
-console.log("Status hidden sesudah:", $("pengaturan-akun")?.hidden);
+
   /* JUDUL DAN DESKRIPSI HALAMAN */
   const isHome =
     panelId === "settings-home-panel";
@@ -10565,7 +10564,19 @@ if (file) {
   }
 });
 
+/* DETEKSI PERUBAHAN FORMULIR INFORMASI KEDAI */
+["profile-shop-name", "profile-shop-description", "profile-shop-logo"]
+  .forEach(id => {
+    const input = $(id);
 
+    input?.addEventListener("input", () => {
+      ownerProfileFormDirty = true;
+    });
+
+    input?.addEventListener("change", () => {
+      ownerProfileFormDirty = true;
+    });
+  });
 /* =====================================================
    SIMPAN PENGATURAN PAJAK PBJT OWNER
    ===================================================== */

@@ -3312,8 +3312,136 @@ a,
 
 </section>
 <!-- PENUTUP HALAMAN LAINNYA -->
+<!-- HALAMAN MANDIRI INFORMASI KEDAI -->
+<section class="page" id="page-identity" hidden>
 
-    </main>
+  <h1 class="page-heading">Informasi Kedai</h1>
+
+  <p class="page-description">
+    Lihat dan kelola informasi identitas kedai Anda.
+  </p>
+
+  <!-- RINGKASAN INFORMASI KEDAI -->
+  <section class="panel" id="identity-summary-panel">
+
+    <h2>Ringkasan Informasi Kedai</h2>
+
+    <p class="muted">
+      Informasi ini digunakan untuk mengenali dan menampilkan
+      profil kedai Anda di KopiHub.
+    </p>
+
+    <div class="settings-item">
+      <div class="settings-icon">🏪</div>
+      <div class="settings-info">
+        <strong>Nama Kedai</strong>
+        <span id="identity-summary-name">Memuat...</span>
+      </div>
+    </div>
+
+    <div class="settings-item">
+      <div class="settings-icon">📝</div>
+      <div class="settings-info">
+        <strong>Deskripsi Kedai</strong>
+        <span id="identity-summary-description">Memuat...</span>
+      </div>
+    </div>
+
+    <div class="settings-item">
+      <div class="settings-icon">🖼️</div>
+      <div class="settings-info">
+        <strong>Logo Kedai</strong>
+        <span id="identity-summary-logo">Memuat...</span>
+      </div>
+    </div>
+
+    <p
+      id="identity-summary-message"
+      class="muted"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+    <div class="button-stack">
+      <button
+        type="button"
+        class="primary"
+        id="open-identity-form"
+      >
+        Kelola Informasi Kedai
+      </button>
+    </div>
+
+  </section>
+
+  <!-- TEMPAT FORMULIR LAMA DIPINDAHKAN -->
+  <div id="identity-form-host"></div>
+
+  <!-- PEMERIKSAAN PERUBAHAN -->
+  <section
+    class="panel"
+    id="identity-review-panel"
+    hidden
+  >
+
+    <h2>Periksa Perubahan</h2>
+
+    <p class="muted">
+      Periksa kembali informasi berikut sebelum menyimpan
+      perubahan profil kedai.
+    </p>
+
+    <div class="settings-item">
+      <div class="settings-info">
+        <strong>Nama Kedai</strong>
+        <span id="identity-review-name">-</span>
+      </div>
+    </div>
+
+    <div class="settings-item">
+      <div class="settings-info">
+        <strong>Deskripsi Kedai</strong>
+        <span id="identity-review-description">-</span>
+      </div>
+    </div>
+
+    <div class="settings-item">
+      <div class="settings-info">
+        <strong>Logo Kedai</strong>
+        <span id="identity-review-logo">-</span>
+      </div>
+    </div>
+
+    <div class="button-stack">
+      <button
+        type="button"
+        class="secondary"
+        id="identity-review-edit"
+      >
+        Periksa Kembali
+      </button>
+
+      <button
+        type="button"
+        class="primary"
+        id="identity-review-confirm"
+      >
+        Konfirmasi dan Simpan
+      </button>
+    </div>
+
+    <p
+      id="identity-review-message"
+      class="muted"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </section>
+
+</section>
+    
+  </main>
 
     <!-- FOOTER GLOBAL KOPIHUB -->
     <div data-kopihub-footer></div>
@@ -3466,25 +3594,38 @@ function updateOwnerStickyTitle() {
 
   else if (currentPage === "lainnya") {
     const settingsTitles = {
-  "settings-home-panel": "Pengaturan Kedai",
-  "profil-kedai": "Identitas Kedai",
-  "pengaturan-pbjt": "Pengaturan Pajak PBJT",
-  "manajemen-kasir": "Manajemen Kasir",
-  "pengaturan-metode-pembayaran": "Metode Pembayaran",
-  "pengaturan-waktu-pembayaran": "Pengaturan Waktu Pembayaran",
-  "tagihan-kopihub": "Tagihan KopiHub",
-  "pengaturan-akun": "Pengaturan Akun"
-};
-
+      "settings-home-panel": "Pengaturan Kedai",
+      "profil-kedai": "Identitas Kedai",
+      "pengaturan-pbjt": "Pengaturan Pajak PBJT",
+      "manajemen-kasir": "Manajemen Kasir",
+      "pengaturan-metode-pembayaran": "Metode Pembayaran",
+      "pengaturan-waktu-pembayaran": "Pengaturan Waktu Pembayaran",
+      "tagihan-kopihub": "Tagihan KopiHub",
+      "pengaturan-akun": "Pengaturan Akun"
+    };
 
     title =
       settingsTitles[currentSettingsPanel] || "Pengaturan Kedai";
   }
 
+  else if (currentPage === "identity") {
+    const identityTitles = {
+      "identity-summary": "Informasi Kedai",
+      "identity-form": "Kelola Informasi Kedai",
+      "identity-review": "Periksa Perubahan"
+    };
+
+    const identityStep =
+      window.KopiHubNavigation
+        ?.getState("owner")
+        ?.currentStep;
+
+    title =
+      identityTitles[identityStep] || "Informasi Kedai";
+  }
+
   titleElement.textContent = title;
 }
-
-  
 /* =========================================
 
    TOMBOL KEMBALI GLOBAL & JUDUL TOOLBAR STICKY
@@ -3526,7 +3667,166 @@ function updateOwnerStickyTitle() {
 
   updateOwnerStickyTitle();
 }
-/* PINDAH HALAMAN UTAMA — GLOBAL NAVIGATION */
+
+ /* =====================================================
+   INFORMASI KEDAI — NAVIGASI BERTINGKAT
+===================================================== */
+
+let ownerProfileFormDirty = false;
+let ownerProfileSaveConfirmed = false;
+
+function renderIdentitySummary() {
+  const shop = selectedShop();
+
+  const nameElement = $("identity-summary-name");
+  const descriptionElement =
+    $("identity-summary-description");
+  const logoElement = $("identity-summary-logo");
+
+  if (!shop) {
+    if (nameElement) {
+      nameElement.textContent = "Kedai belum dipilih";
+    }
+
+    if (descriptionElement) {
+      descriptionElement.textContent = "-";
+    }
+
+    if (logoElement) {
+      logoElement.textContent = "-";
+    }
+
+    return;
+  }
+
+  if (nameElement) {
+    nameElement.textContent = shop.name || "-";
+  }
+
+  if (descriptionElement) {
+    descriptionElement.textContent =
+      shop.description || "Belum ada deskripsi";
+  }
+
+  if (logoElement) {
+    logoElement.textContent = shop.logo_url
+      ? "Logo sudah tersedia"
+      : "Belum ada logo";
+  }
+}
+
+function showIdentityView(view) {
+  const summary = $("identity-summary-panel");
+  const form = $("profil-kedai");
+  const review = $("identity-review-panel");
+
+  if (!summary || !form || !review) return;
+
+  summary.hidden = view !== "summary";
+  form.hidden = view !== "form";
+  review.hidden = view !== "review";
+
+  if (view === "summary") {
+    renderIdentitySummary();
+  }
+
+  updateGlobalBackButton();
+
+  if (appScroll) {
+    appScroll.scrollTo({
+      top: 0,
+      behavior: "instant"
+    });
+  }
+}
+
+function openOwnerIdentityPage(options = {}) {
+  navigateToPage("identity", options);
+
+  const nav = window.KopiHubNavigation;
+
+  if (nav) {
+    nav.replaceStep(
+      "owner",
+      "identity-summary"
+    );
+  }
+
+  showIdentityView("summary");
+}
+
+/* PINDAHKAN FORMULIR LAMA KE HALAMAN MANDIRI */
+function mountOwnerIdentityForm() {
+  const formPanel = $("profil-kedai");
+  const host = $("identity-form-host");
+
+  if (!formPanel || !host) return;
+
+  if (formPanel.parentElement !== host) {
+    host.appendChild(formPanel);
+  }
+
+  formPanel.hidden = true;
+}
+
+/* BUKA FORMULIR */
+$("open-identity-form")?.addEventListener("click", () => {
+  const nav = window.KopiHubNavigation;
+
+  if (nav) {
+    nav.navigateStep(
+      "owner",
+      "identity-form"
+    );
+  }
+
+  ownerProfileFormDirty = false;
+  showIdentityView("form");
+});
+
+/* KEMBALI DARI PEMERIKSAAN KE FORMULIR */
+$("identity-review-edit")?.addEventListener("click", () => {
+  const nav = window.KopiHubNavigation;
+
+  if (nav) {
+    nav.back("owner");
+  }
+
+  showIdentityView("form");
+});
+
+/* KONFIRMASI PENYIMPANAN */
+$("identity-review-confirm")?.addEventListener("click", () => {
+  const form = $("shop-profile-form");
+  const confirmButton = $("identity-review-confirm");
+
+  if (!form) return;
+
+  ownerProfileSaveConfirmed = true;
+  confirmButton.disabled = true;
+
+  form.requestSubmit();
+});
+
+/* PEMULIHAN TAMPILAN SAAT TOMBOL KEMBALI DIGUNAKAN */
+document.addEventListener(
+  "kopihub:owner-step-restore",
+  event => {
+    if (event.detail?.role !== "owner") return;
+    if (event.detail?.page !== "identity") return;
+
+    const step = event.detail.step;
+
+    if (step === "identity-form") {
+      showIdentityView("form");
+    } else if (step === "identity-review") {
+      showIdentityView("review");
+    } else {
+      showIdentityView("summary");
+    }
+  }
+);  
+   /* PINDAH HALAMAN UTAMA — GLOBAL NAVIGATION */
 function navigateToPage(pageName, options = {}) {
   if (!pages[pageName]) return;
 

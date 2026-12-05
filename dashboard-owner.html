@@ -10387,42 +10387,115 @@ $("remove-shop-logo").addEventListener("click", () => {
 });
 
 
+
 /* SIMPAN PROFIL KEDAI */
 $("shop-profile-form").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const shop = selectedShop();
+  const form = event.currentTarget;
+  const nav = window.KopiHubNavigation;
+
   const message = $("profile-message");
   const saveButton = $("save-shop-profile");
   const fileInput = $("profile-shop-logo");
   const preview = $("profile-logo-preview");
   const image = $("profile-logo-image");
 
-  if (!client || !shop) {
-    message.textContent = "Pilih kedai terlebih dahulu.";
+  /*
+    TAHAP 1:
+    PENGIRIMAN PERTAMA HANYA MEMBUKA
+    HALAMAN PERIKSA PERUBAHAN.
+  */
+  if (!ownerProfileSaveConfirmed) {
+    if (!form.reportValidity()) return;
+
+    const shop = selectedShop();
+
+    if (!client || !shop) {
+      message.textContent =
+        "Pilih kedai terlebih dahulu.";
+      return;
+    }
+
+    const name =
+      $("profile-shop-name").value.trim();
+
+    const description =
+      $("profile-shop-description").value.trim();
+
+    const file = fileInput.files?.[0] || null;
+
+    if (!name) {
+      message.textContent =
+        "Nama kedai wajib diisi.";
+      return;
+    }
+
+    if (
+      file &&
+      (
+        !["image/png", "image/jpeg", "image/webp"]
+          .includes(file.type) ||
+        file.size > 20 * 1024 * 1024
+      )
+    ) {
+      message.textContent =
+        "Pilih gambar JPG, JPEG, atau WebP " +
+        "dengan ukuran maksimal 20 MB.";
+      return;
+    }
+
+    const removeLogo =
+      !file &&
+      preview.hidden &&
+      Boolean(shop.logo_url);
+
+    $("identity-review-name").textContent = name;
+
+    $("identity-review-description").textContent =
+      description || "Tidak ada deskripsi";
+
+    $("identity-review-logo").textContent =
+      file
+        ? "Logo baru akan diunggah"
+        : removeLogo
+          ? "Logo akan dihapus"
+          : shop.logo_url
+            ? "Logo saat ini dipertahankan"
+            : "Tidak ada logo";
+
+    $("identity-review-message").textContent =
+      "Periksa kembali informasi sebelum menyimpan.";
+
+    if (!nav) {
+      message.textContent =
+        "Navigasi belum siap. Silakan muat ulang halaman.";
+      return;
+    }
+
+    nav.navigateStep("owner", "identity-review");
+    showIdentityView("review");
+
     return;
   }
 
+  /*
+    TAHAP 2:
+    KONFIRMASI SUDAH DIBERIKAN.
+    LANJUTKAN PENYIMPANAN ASLI.
+  */
+  ownerProfileSaveConfirmed = false;
+
+  const shop = selectedShop();
   const name = $("profile-shop-name").value.trim();
   const description =
     $("profile-shop-description").value.trim();
 
   const file = fileInput.files?.[0] || null;
 
-  if (!name) {
-    message.textContent = "Nama kedai wajib diisi.";
-    return;
-  }
-
-  if (
-    file &&
-    (
-      !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
-      file.size > 20 * 1024 * 1024
-    )
-  ) {
+  if (!client || !shop) {
     message.textContent =
-  "Pilih gambar JPG, JPEG, PNG, atau WebP dengan ukuran maksimal 20 MB.";
+      "Pilih kedai terlebih dahulu.";
     return;
   }
 
@@ -10437,6 +10510,12 @@ $("shop-profile-form").addEventListener("submit", async event => {
 
   saveButton.disabled = true;
   message.textContent = "Menyimpan profil kedai...";
+
+  try {
+    let logoUrl = removeLogo
+      ? null
+      : originalLogoUrl;
+
 
   try {
     let logoUrl = removeLogo

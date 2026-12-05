@@ -11820,6 +11820,57 @@ document.addEventListener("kopihub:navigate", event => {
 
   const action = detail.action || detail.page;
 
+  /* =========================================
+     PERLINDUNGAN PERUBAHAN INFORMASI KEDAI
+     SAAT NAVIGASI GLOBAL
+  ========================================= */
+
+  if (
+    action !== "identity" &&
+    currentPage === "identity" &&
+    ownerProfileFormDirty
+  ) {
+    const leave = confirm(
+      "Perubahan Informasi Kedai belum disimpan. " +
+      "Apakah Anda yakin ingin meninggalkan halaman ini?"
+    );
+
+    if (!leave) {
+      const nav = window.KopiHubNavigation;
+      const restored = nav?.back("owner");
+
+      /* PULIHKAN LANGKAH INFORMASI KEDAI */
+      if (restored?.page === "identity") {
+        document.dispatchEvent(
+          new CustomEvent("kopihub:owner-step-restore", {
+            detail: {
+              role: "owner",
+              page: "identity",
+              step: restored.step || "identity-form"
+            }
+          })
+        );
+      } else if (
+        restored?.page &&
+        pages[restored.page]
+      ) {
+        navigateToPage(restored.page, {
+          navigationManaged: true,
+          fromBack: true
+        });
+      }
+
+      updateOwnerStickyTitle();
+      updateGlobalBackButton();
+
+      return;
+    }
+
+    /* PENGGUNA MENYETUJUI UNTUK MENINGGALKAN */
+    ownerProfileFormDirty = false;
+    ownerProfileSaveConfirmed = false;
+  }
+
   /* HALAMAN UTAMA */
   const mainPages = {
     home: "home",

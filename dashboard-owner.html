@@ -3740,10 +3740,28 @@ function showIdentityView(view) {
   }
 }
 
-function openOwnerIdentityPage(options = {}) {
-  navigateToPage("identity", options);
 
+function openOwnerIdentityPage(options = {}) {
   const nav = window.KopiHubNavigation;
+
+  /* JIKA HALAMAN SUDAH AKTIF, PERTAHANKAN LANGKAHNYA */
+  if (currentPage === "identity") {
+    const currentStep =
+      nav?.getState("owner")?.currentStep;
+
+    if (currentStep === "identity-form") {
+      showIdentityView("form");
+    } else if (currentStep === "identity-review") {
+      showIdentityView("review");
+    } else {
+      showIdentityView("summary");
+    }
+
+    return;
+  }
+
+  /* BUKA HALAMAN INFORMASI KEDAI */
+  navigateToPage("identity", options);
 
   if (nav) {
     nav.replaceStep(
@@ -3754,6 +3772,7 @@ function openOwnerIdentityPage(options = {}) {
 
   showIdentityView("summary");
 }
+
 
 /* PINDAHKAN FORMULIR LAMA KE HALAMAN MANDIRI */
 function mountOwnerIdentityForm() {
@@ -4508,55 +4527,50 @@ function showSettingsPanel(
   const previousPanel =
     currentSettingsPanel || "settings-home-panel";
 
+
   /* SINKRONISASI RIWAYAT PANEL GLOBAL */
-  if (nav) {
-    const state = nav.getState("owner");
-    const panelState =
-      state?.panels?.["owner-settings"];
+  if (panelId !== previousPanel) {
+    if (nav) {
+      const state = nav.getState("owner");
+      const panelState =
+        state?.panels?.["owner-settings"];
 
-    if (
-      !panelState ||
-      !panelState.currentPanel
-    ) {
-      nav.init("owner", currentPage || "home");
+      if (
+        !panelState ||
+        !panelState.currentPanel
+      ) {
+        nav.init("owner", currentPage || "home");
 
-      nav.replacePanel(
-        "owner",
-        "owner-settings",
-        previousPanel
-      );
-    }
+        nav.replacePanel(
+          "owner",
+          "owner-settings",
+          previousPanel
+        );
+      }
 
-    if (fromBack) {
-      nav.replacePanel(
-        "owner",
-        "owner-settings",
-        panelId
-      );
+      if (fromBack) {
+        nav.replacePanel(
+          "owner",
+          "owner-settings",
+          panelId
+        );
+      } else {
+        nav.navigatePanel(
+          "owner",
+          "owner-settings",
+          panelId
+        );
+      }
     } else {
-      nav.navigatePanel(
-        "owner",
-        "owner-settings",
-        panelId
-      );
+      /* FALLBACK RIWAYAT LOKAL */
+      if (!fromBack) {
+        settingsPanelHistory.push(previousPanel);
+      } else {
+        settingsPanelHistory.pop();
+      }
     }
   }
 
-  /* FALLBACK RIWAYAT LOKAL */
-  if (!nav) {
-    if (
-      !fromBack &&
-      panelId !== previousPanel
-    ) {
-      settingsPanelHistory.push(previousPanel);
-    }
-
-    if (fromBack) {
-      settingsPanelHistory.pop();
-    }
-  }
-
-  currentSettingsPanel = panelId;
 
   
    /* TAMPILKAN PANEL */
@@ -5306,6 +5320,22 @@ function validatePaymentMethods(event) {
   const controls = getPaymentMethodControls();
   const input = event.target;
 
+  /* QRIS STATIS DAN DINAMIS TIDAK BOLEH AKTIF BERSAMAAN */
+  if (
+    input === controls.qrisDynamic &&
+    input.checked
+  ) {
+    controls.qrisStatic.checked = false;
+  }
+
+  if (
+    input === controls.qrisStatic &&
+    input.checked
+  ) {
+    controls.qrisDynamic.checked = false;
+  }
+
+  /* CEK KETERSEDIAAN PROVIDER QRIS DINAMIS */
   if (
     input === controls.qrisDynamic &&
     input.checked &&
@@ -5323,6 +5353,7 @@ function validatePaymentMethods(event) {
     return;
   }
 
+  /* CEK KETERSEDIAAN PROVIDER VIRTUAL ACCOUNT */
   if (
     input === controls.virtualAccount &&
     input.checked &&
@@ -5340,6 +5371,7 @@ function validatePaymentMethods(event) {
     return;
   }
 
+  /* MINIMAL SATU METODE PEMBAYARAN HARUS AKTIF */
   const activeCount = [
     controls.cash,
     controls.qrisStatic,
@@ -5359,7 +5391,6 @@ function validatePaymentMethods(event) {
     }
   }
 }
-
 /* PASANG LISTENER SWITCH */
 function setupPaymentMethodListeners() {
   const controls = getPaymentMethodControls();
@@ -5384,6 +5415,7 @@ function setupPaymentMethodListeners() {
     }
   });
 }
+
 
 /* SIMPAN METODE PEMBAYARAN V2 */
 async function saveOwnerPaymentMethods() {
@@ -5415,6 +5447,7 @@ async function saveOwnerPaymentMethods() {
   const bankTransferEnabled = controls.bankTransfer.checked;
   const virtualAccountEnabled = controls.virtualAccount.checked;
 
+  /* MINIMAL SATU METODE PEMBAYARAN HARUS AKTIF */
   if (
     !cashEnabled &&
     !qrisEnabled &&
@@ -5429,6 +5462,16 @@ async function saveOwnerPaymentMethods() {
     return;
   }
 
+  /* QRIS STATIS DAN DINAMIS TIDAK BOLEH BERSAMAAN */
+  if (qrisEnabled && qrisDynamicEnabled) {
+    if (message) {
+      message.textContent =
+        "Pilih salah satu: QRIS Statis atau QRIS Dinamis.";
+    }
+    return;
+  }
+
+  /* QRIS DINAMIS MEMERLUKAN PROVIDER AKTIF */
   if (
     qrisDynamicEnabled &&
     !paymentMethodProviderAvailability.qris_dynamic
@@ -5440,6 +5483,7 @@ async function saveOwnerPaymentMethods() {
     return;
   }
 
+  /* VIRTUAL ACCOUNT MEMERLUKAN PROVIDER AKTIF */
   if (
     virtualAccountEnabled &&
     !paymentMethodProviderAvailability.virtual_account
@@ -5451,7 +5495,9 @@ async function saveOwnerPaymentMethods() {
     return;
   }
 
-  if (saveButton) saveButton.disabled = true;
+  if (saveButton) {
+    saveButton.disabled = true;
+  }
 
   if (message) {
     message.textContent =
@@ -5482,7 +5528,7 @@ async function saveOwnerPaymentMethods() {
 
     if (message) {
       message.textContent =
-        "Lima metode pembayaran berhasil disimpan.";
+        "Metode pembayaran berhasil disimpan.";
     }
 
   } catch (error) {
@@ -5718,7 +5764,8 @@ status.innerHTML = `
 
 async function loadOperatingHours() {
   const shop = selectedShop();
-  const message = $("operating-hours-message");
+  const requestedShopId = String(shop?.id || "");
+   const message = $("operating-hours-message");
   const timezoneLabel = $("operating-hours-timezone");
   const saveButton = $("save-operating-hours");
 
@@ -5752,8 +5799,14 @@ async function loadOperatingHours() {
 
     if (error) throw error;
 
-    renderOperatingHoursRows(data || []);
+/* CEGAH DATA KEDAI LAMA MENIMPA KEDAI YANG BARU DIPILIH */
+if (
+  String(selectedShop()?.id || "") !== requestedShopId
+) {
+  return;
+}
 
+renderOperatingHoursRows(data || []);
     if (message) {
       message.textContent = data?.length
         ? "Jadwal operasional berhasil dimuat."
@@ -5782,7 +5835,8 @@ $("operating-hours-form")?.addEventListener(
     event.preventDefault();
 
     const shop = selectedShop();
-    const message = $("operating-hours-message");
+    const requestedShopId = String(shop?.id || "");
+     const message = $("operating-hours-message");
     const saveButton = $("save-operating-hours");
 
     if (!client || !shop) {
@@ -5842,7 +5896,11 @@ $("operating-hours-form")?.addEventListener(
         });
 
       if (error) throw error;
-
+      if (
+  String(selectedShop()?.id || "") !== requestedShopId
+) {
+  return;
+}
       message.textContent =
         "Jam operasional berhasil disimpan.";
 
@@ -10618,40 +10676,41 @@ if (file) {
     /* BERSIHKAN INPUT LOGO */
     fileInput.value = "";
 
-   
-renderSelectedShop();
+    /* PERBARUI RINGKASAN KEDAI */
+    renderSelectedShop();
 
-/* FORMULIR SUDAH BERHASIL DISIMPAN */
-ownerProfileFormDirty = false;
-ownerProfileSaveConfirmed = false;
+    /* FORMULIR BERHASIL DISIMPAN */
+    ownerProfileFormDirty = false;
+    ownerProfileSaveConfirmed = false;
 
-/* KEMBALI DARI REVIEW KE FORMULIR */
-const nav = window.KopiHubNavigation;
+    /* KEMBALI DARI REVIEW → FORMULIR → RINGKASAN */
+    if (nav) {
+      nav.back("owner");
+      nav.back("owner");
+    }
 
-if (nav) {
-  nav.back("owner");
-  nav.back("owner");
-}
+    /* TAMPILKAN RINGKASAN TERBARU */
+    showIdentityView("summary");
 
-/* TAMPILKAN RINGKASAN TERBARU */
-showIdentityView("summary");
+    const summaryMessage = $("identity-summary-message");
 
-$("identity-summary-message").textContent =
-  "Informasi kedai berhasil diperbarui.";
+    if (summaryMessage) {
+      summaryMessage.textContent =
+        "Informasi kedai berhasil diperbarui.";
+    }
 
-/* RESET TOMBOL KONFIRMASI */
-const reviewButton = $("identity-review-confirm");
+    /* RESET TOMBOL KONFIRMASI */
+    const reviewButton = $("identity-review-confirm");
 
-if (reviewButton) {
-  reviewButton.disabled = false;
-}
+    if (reviewButton) {
+      reviewButton.disabled = false;
+    }
 
-message.textContent =
-  "Profil kedai berhasil disimpan.";
+    message.textContent =
+      "Profil kedai berhasil disimpan.";
 
-updateOwnerStickyTitle();
-updateGlobalBackButton();
-
+    updateOwnerStickyTitle();
+    updateGlobalBackButton();
 
   } catch (error) {
     console.error(
@@ -10685,14 +10744,34 @@ updateGlobalBackButton();
       }
     }
 
+    /* PENYIMPANAN GAGAL: KEMBALI KE FORMULIR */
+    ownerProfileSaveConfirmed = false;
+    ownerProfileFormDirty = true;
+
+    if (nav) {
+      nav.back("owner");
+    }
+
+    showIdentityView("form");
+
+    const reviewButton = $("identity-review-confirm");
+
+    if (reviewButton) {
+      reviewButton.disabled = false;
+    }
+
     message.textContent =
       "Gagal menyimpan profil: " +
       (error.message || "Terjadi kesalahan.");
+
+    updateOwnerStickyTitle();
+    updateGlobalBackButton();
 
   } finally {
     saveButton.disabled = !selectedShop();
   }
 });
+
 
 /* DETEKSI PERUBAHAN FORMULIR INFORMASI KEDAI */
 ["profile-shop-name", "profile-shop-description", "profile-shop-logo"]

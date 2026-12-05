@@ -3803,10 +3803,19 @@ $("identity-review-confirm")?.addEventListener("click", () => {
 
   if (!form || !confirmButton) return;
 
-  /* VALIDASI SEBELUM MENYIMPAN */
-  if (!form.reportValidity()) {
+  /* PERIKSA VALIDITAS FORMULIR */
+  if (!form.checkValidity()) {
     ownerProfileSaveConfirmed = false;
     confirmButton.disabled = false;
+
+    window.KopiHubNavigation?.back("owner");
+
+    showIdentityView("form");
+    form.reportValidity();
+
+    updateOwnerStickyTitle();
+    updateGlobalBackButton();
+
     return;
   }
 

@@ -3795,18 +3795,28 @@ $("identity-review-edit")?.addEventListener("click", () => {
   showIdentityView("form");
 });
 
+
 /* KONFIRMASI PENYIMPANAN */
 $("identity-review-confirm")?.addEventListener("click", () => {
   const form = $("shop-profile-form");
   const confirmButton = $("identity-review-confirm");
 
-  if (!form) return;
+  if (!form || !confirmButton) return;
 
+  /* VALIDASI SEBELUM MENYIMPAN */
+  if (!form.reportValidity()) {
+    ownerProfileSaveConfirmed = false;
+    confirmButton.disabled = false;
+    return;
+  }
+
+  /* IZINKAN PROSES PENYIMPANAN */
   ownerProfileSaveConfirmed = true;
   confirmButton.disabled = true;
 
   form.requestSubmit();
 });
+
 
 /* PEMULIHAN TAMPILAN SAAT TOMBOL KEMBALI DIGUNAKAN */
 document.addEventListener(

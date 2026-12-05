@@ -10377,7 +10377,6 @@ async function optimizeShopLogo(file) {
   }
 }
 
-
 /* HAPUS LOGO KEDAI */
 $("remove-shop-logo")?.addEventListener("click", () => {
   $("profile-shop-logo").value = "";
@@ -10392,8 +10391,6 @@ $("remove-shop-logo")?.addEventListener("click", () => {
     "Logo ditandai untuk dihapus. " +
     "Periksa perubahan sebelum menyimpan.";
 });
-
-
 
 /* SIMPAN PROFIL KEDAI */
 $("shop-profile-form").addEventListener("submit", async event => {
@@ -10610,11 +10607,40 @@ if (file) {
     /* BERSIHKAN INPUT LOGO */
     fileInput.value = "";
 
-    /* PERBARUI TAMPILAN PROFIL */
-    renderSelectedShop();
+   
+renderSelectedShop();
 
-    message.textContent =
-      "Profil kedai berhasil disimpan.";
+/* FORMULIR SUDAH BERHASIL DISIMPAN */
+ownerProfileFormDirty = false;
+ownerProfileSaveConfirmed = false;
+
+/* KEMBALI DARI REVIEW KE FORMULIR */
+const nav = window.KopiHubNavigation;
+
+if (nav) {
+  nav.back("owner");
+  nav.back("owner");
+}
+
+/* TAMPILKAN RINGKASAN TERBARU */
+showIdentityView("summary");
+
+$("identity-summary-message").textContent =
+  "Informasi kedai berhasil diperbarui.";
+
+/* RESET TOMBOL KONFIRMASI */
+const reviewButton = $("identity-review-confirm");
+
+if (reviewButton) {
+  reviewButton.disabled = false;
+}
+
+message.textContent =
+  "Profil kedai berhasil disimpan.";
+
+updateOwnerStickyTitle();
+updateGlobalBackButton();
+
 
   } catch (error) {
     console.error(

@@ -10,7 +10,9 @@
 <title>Dashboard Owner | KopiHub</title>
 
 <link rel="stylesheet" href="/kopihub/css/design-system.css">
+
 <script src="/kopihub/js/theme.js"></script>
+<script src="/kopihub/js/navigation.js"></script>
 
 <style>
 /* =========================================
@@ -11291,8 +11293,6 @@ if (logoutButton) {
 }
 
 
-
-
 /* =========================================
    INTEGRASI GLOBAL HEADER — OWNER
    KOPIHUB HEADER v3.0.0
@@ -11305,7 +11305,7 @@ document.addEventListener("kopihub:navigate", event => {
 
   const action = detail.action || detail.page;
 
-  /* Navigasi halaman utama */
+  /* HALAMAN UTAMA */
   const mainPages = {
     home: "home",
     dashboard: "home",
@@ -11323,7 +11323,7 @@ document.addEventListener("kopihub:navigate", event => {
     return;
   }
 
-  /* Pastikan kedai sudah dipilih */
+  /* VALIDASI KEDAI */
   const shopRequiredActions = [
     "identity",
     "cashiers",
@@ -11342,13 +11342,14 @@ document.addEventListener("kopihub:navigate", event => {
     return;
   }
 
-  /* Pengaturan Kedai dan Pengaturan Akun */
+  /* PENGATURAN */
   switch (action) {
 
     case "identity":
       navigateToPage("lainnya", {
         navigationManaged: true
       });
+
       showSettingsPanel("profil-kedai");
       showIdentityTab("profile");
       break;
@@ -11357,20 +11358,16 @@ document.addEventListener("kopihub:navigate", event => {
       navigateToPage("lainnya", {
         navigationManaged: true
       });
+
       showSettingsPanel("manajemen-kasir");
       break;
 
     case "payments":
-      navigateToPage("lainnya", {
-        navigationManaged: true
-      });
-      showSettingsPanel("tagihan-kopihub");
-      break;
-
     case "payment-settings":
       navigateToPage("lainnya", {
         navigationManaged: true
       });
+
       showSettingsPanel("pengaturan-metode-pembayaran");
       break;
 
@@ -11378,6 +11375,7 @@ document.addEventListener("kopihub:navigate", event => {
       navigateToPage("lainnya", {
         navigationManaged: true
       });
+
       showSettingsPanel("pengaturan-pbjt");
       break;
 
@@ -11385,6 +11383,7 @@ document.addEventListener("kopihub:navigate", event => {
       navigateToPage("lainnya", {
         navigationManaged: true
       });
+
       showSettingsPanel("pengaturan-jam-operasional");
       break;
 
@@ -11392,14 +11391,21 @@ document.addEventListener("kopihub:navigate", event => {
       navigateToPage("lainnya", {
         navigationManaged: true
       });
-      showSettingsPanel("profil-kedai");
-      showIdentityTab("location");
+
+      showSettingsPanel("settings-home-panel");
+
+      alert(
+        "Halaman Lokasi Kedai belum tersedia. " +
+        "Halaman ini akan dibuat sebagai tujuan tersendiri."
+      );
       break;
 
+    /* PENGATURAN AKUN */
     case "account-settings":
       navigateToPage("lainnya", {
         navigationManaged: true
       });
+
       showSettingsPanel("pengaturan-akun");
       loadOwnerAccountSettings();
       break;
@@ -11410,14 +11416,21 @@ document.addEventListener("kopihub:navigate", event => {
       navigateToPage("lainnya", {
         navigationManaged: true
       });
+
       showSettingsPanel("pengaturan-akun");
       loadOwnerAccountSettings();
+
+      console.info(
+        "Tujuan pengaturan akun mandiri belum tersedia:",
+        action
+      );
       break;
 
     case "settings":
       navigateToPage("lainnya", {
         navigationManaged: true
       });
+
       showSettingsPanel("settings-home-panel");
       break;
   }
@@ -11448,7 +11461,6 @@ document.addEventListener("kopihub:logout", async event => {
     alert("Logout gagal: " + error.message);
   }
 });
-
 
 /* =========================================
    MULAI DASHBOARD OWNER

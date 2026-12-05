@@ -11679,6 +11679,7 @@ if (logoutButton) {
 }
 
 
+
 /* =========================================
    INTEGRASI GLOBAL HEADER — OWNER
    KOPIHUB HEADER v3.0.0
@@ -11731,16 +11732,14 @@ document.addEventListener("kopihub:navigate", event => {
   /* PENGATURAN */
   switch (action) {
 
+    /* INFORMASI KEDAI */
     case "identity":
-  openOwnerIdentityPage({
-    navigationManaged: true
-  });
-  break;
-
-      showSettingsPanel("profil-kedai");
-      showIdentityTab("profile");
+      openOwnerIdentityPage({
+        navigationManaged: true
+      });
       break;
 
+    /* MANAJEMEN KASIR */
     case "cashiers":
       navigateToPage("lainnya", {
         navigationManaged: true
@@ -11749,6 +11748,7 @@ document.addEventListener("kopihub:navigate", event => {
       showSettingsPanel("manajemen-kasir");
       break;
 
+    /* PENGATURAN PEMBAYARAN */
     case "payments":
     case "payment-settings":
       navigateToPage("lainnya", {
@@ -11758,6 +11758,7 @@ document.addEventListener("kopihub:navigate", event => {
       showSettingsPanel("pengaturan-metode-pembayaran");
       break;
 
+    /* PAJAK DAN BIAYA LAYANAN */
     case "tax-service-fees":
       navigateToPage("lainnya", {
         navigationManaged: true
@@ -11766,6 +11767,7 @@ document.addEventListener("kopihub:navigate", event => {
       showSettingsPanel("pengaturan-pbjt");
       break;
 
+    /* JAM OPERASIONAL */
     case "business-hours":
       navigateToPage("lainnya", {
         navigationManaged: true
@@ -11774,6 +11776,7 @@ document.addEventListener("kopihub:navigate", event => {
       showSettingsPanel("pengaturan-jam-operasional");
       break;
 
+    /* LOKASI KEDAI */
     case "shop-location":
       navigateToPage("lainnya", {
         navigationManaged: true
@@ -11797,22 +11800,24 @@ document.addEventListener("kopihub:navigate", event => {
       loadOwnerAccountSettings();
       break;
 
- case "account-security":
-case "change-password":
-case "notification-preferences":
-  navigateToPage("lainnya", {
-    navigationManaged: true
-  });
+    /* KEAMANAN, KATA SANDI, NOTIFIKASI */
+    case "account-security":
+    case "change-password":
+    case "notification-preferences":
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
 
-  showSettingsPanel("pengaturan-akun");
+      showSettingsPanel("pengaturan-akun");
+      loadOwnerAccountSettings();
 
-  loadOwnerAccountSettings();
+      console.info(
+        "Halaman tujuan mandiri belum dibuat:",
+        action
+      );
+      break;
 
-  console.info(
-    "Halaman tujuan mandiri belum dibuat:",
-    action
-  );
-  break;
+    /* RINGKASAN PENGATURAN */
     case "settings":
       navigateToPage("lainnya", {
         navigationManaged: true
@@ -11822,7 +11827,6 @@ case "notification-preferences":
       break;
   }
 });
-
 
 /* =========================================
    LOGOUT DARI GLOBAL HEADER

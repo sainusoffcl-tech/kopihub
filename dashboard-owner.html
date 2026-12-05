@@ -3719,43 +3719,55 @@ function goBackPage() {
       });
     }
 
-    /* PULIHKAN PANEL YANG TERAKHIR DIKUNJUNGI */
-    if (result.group && result.panel) {
-      switch (result.group) {
-        case "owner-menu":
-          showMenuPanel(
-            result.panel,
-            false,
-            true
-          );
-          break;
+   /* PULIHKAN PANEL YANG TERAKHIR DIKUNJUNGI */
+if (result.group && result.panel) {
+  switch (result.group) {
+    case "owner-menu":
+      showMenuPanel(
+        result.panel,
+        false,
+        true
+      );
+      break;
 
-        case "owner-transactions":
-          showTransactionPanel(
-            result.panel,
-            true,
-            true
-          );
-          break;
+    case "owner-transactions":
+      showTransactionPanel(
+        result.panel,
+        true,
+        true
+      );
+      break;
 
-        case "owner-reports":
-          showReportPanel(
-            result.panel,
-            true,
-            true
-          );
-          break;
+    case "owner-reports":
+      showReportPanel(
+        result.panel,
+        true,
+        true
+      );
+      break;
 
-        case "owner-settings":
-          showSettingsPanel(
-            result.panel,
-            true,
-            true
-          );
-          break;
-      }
+    case "owner-settings":
+      showSettingsPanel(
+        result.panel,
+        true,
+        true
+      );
+      break;
+  }
+}
+
+/* PULIHKAN STEP / SUBPANEL / FORMULIR */
+document.dispatchEvent(
+  new CustomEvent("kopihub:owner-step-restore", {
+    detail: {
+      role: "owner",
+      step: result.step || null,
+      page: result.page,
+      group: result.group,
+      panel: result.panel
     }
-
+  })
+);
     updateGlobalBackButton();
 
     if (appScroll) {
@@ -4172,10 +4184,7 @@ function showSettingsPanel(
   }
 
   currentSettingsPanel = panelId;
-console.log("Panel tujuan:", panelId);
-console.log("Elemen panel:", $("pengaturan-akun"));
-console.log("Elemen tombol:", $("open-settings-account"));
-console.log("Status hidden sebelum:", $("pengaturan-akun")?.hidden);
+
   
    /* TAMPILKAN PANEL */
   panels.forEach(id => {
@@ -11419,22 +11428,22 @@ document.addEventListener("kopihub:navigate", event => {
       loadOwnerAccountSettings();
       break;
 
-    case "account-security":
-    case "change-password":
-    case "notification-preferences":
-      navigateToPage("lainnya", {
-        navigationManaged: true
-      });
+ case "account-security":
+case "change-password":
+case "notification-preferences":
+  navigateToPage("lainnya", {
+    navigationManaged: true
+  });
 
-      showSettingsPanel("pengaturan-akun");
-      loadOwnerAccountSettings();
+  showSettingsPanel("pengaturan-akun");
 
-      console.info(
-        "Tujuan pengaturan akun mandiri belum tersedia:",
-        action
-      );
-      break;
+  loadOwnerAccountSettings();
 
+  console.info(
+    "Halaman tujuan mandiri belum dibuat:",
+    action
+  );
+  break;
     case "settings":
       navigateToPage("lainnya", {
         navigationManaged: true

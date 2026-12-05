@@ -3500,13 +3500,13 @@ const headerBackButton = $("header-back-button");
 /* =========================================
    NAVIGASI HALAMAN UTAMA DAN PANEL TURUNAN
 ========================================= */
-
 const pages = {
   home: $("page-home"),
   menu: $("page-menu"),
   transaksi: $("page-transaksi"),
   laporan: $("page-laporan"),
-  lainnya: $("page-lainnya")
+  lainnya: $("page-lainnya"),
+  identity: $("page-identity")
 };
 
 let currentPage = "home";
@@ -3534,6 +3534,7 @@ let settingsPanelHistory = [];
   transaksi: "Transaksi",
   laporan: "Laporan Penjualan",
   lainnya: "Pengaturan Kedai"
+  identity: "Informasi Kedai"
 };
 
 
@@ -4652,9 +4653,13 @@ $("identity-tab-hours")?.addEventListener("click", () => {
 /* TOMBOL PILIHAN PENGATURAN */
 
 $("open-settings-profile")?.addEventListener("click", () => {
-  showSettingsPanel("profil-kedai");
-});
+  if (!selectedShop()) {
+    alert("Silakan pilih kedai terlebih dahulu.");
+    return;
+  }
 
+  openOwnerIdentityPage();
+});
 $("open-settings-pbjt")?.addEventListener("click", () => {
   showSettingsPanel("pengaturan-pbjt");
 });

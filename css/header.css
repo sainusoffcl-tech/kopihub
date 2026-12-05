@@ -1,19 +1,28 @@
 
 /* =========================================================
    KOPIHUB — GLOBAL HEADER
-   Versi: 2.4.0
+   Versi: 3.0.0
 
-   REVISI:
-   - Panel hamburger menjadi dropdown mengikuti index.html
-   - Ukuran maksimal 320px
-   - Tinggi maksimal min(80vh, 680px)
-   - Posisi di bawah header, rata kanan
-   - Mendukung accordion satu kelompok terbuka
-   - Desain item, identitas, warna, dan dark mode dipertahankan
+   STANDAR GLOBAL:
+   - Hamburger membuka panel full-screen dari kiri.
+   - Panel menutupi seluruh layar.
+   - Tombol X hanya menutup panel.
+   - Overlay menutup panel ketika disentuh.
+   - Mendukung accordion satu kelompok terbuka.
+   - Mendukung iPhone Safe Area dan dark mode.
+   - Desain identitas dan item menu dipertahankan.
+
+   TIDAK MENGUBAH:
+   - Autentikasi
+   - Database
+   - Transaksi
+   - Pembayaran
+   - Hak akses backend
 ========================================================= */
 
+
 /* =========================================================
-   GLOBAL SAFE AREA & IPHONE OVERSCROLL
+   1. GLOBAL SAFE AREA & IPHONE OVERSCROLL
 ========================================================= */
 
 html {
@@ -41,7 +50,7 @@ body {
 
 
 /* =========================================================
-   1. GLOBAL HEADER WRAPPER
+   2. GLOBAL HEADER WRAPPER
 ========================================================= */
 
 .kh-global-header {
@@ -59,7 +68,7 @@ body {
 
 
 /* =========================================================
-   2. HEADER BAR
+   3. HEADER BAR
 ========================================================= */
 
 .kh-header-bar {
@@ -89,7 +98,7 @@ body {
 
 
 /* =========================================================
-   3. HEADER IDENTITY CONTAINER
+   4. HEADER IDENTITY CONTAINER
 ========================================================= */
 
 .kh-header-identity {
@@ -106,7 +115,7 @@ body {
 
 
 /* =========================================================
-   4. IDENTITAS KOPIHUB
+   5. IDENTITAS KOPIHUB
 ========================================================= */
 
 .kh-header-brand {
@@ -195,7 +204,7 @@ body {
 
 
 /* =========================================================
-   5. KOMPATIBILITAS IDENTITAS LAMA
+   6. KOMPATIBILITAS IDENTITAS LAMA
 ========================================================= */
 
 .kh-header-shop-name,
@@ -205,7 +214,7 @@ body {
 
 
 /* =========================================================
-   6. HEADER ACTIONS
+   7. HEADER ACTIONS
 ========================================================= */
 
 .kh-header-actions {
@@ -221,7 +230,7 @@ body {
 
 
 /* =========================================================
-   7. HAMBURGER BUTTON
+   8. HAMBURGER BUTTON
 ========================================================= */
 
 .kh-header-menu-button {
@@ -251,30 +260,35 @@ body {
 
 
 /* =========================================================
-   8. MENU OVERLAY
+   9. MENU OVERLAY
 ========================================================= */
 
 .kh-header-overlay {
   position: fixed;
   inset: 0;
   z-index: var(--kh-z-overlay, 1100);
+
   display: block;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   height: 100dvh;
+
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+
   background: var(
     --kh-header-menu-overlay,
     var(--kh-color-overlay, rgba(10, 25, 17, 0.56))
   );
+
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+
   transition:
-    opacity var(--kh-transition-normal, 0.2s ease),
-    visibility var(--kh-transition-normal, 0.2s ease);
+    opacity 0.25s ease,
+    visibility 0.25s ease;
 }
 
 .kh-header-overlay[hidden] {
@@ -289,29 +303,39 @@ body {
 
 
 /* =========================================================
-   9. GLOBAL HEADER MENU — DROPDOWN
-   Mengikuti ukuran panel index.html
+   10. GLOBAL HEADER MENU — FULL SCREEN SLIDE-IN
+
+   Panel:
+   - Memenuhi seluruh layar.
+   - Masuk dari sisi kiri.
+   - Tidak lagi menggunakan dropdown.
+   - Tidak memiliki batas lebar 320px.
 ========================================================= */
 
 .kh-header-menu {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  bottom: auto;
+  position: fixed;
+  inset: 0 auto 0 0;
+
   z-index: calc(var(--kh-z-overlay, 1100) + 1);
 
   display: flex;
   flex-direction: column;
 
-  width: min(320px, calc(100vw - 36px));
-  max-width: calc(100vw - 36px);
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
 
-  max-height: min(80vh, 680px);
-  max-height: min(80dvh, 680px);
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
 
   margin: 0;
-  padding: 9px;
+
+  padding:
+    calc(12px + env(safe-area-inset-top, 0px))
+    18px
+    calc(12px + env(safe-area-inset-bottom, 0px));
 
   box-sizing: border-box;
 
@@ -328,24 +352,26 @@ body {
     var(--kh-color-text, #26372D)
   );
 
-  border: 1px solid rgba(18, 59, 44, 0.13);
-  border-radius: 15px;
+  border: 0;
+  border-radius: 0;
 
-  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.18);
 
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 
-  transform: translateY(-6px);
+  transform: translate3d(-100%, 0, 0);
 
   transition:
-    opacity var(--kh-transition-normal, 0.2s ease),
-    transform var(--kh-transition-normal, 0.2s ease),
-    visibility var(--kh-transition-normal, 0.2s ease);
+    transform 0.28s ease,
+    opacity 0.25s ease,
+    visibility 0.28s ease;
 
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  touch-action: pan-y;
+  will-change: transform;
 }
 
 .kh-header-menu[hidden] {
@@ -356,30 +382,21 @@ body {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
 
 /* =========================================================
-   10. MENU HANDLE
+   11. MENU HANDLE
 ========================================================= */
 
 .kh-header-menu-handle {
-  display: block;
-  flex: 0 0 auto;
-  width: 36px;
-  height: 4px;
-  margin: 12px auto 16px;
-  border-radius: var(--kh-radius-pill, 999px);
-  background: var(
-    --kh-header-menu-border,
-    var(--kh-color-border, #E5E8DF)
-  );
+  display: none;
 }
 
 
 /* =========================================================
-   11. MENU HEADING
+   12. MENU HEADING
 ========================================================= */
 
 .kh-header-menu-heading {
@@ -388,9 +405,15 @@ body {
   justify-content: space-between;
   flex: 0 0 auto;
   min-width: 0;
+
   margin: 0;
-  padding: 0 9px 16px;
+  padding: 12px 4px 18px;
   gap: 12px;
+
+  border-bottom: 1px solid var(
+    --kh-header-menu-border,
+    var(--kh-color-border, #E5E8DF)
+  );
 }
 
 .kh-header-menu-heading > div {
@@ -400,10 +423,12 @@ body {
 .kh-header-menu-eyebrow {
   display: block;
   margin: 0 0 5px;
+
   color: var(
     --kh-header-menu-muted,
     var(--kh-color-text-muted, #788278)
   );
+
   font-family: var(--kh-font-family);
   font-size: 11px;
   font-weight: var(--kh-font-weight-semibold, 600);
@@ -413,101 +438,124 @@ body {
 .kh-header-menu-heading h2 {
   margin: 0;
   padding: 0;
+
   color: var(
     --kh-header-menu-text,
     var(--kh-color-text, #26372D)
   );
+
   font-family: var(--kh-font-family);
-  font-size: var(--kh-header-menu-title-size, 18px);
+  font-size: var(--kh-header-menu-title-size, 20px);
   font-weight: var(--kh-font-weight-semibold, 600);
   line-height: 1.35;
 }
 
 
 /* =========================================================
-   12. MENU CLOSE BUTTON
+   13. MENU CLOSE BUTTON
 ========================================================= */
 
 .kh-header-close-button {
   display: grid;
   place-items: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
+
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+
   border: 0;
   border-radius: 10px;
+
   background: var(--kh-color-background, #FAF9F5);
+
   color: var(
     --kh-header-menu-text,
     var(--kh-color-text, #26372D)
   );
+
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .kh-header-close-button svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
   stroke: currentColor;
   stroke-width: 2;
 }
 
 
 /* =========================================================
-   13. MENU LIST
+   14. MENU LIST
 ========================================================= */
 
 .kh-header-menu-list {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
+
   width: 100%;
   min-width: 0;
+
   margin: 0;
-  padding: 8px 0;
+  padding: 16px 0;
+
   box-sizing: border-box;
+
   gap: var(--kh-header-menu-list-gap, 8px);
 }
 
 
 /* =========================================================
-   14. MENU ITEM
+   15. MENU ITEM
 ========================================================= */
 
 .kh-header-menu-item {
   display: flex;
   align-items: center;
+
   width: 100%;
   min-width: 0;
+
   margin: 0;
   padding: var(--kh-header-menu-item-padding, 12px);
+
   box-sizing: border-box;
+
   gap: var(--kh-header-menu-item-gap, 12px);
+
   border: 0;
   border-radius: var(--kh-header-menu-item-radius, 12px);
+
   background: var(
     --kh-header-menu-item-background,
     var(--kh-color-surface, #FFFFFF)
   );
+
   color: var(
     --kh-header-menu-text,
     var(--kh-color-text, #26372D)
   );
+
   font-family: var(--kh-font-family);
   font-size: var(--kh-font-size-sm, 13px);
   font-weight: var(--kh-font-weight-medium, 500);
   line-height: 1.4;
+
   text-align: left;
   text-decoration: none;
+
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+
   transition:
-    background-color var(--kh-transition-fast, 0.15s ease),
-    color var(--kh-transition-fast, 0.15s ease);
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .kh-header-menu-item:hover,
@@ -539,10 +587,13 @@ body {
 .kh-header-menu-item-icon {
   display: grid;
   place-items: center;
+
   flex: 0 0 var(--kh-header-menu-icon-size, 40px);
   width: var(--kh-header-menu-icon-size, 40px);
   height: var(--kh-header-menu-icon-size, 40px);
+
   border-radius: var(--kh-header-menu-icon-radius, 12px);
+
   color: var(--kh-color-primary-light, #24543E);
   background: var(--kh-color-surface-muted, #EDF2E9);
 }
@@ -562,6 +613,7 @@ body {
   flex: 1 1 auto;
   flex-direction: column;
   justify-content: center;
+
   gap: 4px;
   min-width: 0;
 }
@@ -569,26 +621,32 @@ body {
 .kh-header-menu-item-label {
   display: block;
   min-width: 0;
+
   color: var(
     --kh-header-menu-text,
     var(--kh-color-text, #26372D)
   );
+
   font-size: var(--kh-font-size-md, 14px);
   font-weight: var(--kh-font-weight-semibold, 600);
   line-height: var(--kh-line-height-tight, 1.2);
+
   overflow-wrap: anywhere;
 }
 
 .kh-header-menu-item-description {
   display: block;
   min-width: 0;
+
   color: var(
     --kh-header-menu-muted,
     var(--kh-color-text-muted, #788278)
   );
+
   font-size: var(--kh-header-menu-description-size, 11px);
   font-weight: var(--kh-font-weight-normal, 400);
   line-height: var(--kh-line-height-normal, 1.5);
+
   overflow-wrap: anywhere;
 }
 
@@ -598,9 +656,11 @@ body {
 .kh-header-menu-item-arrow {
   display: grid;
   place-items: center;
+
   flex: 0 0 18px;
   width: 18px;
   height: 18px;
+
   color: var(--kh-color-text-muted, #788278);
 }
 
@@ -613,14 +673,16 @@ body {
 
 
 /* =========================================================
-   15. ACCORDION GROUP
+   16. ACCORDION GROUP
 ========================================================= */
 
 .kh-header-menu-group {
   display: flex;
   flex-direction: column;
+
   width: 100%;
   min-width: 0;
+
   gap: 0;
 }
 
@@ -628,27 +690,36 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   width: 100%;
   min-width: 0;
+
   margin: 0;
-  padding: 13px 12px;
+  padding: 14px 12px;
+
   box-sizing: border-box;
+
   border: 0;
   border-radius: 12px;
+
   background: var(
     --kh-header-menu-item-background,
     var(--kh-color-surface, #FFFFFF)
   );
+
   color: var(
     --kh-header-menu-text,
     var(--kh-color-text, #26372D)
   );
+
   font-family: var(--kh-font-family);
   font-size: var(--kh-font-size-md, 14px);
   font-weight: var(--kh-font-weight-semibold, 600);
   line-height: 1.4;
+
   text-align: left;
   cursor: pointer;
+
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -676,9 +747,11 @@ body {
 .kh-header-menu-group-arrow {
   display: grid;
   place-items: center;
+
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
+
   color: var(--kh-color-text-muted, #788278);
 }
 
@@ -691,10 +764,13 @@ body {
 .kh-header-submenu {
   display: flex;
   flex-direction: column;
+
   width: 100%;
   min-width: 0;
+
   padding: 5px 0 5px 12px;
   box-sizing: border-box;
+
   gap: 5px;
 }
 
@@ -721,22 +797,26 @@ body {
 
 
 /* =========================================================
-   16. MENU FOOTER
+   17. MENU FOOTER
 ========================================================= */
 
 .kh-header-menu-footer {
   display: block;
   flex: 0 0 auto;
+
   margin: 0;
   padding: 18px 9px 9px;
+
   border-top: 1px solid var(
     --kh-header-menu-border,
     var(--kh-color-border, #E5E8DF)
   );
+
   color: var(
     --kh-header-menu-muted,
     var(--kh-color-text-muted, #788278)
   );
+
   font-family: var(--kh-font-family);
   font-size: 11px;
   font-weight: var(--kh-font-weight-medium, 500);
@@ -746,17 +826,22 @@ body {
 
 
 /* =========================================================
-   17. MENU OPEN — BODY
+   18. MENU OPEN — BODY
 ========================================================= */
 
 body.kh-header-menu-open {
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: none;
+}
+
+body.kh-header-menu-open .kh-header-menu {
+  touch-action: pan-y;
 }
 
 
 /* =========================================================
-   18. DARK MODE
+   19. DARK MODE
 ========================================================= */
 
 html[data-theme="dark"] .kh-global-header,
@@ -845,32 +930,33 @@ body.dark-mode .kh-header-menu-group-arrow {
   color: var(--kh-header-menu-muted, #89968D);
 }
 
-html[data-theme="dark"] .kh-header-menu-handle,
-body.dark-mode .kh-header-menu-handle {
-  background: var(--kh-header-menu-border, #304238);
-}
-
 html[data-theme="dark"] .kh-header-menu-footer,
 body.dark-mode .kh-header-menu-footer {
   border-top-color: var(--kh-header-menu-border, #304238);
   color: var(--kh-header-menu-muted, #89968D);
 }
 
+html[data-theme="dark"] .kh-header-menu-heading,
+body.dark-mode .kh-header-menu-heading {
+  border-bottom-color: var(--kh-header-menu-border, #304238);
+}
+
 
 /* =========================================================
-   19. ACCESSIBILITY — FOCUS
+   20. ACCESSIBILITY — FOCUS
 ========================================================= */
 
 .kh-header-menu-button:focus-visible,
 .kh-header-close-button:focus-visible,
-.kh-header-menu-group-button:focus-visible {
+.kh-header-menu-group-button:focus-visible,
+.kh-header-menu-item:focus-visible {
   outline: 2px solid var(--kh-focus-color, #E99A48);
   outline-offset: 3px;
 }
 
 
 /* =========================================================
-   20. RESPONSIVE — IPHONE & MOBILE
+   21. RESPONSIVE — IPHONE & MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -905,17 +991,16 @@ body.dark-mode .kh-header-menu-footer {
   }
 
   .kh-header-menu {
-    right: 0;
-    width: min(320px, calc(100vw - 36px));
-    max-width: calc(100vw - 36px);
-    max-height: min(80vh, 680px);
-    max-height: min(80dvh, 680px);
+    width: 100%;
+    max-width: 100%;
+    padding-right: 16px;
+    padding-left: 16px;
   }
 }
 
 
 /* =========================================================
-   21. RESPONSIVE — LAYAR SANGAT KECIL
+   22. RESPONSIVE — LAYAR SANGAT KECIL
 ========================================================= */
 
 @media (max-width: 360px) {
@@ -939,11 +1024,16 @@ body.dark-mode .kh-header-menu-footer {
   .kh-header-separator {
     margin: 0 5px;
   }
+
+  .kh-header-menu {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
 }
 
 
 /* =========================================================
-   22. REDUCED MOTION
+   23. REDUCED MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -956,5 +1046,5 @@ body.dark-mode .kh-header-menu-footer {
 
 /* =========================================================
    SELESAI
-   KOPIHUB GLOBAL HEADER v2.4.0
+   KOPIHUB GLOBAL HEADER v3.0.0
 ========================================================= */

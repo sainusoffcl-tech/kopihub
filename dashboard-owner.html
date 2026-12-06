@@ -5953,6 +5953,7 @@ if (
    KONFIRMASI DAN SIMPAN KE DATABASE
 ========================================= */
 
+
 async function confirmOwnerPaymentMethods() {
   const shop = selectedShop();
 
@@ -5978,7 +5979,7 @@ async function confirmOwnerPaymentMethods() {
   ) {
     if (message) {
       message.textContent =
-        "Kedai berubah. Silakan muat ulang pengaturan.";
+        "Kedai berubah. Silakan periksa kembali pengaturan.";
     }
     return;
   }
@@ -5994,12 +5995,10 @@ async function confirmOwnerPaymentMethods() {
     return;
   }
 
-  const values = ownerPaymentMethodsDraft.values;
-
   /* CEGAH KONFIRMASI BERULANG */
-  if (confirmButton?.disabled) {
-    return;
-  }
+  if (confirmButton?.disabled) return;
+
+  const values = ownerPaymentMethodsDraft.values;
 
   if (confirmButton) {
     confirmButton.disabled = true;
@@ -6011,7 +6010,7 @@ async function confirmOwnerPaymentMethods() {
   }
 
   try {
-    /* SIMPAN MELALUI RPC LAMA */
+    /* SIMPAN MELALUI RPC YANG SUDAH ADA */
     const { data, error } = await client.rpc(
       "kh_owner_update_shop_payment_methods_v2",
       {
@@ -6037,18 +6036,55 @@ async function confirmOwnerPaymentMethods() {
     paymentMethodsFormDirty = false;
     ownerPaymentMethodsDraft = null;
 
+    /* KEMBALI KE RINGKASAN */
+    const nav = window.KopiHubNavigation;
 
-    /* MUAT ULANG DATA DARI DATABASE */
-    await loadOwnerPaymentMethods();
+    if (nav) {
+      nav.back("owner");
+      nav.back("owner");
+    } else {
+      showSettingsPanel(
+        "pengaturan-metode-pembayaran",
+        true,
+        true
+      );
 
-    renderPaymentMethodsSummary();
+      showSettingsPanel(
+        "payment-methods-summary-panel",
+        true,
+        true
+      );
+    }
 
+    /* PASTIKAN PANEL RINGKASAN AKTIF */
+    showSettingsPanel(
+      "payment-methods-summary-panel",
+      true,
+      true
+    );
+
+    /* MUAT ULANG DATA TERBARU */
     const summaryMessage =
       $("payment-methods-summary-message");
 
-    if (summaryMessage) {
-      summaryMessage.textContent =
-        "Metode pembayaran berhasil diperbarui.";
+    try {
+      await loadOwnerPaymentMethods();
+      renderPaymentMethodsSummary();
+
+      if (summaryMessage) {
+        summaryMessage.textContent =
+          "Metode pembayaran berhasil diperbarui.";
+      }
+    } catch (refreshError) {
+      console.error(
+        "Gagal memuat ulang ringkasan:",
+        refreshError
+      );
+
+      if (summaryMessage) {
+        summaryMessage.textContent =
+          "Metode pembayaran berhasil disimpan, tetapi ringkasan gagal dimuat. Silakan muat ulang halaman.";
+      }
     }
 
   } catch (error) {
@@ -6057,13 +6093,7 @@ async function confirmOwnerPaymentMethods() {
       error
     );
 
-    if (message) {
-      message.textContent =
-        "Gagal menyimpan: " +
-        (error.message || "Terjadi kesalahan.");
-    }
-
-    /* KEMBALI KE FORMULIR JIKA GAGAL */
+    /* PENYIMPANAN GAGAL: KEMBALI SATU LANGKAH */
     const nav = window.KopiHubNavigation;
 
     if (nav) {
@@ -6076,12 +6106,17 @@ async function confirmOwnerPaymentMethods() {
       true
     );
 
+    /* DRAFT TETAP DIPERTAHANKAN */
+    paymentMethodsFormDirty = true;
+
     const formMessage =
       $("payment-methods-message");
 
     if (formMessage) {
       formMessage.textContent =
-        "Penyimpanan gagal. Periksa kembali pilihan Anda.";
+        "Gagal menyimpan: " +
+        (error.message || "Terjadi kesalahan.") +
+        " Pilihan Anda tetap tersedia. Silakan periksa kembali.";
     }
 
   } finally {
@@ -6090,6 +6125,7 @@ async function confirmOwnerPaymentMethods() {
     }
   }
 }
+
 
 /* LISTENER KONFIRMASI */
 const paymentConfirmButton =

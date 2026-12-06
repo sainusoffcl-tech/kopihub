@@ -3526,7 +3526,7 @@ let currentReportPanel = "report-home-panel";
 let reportPanelHistory = [];
 
 /* RIWAYAT PANEL PENGATURAN */
-let currentSettingsPanel = "settings-home-panel";
+let currentSettingsPanel = null;
 let settingsPanelHistory = [];
   
   const pageTitles = {
@@ -4052,36 +4052,6 @@ if (nav) {
     );
   }
 
-  /* MASUK PENGATURAN KEDAI */
-  if (
-    pageName === "lainnya" &&
-    previousPage !== "lainnya"
-  ) {
-    settingsPanelHistory = [];
-
-    if (nav) {
-      nav.replacePanel(
-        "owner",
-        "owner-settings",
-        "settings-home-panel"
-      );
-    }
-
-    showSettingsPanel(
-      "settings-home-panel",
-      true,
-      true
-    );
-  }
-
-  updateGlobalBackButton();
-
-  if (appScroll) {
-    appScroll.scrollTo({
-      top: 0,
-      behavior: "instant"
-    });
-  }
 
   /* PERBARUI LAPORAN */
   if (
@@ -4578,7 +4548,6 @@ function showSettingsPanel(
 
   /* DAFTAR PANEL PENGATURAN */
   const panels = [
-    "settings-home-panel",
     "profil-kedai",
     "pengaturan-pbjt",
     "manajemen-kasir",
@@ -4604,9 +4573,7 @@ function showSettingsPanel(
   }
 
   const nav = window.KopiHubNavigation;
-
-  const previousPanel =
-    currentSettingsPanel || "settings-home-panel";
+const previousPanel = currentSettingsPanel;
 
 /* CEK SEBELUM MENINGGALKAN METODE PEMBAYARAN */
 
@@ -4621,56 +4588,36 @@ if (
     return;
   }
 }
+/* SINKRONISASI RIWAYAT PANEL GLOBAL */
+if (panelId !== previousPanel) {
 
-  /* SINKRONISASI RIWAYAT PANEL GLOBAL */
-  if (panelId !== previousPanel) {
+  if (nav) {
 
-    if (nav) {
-      const state = nav.getState("owner");
-
-      const panelState =
-        state?.panels?.["owner-settings"];
-
-      if (
-        !panelState ||
-        !panelState.currentPanel
-      ) {
-        nav.init(
-          "owner",
-          currentPage || "home"
-        );
-
-        nav.replacePanel(
-          "owner",
-          "owner-settings",
-          previousPanel
-        );
-      }
-
-      if (fromBack) {
-        nav.replacePanel(
-          "owner",
-          "owner-settings",
-          panelId
-        );
-      } else {
-        nav.navigatePanel(
-          "owner",
-          "owner-settings",
-          panelId
-        );
-      }
-
+    if (fromBack) {
+      nav.replacePanel(
+        "owner",
+        "owner-settings",
+        panelId
+      );
     } else {
-
-      /* FALLBACK RIWAYAT LOKAL */
-      if (!fromBack) {
-        settingsPanelHistory.push(previousPanel);
-      } else {
-        settingsPanelHistory.pop();
-      }
+      nav.navigatePanel(
+        "owner",
+        "owner-settings",
+        panelId
+      );
     }
+
+  } else {
+
+    /* FALLBACK RIWAYAT LOKAL */
+    if (!fromBack && previousPanel) {
+      settingsPanelHistory.push(previousPanel);
+    } else if (fromBack) {
+      settingsPanelHistory.pop();
+    }
+
   }
+}
 
   /* SIMPAN PANEL AKTIF */
   currentSettingsPanel = panelId;
@@ -4683,14 +4630,6 @@ if (
       element.hidden = id !== panelId;
     }
   });
-
-  /* JUDUL DAN DESKRIPSI HALAMAN */
-  const isHome =
-    panelId === "settings-home-panel";
-
-  if ($("settings-page-heading")) {
-    $("settings-page-heading").hidden = !isHome;
-  }
 
   if ($("settings-page-description")) {
     $("settings-page-description").hidden = !isHome;
@@ -12607,19 +12546,12 @@ case "payment-settings":
       showSettingsPanel("pengaturan-jam-operasional");
       break;
 
-    /* LOKASI KEDAI */
-    case "shop-location":
-      navigateToPage("lainnya", {
-        navigationManaged: true
-      });
-
-      showSettingsPanel("settings-home-panel");
-
-      alert(
-        "Halaman Lokasi Kedai belum tersedia. " +
-        "Halaman ini akan dibuat sebagai tujuan tersendiri."
-      );
-      break;
+   /* LOKASI KEDAI */
+case "shop-location":
+  alert(
+    "Halaman Lokasi Kedai belum tersedia."
+  );
+  break;
 
     /* PENGATURAN AKUN */
     case "account-settings":
@@ -12646,15 +12578,6 @@ case "payment-settings":
         "Halaman tujuan mandiri belum dibuat:",
         action
       );
-      break;
-
-    /* RINGKASAN PENGATURAN */
-    case "settings":
-      navigateToPage("lainnya", {
-        navigationManaged: true
-      });
-
-      showSettingsPanel("settings-home-panel");
       break;
   }
 });

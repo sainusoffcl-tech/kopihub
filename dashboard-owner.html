@@ -1601,7 +1601,7 @@ a,
 }
 
 /* =========================================
-   PENGATURAN METODE PEMBAYARAN
+   PENGATURAN METODE PEMBAYARAN KOPIHUB
 ========================================= */
 
 .payment-method-list {
@@ -1609,6 +1609,8 @@ a,
   gap: 12px;
   margin: 18px 0;
 }
+
+/* KARTU METODE PEMBAYARAN */
 
 .payment-method-card {
   display: flex;
@@ -1622,6 +1624,11 @@ a,
   border-radius: 14px;
   background: var(--kh-color-surface);
   cursor: pointer;
+  text-align: left;
+}
+
+.payment-method-card:active {
+  border-color: var(--green);
 }
 
 .payment-method-icon {
@@ -1655,7 +1662,10 @@ a,
   color: var(--muted);
   font-size: 12px;
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
+
+/* SWITCH */
 
 .payment-switch {
   position: relative;
@@ -1709,7 +1719,177 @@ a,
 
 .payment-switch input:disabled + .payment-switch-track {
   opacity: .55;
+  cursor: not-allowed;
 }
+
+/* KATEGORI / ACCORDION */
+
+.payment-method-group {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--kh-color-surface);
+  overflow: hidden;
+}
+
+.payment-method-group > summary {
+  list-style: none;
+}
+
+.payment-method-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.payment-method-group > summary.payment-method-card {
+  border: 0;
+  border-radius: 0;
+}
+
+.payment-method-group[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.payment-method-group-arrow {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 20px;
+  transition: transform .2s ease;
+}
+
+.payment-method-group[open] .payment-method-group-arrow {
+  transform: rotate(180deg);
+}
+
+.payment-method-sublist {
+  display: grid;
+  gap: 0;
+  padding: 8px 12px 12px;
+}
+
+.payment-method-sublist .payment-method-card {
+  padding: 12px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.payment-method-sublist .payment-method-card:last-child {
+  border-bottom: 0;
+}
+
+/* UPLOAD GAMBAR QRIS */
+
+.payment-qris-upload {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--kh-color-surface-muted);
+}
+
+.payment-qris-upload label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.payment-qris-upload input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--kh-color-surface);
+  font-size: 12px;
+}
+
+.payment-qris-preview {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--kh-color-surface);
+  text-align: center;
+}
+
+.payment-qris-preview img {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+/* PEMBAYARAN OTOMATIS */
+
+.payment-provider-panel {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--kh-color-surface-muted);
+}
+
+.payment-provider-status {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.payment-provider-summary {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--kh-color-surface);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* TOMBOL DAN PESAN */
+
+#save-payment-methods {
+  margin-top: 12px;
+}
+
+#payment-methods-message {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* IPHONE KECIL */
+
+@media (max-width: 380px) {
+  .payment-method-card {
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .payment-method-icon {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+    font-size: 20px;
+  }
+
+  .payment-method-copy strong {
+    font-size: 13px;
+  }
+
+  .payment-method-copy small {
+    font-size: 11px;
+  }
+}
+
 
 </style>
 
@@ -2679,6 +2859,7 @@ a,
   </div>
 </section>
 
+
 <!-- METODE PEMBAYARAN KEDAI -->
 <section
   class="panel"
@@ -2689,18 +2870,18 @@ a,
   <h2>Pengaturan Metode Pembayaran</h2>
 
   <p class="muted">
-    Aktifkan metode pembayaran yang ingin disediakan
+    Atur metode pembayaran yang ingin disediakan
     untuk pelanggan kedai Anda.
   </p>
 
   <div class="payment-method-list">
 
-    <!-- TUNAI -->
+    <!-- 1. TUNAI / CASH -->
     <label class="payment-method-card">
       <span class="payment-method-icon">💵</span>
 
       <span class="payment-method-copy">
-        <strong>Tunai</strong>
+        <strong>Tunai / Cash</strong>
         <small>
           Pelanggan membayar secara langsung di kedai.
         </small>
@@ -2710,96 +2891,89 @@ a,
         <input
           type="checkbox"
           id="payment-method-cash"
-          aria-label="Aktifkan Tunai"
+          aria-label="Aktifkan Tunai atau Cash"
         >
         <span class="payment-switch-track"></span>
       </span>
     </label>
 
-    <!-- KATEGORI QRIS -->
-    <details
+
+    <!-- 2. QRIS STATIS -->
+    <div
       class="payment-method-group"
       id="payment-method-qris-group"
     >
 
-      <summary class="payment-method-card">
-        <span class="payment-method-icon">▦</span>
+      <div class="payment-method-card">
+        <span class="payment-method-icon">📱</span>
 
         <span class="payment-method-copy">
           <strong>QRIS</strong>
           <small>
-            Pilih QRIS Statis atau QRIS Dinamis.
+            Menggunakan gambar QRIS milik kedai.
+            Pembayaran diverifikasi oleh Kasir.
           </small>
         </span>
 
-        <span class="payment-method-group-arrow">⌄</span>
-      </summary>
+        <span class="payment-switch">
+          <input
+            type="checkbox"
+            id="payment-method-qris-static"
+            aria-label="Aktifkan QRIS Statis"
+          >
+          <span class="payment-switch-track"></span>
+        </span>
+      </div>
 
-      <div class="payment-method-sublist">
+      <!-- UPLOAD GAMBAR QRIS -->
+      <div
+        class="payment-method-upload"
+        id="qris-static-upload-section"
+      >
 
-        <!-- QRIS STATIS -->
-        <label class="payment-method-card">
-          <span class="payment-method-icon">📱</span>
-
-          <span class="payment-method-copy">
-            <strong>QRIS Statis</strong>
-            <small>
-              Menggunakan gambar QRIS milik kedai.
-              Pembayaran diverifikasi oleh Kasir.
-            </small>
-            <small class="muted">
-              Hanya satu jenis QRIS yang dapat diaktifkan.
-            </small>
-          </span>
-
-          <span class="payment-switch">
-            <input
-              type="checkbox"
-              id="payment-method-qris-static"
-              aria-label="Aktifkan QRIS Statis"
-            >
-            <span class="payment-switch-track"></span>
-          </span>
+        <label for="payment-method-qris-image">
+          <strong>Gambar QRIS Kedai</strong>
+          <small class="muted">
+            Unggah gambar QRIS resmi milik kedai Anda.
+          </small>
         </label>
 
-        <!-- QRIS DINAMIS -->
-        <label class="payment-method-card">
-          <span class="payment-method-icon">⚡</span>
+        <input
+          type="file"
+          id="payment-method-qris-image"
+          accept="image/png,image/jpeg,image/webp"
+        >
 
-          <span class="payment-method-copy">
-            <strong>QRIS Dinamis</strong>
-            <small>
-              QR unik untuk setiap pesanan.
-              Pembayaran diverifikasi otomatis oleh provider.
-            </small>
-            <small
-              id="qris-dynamic-provider-status"
-              class="muted"
-            >
-              Memerlukan koneksi provider aktif dan disetujui.
-            </small>
-          </span>
+        <small
+          id="qris-static-image-status"
+          class="muted"
+          role="status"
+          aria-live="polite"
+        >
+          Belum ada gambar QRIS yang dipilih.
+        </small>
 
-          <span class="payment-switch">
-            <input
-              type="checkbox"
-              id="payment-method-qris-dynamic"
-              aria-label="Aktifkan QRIS Dinamis"
-              disabled
-            >
-            <span class="payment-switch-track"></span>
-          </span>
-        </label>
+        <div
+          id="qris-static-image-preview"
+          hidden
+        >
+          <img
+            id="qris-static-image-preview-img"
+            alt="Pratinjau QRIS Kedai"
+          >
+        </div>
 
       </div>
-    </details>
 
-    <!-- TRANSFER BANK MANUAL -->
+    </div>
+
+
+    <!-- 3. TRANSFER BANK -->
     <label class="payment-method-card">
       <span class="payment-method-icon">🏦</span>
 
       <span class="payment-method-copy">
-        <strong>Transfer Bank Manual</strong>
+        <strong>Transfer Bank</strong>
         <small>
           Pelanggan membayar ke rekening kedai.
           Pembayaran diverifikasi oleh Kasir.
@@ -2810,48 +2984,142 @@ a,
         <input
           type="checkbox"
           id="payment-method-bank-transfer"
-          aria-label="Aktifkan Transfer Bank Manual"
+          aria-label="Aktifkan Transfer Bank"
         >
         <span class="payment-switch-track"></span>
       </span>
     </label>
 
-    <!-- VIRTUAL ACCOUNT -->
-    <label class="payment-method-card">
-      <span class="payment-method-icon">🏧</span>
 
-      <span class="payment-method-copy">
-        <strong>Virtual Account</strong>
-        <small>
-          Nomor VA unik untuk setiap pesanan.
-          Pembayaran diverifikasi otomatis oleh provider.
-        </small>
-        <small
-          id="virtual-account-provider-status"
-          class="muted"
-        >
-          Memerlukan koneksi provider aktif dan disetujui.
-        </small>
-      </span>
+    <!-- 4. PEMBAYARAN OTOMATIS -->
+    <details
+      class="payment-method-group"
+      id="payment-method-automatic-group"
+    >
 
-      <span class="payment-switch">
-        <input
-          type="checkbox"
-          id="payment-method-virtual-account"
-          aria-label="Aktifkan Virtual Account"
-          disabled
+      <summary class="payment-method-card">
+
+        <span class="payment-method-icon">⚡</span>
+
+        <span class="payment-method-copy">
+          <strong>Pembayaran Otomatis</strong>
+          <small>
+            Hubungkan provider untuk menggunakan
+            QRIS Otomatis dan Virtual Account.
+          </small>
+          <small
+            id="payment-provider-connection-status"
+            class="muted"
+          >
+            Provider belum terhubung.
+          </small>
+        </span>
+
+        <span class="payment-method-group-arrow">⌄</span>
+
+      </summary>
+
+      <div class="payment-method-sublist">
+
+        <!-- STATUS PROVIDER -->
+        <div
+          class="payment-provider-card"
+          id="payment-provider-summary"
         >
-        <span class="payment-switch-track"></span>
-      </span>
-    </label>
+
+          <strong>Provider Pembayaran</strong>
+
+          <p
+            class="muted"
+            id="payment-provider-detail-status"
+          >
+            Belum ada koneksi provider pembayaran.
+          </p>
+
+          <button
+            type="button"
+            class="secondary"
+            id="open-payment-provider-connection"
+          >
+            Hubungkan Provider
+          </button>
+
+        </div>
+
+
+        <!-- QRIS OTOMATIS -->
+        <label class="payment-method-card">
+          <span class="payment-method-icon">📲</span>
+
+          <span class="payment-method-copy">
+            <strong>QRIS Otomatis</strong>
+            <small>
+              QR unik dibuat otomatis untuk setiap pesanan.
+              Pembayaran diverifikasi oleh provider.
+            </small>
+
+            <small
+              id="qris-dynamic-provider-status"
+              class="muted"
+            >
+              Memerlukan provider aktif dan disetujui.
+            </small>
+          </span>
+
+          <span class="payment-switch">
+            <input
+              type="checkbox"
+              id="payment-method-qris-dynamic"
+              aria-label="Aktifkan QRIS Otomatis"
+              disabled
+            >
+            <span class="payment-switch-track"></span>
+          </span>
+        </label>
+
+
+        <!-- VIRTUAL ACCOUNT -->
+        <label class="payment-method-card">
+          <span class="payment-method-icon">🏧</span>
+
+          <span class="payment-method-copy">
+            <strong>Virtual Account (VA)</strong>
+            <small>
+              Nomor VA unik dibuat untuk setiap pesanan.
+              Pembayaran diverifikasi otomatis oleh provider.
+            </small>
+
+            <small
+              id="virtual-account-provider-status"
+              class="muted"
+            >
+              Memerlukan provider aktif dan disetujui.
+            </small>
+          </span>
+
+          <span class="payment-switch">
+            <input
+              type="checkbox"
+              id="payment-method-virtual-account"
+              aria-label="Aktifkan Virtual Account"
+              disabled
+            >
+            <span class="payment-switch-track"></span>
+          </span>
+        </label>
+
+      </div>
+    </details>
 
   </div>
+
 
   <!-- INFORMASI PENGATURAN -->
   <p class="muted">
     Minimal satu metode pembayaran harus tetap aktif.
-    Perubahan akan diterapkan setelah diperiksa dan dikonfirmasi.
+    Perubahan diterapkan setelah diperiksa dan dikonfirmasi.
   </p>
+
 
   <!-- TOMBOL PEMERIKSAAN -->
   <button
@@ -2862,6 +3130,7 @@ a,
     Periksa Perubahan
   </button>
 
+
   <!-- PESAN VALIDASI -->
   <p
     id="payment-methods-message"
@@ -2871,7 +3140,6 @@ a,
   ></p>
 
 </section>
-
 
   <!-- PBJT -->
   <section class="panel" id="pengaturan-pbjt" hidden>

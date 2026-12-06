@@ -2700,15 +2700,18 @@ a,
   </section>
 
   
-
 <!-- METODE PEMBAYARAN KEDAI -->
-<section class="panel" id="pengaturan-metode-pembayaran" hidden>
+<section
+  class="panel"
+  id="pengaturan-metode-pembayaran"
+  hidden
+>
 
-  <h2>Metode Pembayaran</h2>
+  <h2>Pengaturan Metode Pembayaran</h2>
 
   <p class="muted">
-    Pilih metode pembayaran yang tersedia untuk pelanggan kedai Anda.
-    Minimal satu metode harus tetap aktif.
+    Aktifkan metode pembayaran yang ingin disediakan
+    untuk pelanggan kedai Anda.
   </p>
 
   <div class="payment-method-list">
@@ -2719,7 +2722,9 @@ a,
 
       <span class="payment-method-copy">
         <strong>Tunai</strong>
-        <small>Pelanggan membayar secara langsung di kedai.</small>
+        <small>
+          Pelanggan membayar secara langsung di kedai.
+        </small>
       </span>
 
       <span class="payment-switch">
@@ -2733,14 +2738,19 @@ a,
     </label>
 
     <!-- KATEGORI QRIS -->
-    <details class="payment-method-group" id="payment-method-qris-group">
+    <details
+      class="payment-method-group"
+      id="payment-method-qris-group"
+    >
 
       <summary class="payment-method-card">
         <span class="payment-method-icon">▦</span>
 
         <span class="payment-method-copy">
           <strong>QRIS</strong>
-          <small>QRIS Statis dan QRIS Dinamis.</small>
+          <small>
+            Pilih QRIS Statis atau QRIS Dinamis.
+          </small>
         </span>
 
         <span class="payment-method-group-arrow">⌄</span>
@@ -2757,6 +2767,9 @@ a,
             <small>
               Menggunakan gambar QRIS milik kedai.
               Pembayaran diverifikasi oleh Kasir.
+            </small>
+            <small class="muted">
+              Hanya satu jenis QRIS yang dapat diaktifkan.
             </small>
           </span>
 
@@ -2855,14 +2868,22 @@ a,
 
   </div>
 
+  <!-- INFORMASI PENGATURAN -->
+  <p class="muted">
+    Minimal satu metode pembayaran harus tetap aktif.
+    Perubahan akan diterapkan setelah diperiksa dan dikonfirmasi.
+  </p>
+
+  <!-- TOMBOL PEMERIKSAAN -->
   <button
     type="button"
     class="primary"
     id="save-payment-methods"
   >
-    Simpan Metode Pembayaran
+    Periksa Perubahan
   </button>
 
+  <!-- PESAN VALIDASI -->
   <p
     id="payment-methods-message"
     class="muted"
@@ -2871,6 +2892,7 @@ a,
   ></p>
 
 </section>
+
 
   <!-- PBJT -->
   <section class="panel" id="pengaturan-pbjt" hidden>
@@ -4489,11 +4511,9 @@ $("open-report-download")?.addEventListener("click", () => {
 });
 
 
-
-
 /* =========================================
    NAVIGASI PANEL PENGATURAN KEDAI
-   GLOBAL NAVIGATION v1.2.0
+   GLOBAL NAVIGATION v1.3.0
 ========================================= */
 
 function showSettingsPanel(
@@ -4501,20 +4521,26 @@ function showSettingsPanel(
   fromBack = false,
   skipScroll = false
 ) {
-  
+
+  /* DAFTAR PANEL PENGATURAN */
   const panels = [
     "settings-home-panel",
     "profil-kedai",
     "pengaturan-pbjt",
     "manajemen-kasir",
+
+    /* METODE PEMBAYARAN */
+    "payment-methods-summary-panel",
     "pengaturan-metode-pembayaran",
+    "payment-methods-review-panel",
+
     "pengaturan-waktu-pembayaran",
     "pengaturan-jam-operasional",
     "tagihan-kopihub",
     "pengaturan-akun"
   ];
 
-
+  /* VALIDASI PANEL */
   if (!panels.includes(panelId)) {
     console.warn(
       "Panel pengaturan tidak ditemukan:",
@@ -4524,14 +4550,16 @@ function showSettingsPanel(
   }
 
   const nav = window.KopiHubNavigation;
+
   const previousPanel =
     currentSettingsPanel || "settings-home-panel";
 
-
   /* SINKRONISASI RIWAYAT PANEL GLOBAL */
   if (panelId !== previousPanel) {
+
     if (nav) {
       const state = nav.getState("owner");
+
       const panelState =
         state?.panels?.["owner-settings"];
 
@@ -4539,7 +4567,10 @@ function showSettingsPanel(
         !panelState ||
         !panelState.currentPanel
       ) {
-        nav.init("owner", currentPage || "home");
+        nav.init(
+          "owner",
+          currentPage || "home"
+        );
 
         nav.replacePanel(
           "owner",
@@ -4561,7 +4592,9 @@ function showSettingsPanel(
           panelId
         );
       }
+
     } else {
+
       /* FALLBACK RIWAYAT LOKAL */
       if (!fromBack) {
         settingsPanelHistory.push(previousPanel);
@@ -4571,9 +4604,10 @@ function showSettingsPanel(
     }
   }
 
+  /* SIMPAN PANEL AKTIF */
+  currentSettingsPanel = panelId;
 
-  
-   /* TAMPILKAN PANEL */
+  /* TAMPILKAN PANEL YANG DIPILIH */
   panels.forEach(id => {
     const element = $(id);
 
@@ -4594,9 +4628,11 @@ function showSettingsPanel(
     $("settings-page-description").hidden = !isHome;
   }
 
+  /* =====================================
+     MUAT DATA PANEL
+  ===================================== */
 
-  /* MUAT DATA PANEL */
-
+  /* MANAJEMEN KASIR */
   if (
     panelId === "manajemen-kasir" &&
     selectedShop()
@@ -4604,6 +4640,7 @@ function showSettingsPanel(
     loadCashierStaff();
   }
 
+  /* JAM OPERASIONAL */
   if (
     panelId === "pengaturan-jam-operasional" &&
     selectedShop()
@@ -4611,14 +4648,93 @@ function showSettingsPanel(
     loadOperatingHours();
   }
 
-  /* METODE PEMBAYARAN */
+  /* =====================================
+     METODE PEMBAYARAN
+  ===================================== */
+
+  /* RINGKASAN METODE PEMBAYARAN */
   if (
-    panelId === "pengaturan-metode-pembayaran" &&
-    selectedShop()
+    panelId === "payment-methods-summary-panel"
   ) {
-    setupPaymentMethodListeners();
-    loadOwnerPaymentMethods();
+
+    if (selectedShop()) {
+      setupPaymentMethodListeners();
+
+      const summaryMessage =
+        $("payment-methods-summary-message");
+
+      if (summaryMessage) {
+        summaryMessage.textContent =
+          "Memuat metode pembayaran...";
+      }
+
+      loadOwnerPaymentMethods()
+        .then(() => {
+          if (
+            currentSettingsPanel !==
+            "payment-methods-summary-panel"
+          ) {
+            return;
+          }
+
+          renderPaymentMethodsSummary();
+        })
+        .catch(error => {
+          console.error(
+            "Gagal memuat ringkasan metode pembayaran:",
+            error
+          );
+
+          if (summaryMessage) {
+            summaryMessage.textContent =
+              "Gagal memuat metode pembayaran.";
+          }
+        });
+
+    } else {
+
+      const summaryMessage =
+        $("payment-methods-summary-message");
+
+      if (summaryMessage) {
+        summaryMessage.textContent =
+          "Pilih kedai terlebih dahulu.";
+      }
+    }
   }
+
+  /* FORMULIR METODE PEMBAYARAN */
+  if (
+    panelId === "pengaturan-metode-pembayaran"
+  ) {
+
+    if (selectedShop()) {
+      setupPaymentMethodListeners();
+
+      if (
+        paymentMethodsLoadedShopId !==
+        String(selectedShop().id)
+      ) {
+        loadOwnerPaymentMethods();
+      }
+    }
+  }
+
+  /* HALAMAN PERIKSA PERUBAHAN */
+  if (
+    panelId === "payment-methods-review-panel"
+  ) {
+
+    if (!ownerPaymentMethodsDraft) {
+      console.warn(
+        "Data pemeriksaan metode pembayaran tidak ditemukan."
+      );
+    }
+  }
+
+  /* =====================================
+     TAGIHAN KOPIHUB
+  ===================================== */
 
   if (
     panelId === "tagihan-kopihub" &&
@@ -4627,14 +4743,18 @@ function showSettingsPanel(
     loadOwnerInvoices();
   }
 
+  /* =====================================
+     PENGATURAN AKUN
+  ===================================== */
 
-  /* PENGATURAN AKUN */
   if (panelId === "pengaturan-akun") {
     loadOwnerThemeSetting();
   }
 
+  /* PERBARUI TOMBOL KEMBALI */
   updateGlobalBackButton();
 
+  /* GULIR KE ATAS */
   if (!skipScroll && appScroll) {
     appScroll.scrollTo({
       top: 0,
@@ -4642,7 +4762,6 @@ function showSettingsPanel(
     });
   }
 }
-
 
   
 /* TAB IDENTITAS KEDAI */

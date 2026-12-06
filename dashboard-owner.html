@@ -3989,6 +3989,21 @@ function navigateToPage(pageName, options = {}) {
   const nav = window.KopiHubNavigation;
   const previousPage = currentPage;
 
+/* CEK PERUBAHAN SEBELUM PINDAH HALAMAN */
+
+if (
+  pageName !== previousPage &&
+  previousPage === "lainnya" &&
+  (
+    currentSettingsPanel === "pengaturan-metode-pembayaran" ||
+    currentSettingsPanel === "payment-methods-review-panel"
+  )
+) {
+  if (!confirmLeavePaymentMethodsIfDirty()) {
+    return;
+  }
+}
+
   if (pageName === previousPage) {
   Object.entries(pages).forEach(([name, element]) => {
     if (element) {
@@ -4649,6 +4664,20 @@ function showSettingsPanel(
 
   const previousPanel =
     currentSettingsPanel || "settings-home-panel";
+
+/* CEK SEBELUM MENINGGALKAN METODE PEMBAYARAN */
+
+if (
+  panelId !== previousPanel &&
+  (
+    previousPanel === "pengaturan-metode-pembayaran" ||
+    previousPanel === "payment-methods-review-panel"
+  )
+) {
+  if (!confirmLeavePaymentMethodsIfDirty(panelId)) {
+    return;
+  }
+}
 
   /* SINKRONISASI RIWAYAT PANEL GLOBAL */
   if (panelId !== previousPanel) {
@@ -6123,6 +6152,29 @@ if (
 /* =========================================
    INISIALISASI
 ========================================= */
+
+/* DETEKSI PERUBAHAN METODE PEMBAYARAN */
+
+[
+  "payment-method-cash",
+  "payment-method-qris-static",
+  "payment-method-qris-dynamic",
+  "payment-method-bank-transfer",
+  "payment-method-virtual-account"
+].forEach(id => {
+  const input = $(id);
+
+  if (
+    input &&
+    input.dataset.dirtyListener !== "ready"
+  ) {
+    input.addEventListener("change", () => {
+      paymentMethodsFormDirty = true;
+    });
+
+    input.dataset.dirtyListener = "ready";
+  }
+});
 
 setupPaymentMethodListeners();
 

@@ -6037,19 +6037,6 @@ async function confirmOwnerPaymentMethods() {
     paymentMethodsFormDirty = false;
     ownerPaymentMethodsDraft = null;
 
-    /* KEMBALI KE RINGKASAN */
-    const nav = window.KopiHubNavigation;
-
-    if (nav) {
-      nav.back("owner");
-      nav.back("owner");
-    }
-
-    showSettingsPanel(
-      "payment-methods-summary-panel",
-      true,
-      true
-    );
 
     /* MUAT ULANG DATA DARI DATABASE */
     await loadOwnerPaymentMethods();

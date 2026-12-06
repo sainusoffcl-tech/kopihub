@@ -5536,44 +5536,51 @@ function setupPaymentMethodListeners() {
 }
 
 
-/* SIMPAN METODE PEMBAYARAN V2 */
+/* =========================================
+   METODE PEMBAYARAN V2
+   PERIKSA PERUBAHAN DAN KONFIRMASI
+========================================= */
+
+/* =========================================
+   PERIKSA PERUBAHAN
+========================================= */
+
 async function saveOwnerPaymentMethods() {
   const shop = selectedShop();
   const message = $("payment-methods-message");
-  const saveButton = $("save-payment-methods");
   const controls = getPaymentMethodControls();
 
+  /* VALIDASI KEDAI */
   if (!client || !shop) {
     if (message) {
-      message.textContent = "Pilih kedai terlebih dahulu.";
+      message.textContent =
+        "Pilih kedai terlebih dahulu.";
     }
     return;
   }
 
+  /* VALIDASI DATA YANG SUDAH DIMUAT */
   if (
     paymentMethodsLoadedShopId !== String(shop.id)
   ) {
     if (message) {
       message.textContent =
-        "Muat ulang pengaturan kedai sebelum menyimpan.";
+        "Muat ulang pengaturan kedai sebelum melanjutkan.";
     }
     return;
   }
 
-  const cashEnabled = controls.cash.checked;
-  const qrisEnabled = controls.qrisStatic.checked;
-  const qrisDynamicEnabled = controls.qrisDynamic.checked;
-  const bankTransferEnabled = controls.bankTransfer.checked;
-  const virtualAccountEnabled = controls.virtualAccount.checked;
+  /* AMBIL PILIHAN METODE PEMBAYARAN */
+  const values = {
+    cash: controls.cash.checked,
+    qris: controls.qrisStatic.checked,
+    qrisDynamic: controls.qrisDynamic.checked,
+    bankTransfer: controls.bankTransfer.checked,
+    virtualAccount: controls.virtualAccount.checked
+  };
 
-  /* MINIMAL SATU METODE PEMBAYARAN HARUS AKTIF */
-  if (
-    !cashEnabled &&
-    !qrisEnabled &&
-    !qrisDynamicEnabled &&
-    !bankTransferEnabled &&
-    !virtualAccountEnabled
-  ) {
+  /* MINIMAL SATU METODE HARUS AKTIF */
+  if (!Object.values(values).some(Boolean)) {
     if (message) {
       message.textContent =
         "Minimal satu metode pembayaran harus aktif.";
@@ -5582,7 +5589,7 @@ async function saveOwnerPaymentMethods() {
   }
 
   /* QRIS STATIS DAN DINAMIS TIDAK BOLEH BERSAMAAN */
-  if (qrisEnabled && qrisDynamicEnabled) {
+  if (values.qris && values.qrisDynamic) {
     if (message) {
       message.textContent =
         "Pilih salah satu: QRIS Statis atau QRIS Dinamis.";
@@ -5592,7 +5599,7 @@ async function saveOwnerPaymentMethods() {
 
   /* QRIS DINAMIS MEMERLUKAN PROVIDER AKTIF */
   if (
-    qrisDynamicEnabled &&
+    values.qrisDynamic &&
     !paymentMethodProviderAvailability.qris_dynamic
   ) {
     if (message) {
@@ -5604,7 +5611,7 @@ async function saveOwnerPaymentMethods() {
 
   /* VIRTUAL ACCOUNT MEMERLUKAN PROVIDER AKTIF */
   if (
-    virtualAccountEnabled &&
+    values.virtualAccount &&
     !paymentMethodProviderAvailability.virtual_account
   ) {
     if (message) {
@@ -5614,8 +5621,117 @@ async function saveOwnerPaymentMethods() {
     return;
   }
 
-  if (saveButton) {
-    saveButton.disabled = true;
+  /* SIMPAN DATA SEMENTARA UNTUK PEMERIKSAAN */
+  ownerPaymentMethodsDraft = {
+    shopId: String(shop.id),
+    values: { ...values }
+  };
+
+  /* TAMPILKAN DATA YANG AKAN DISIMPAN */
+  if (
+    typeof renderPaymentMethodList === "function"
+  ) {
+    renderPaymentMethodList(
+      $("payment-methods-review-list"),
+      values
+    );
+  }
+
+  const reviewMessage =
+    $("payment-methods-review-message");
+
+  if (reviewMessage) {
+    reviewMessage.textContent =
+      "Periksa kembali pilihan metode pembayaran sebelum menyimpan.";
+  }
+
+  /* TANDAI FORMULIR BELUM SELESAI */
+  paymentMethodsFormDirty = true;
+
+  /* BUKA HALAMAN PERIKSA PERUBAHAN */
+  showSettingsPanel(
+    "payment-methods-review-panel"
+  );
+}
+
+/* =========================================
+   KEMBALI KE FORMULIR
+========================================= */
+
+const paymentReviewEditButton =
+  $("payment-methods-review-edit");
+
+if (
+  paymentReviewEditButton &&
+  paymentReviewEditButton.dataset.paymentListener !== "ready"
+) {
+  paymentReviewEditButton.addEventListener(
+    "click",
+    () => {
+      showSettingsPanel(
+        "pengaturan-metode-pembayaran"
+      );
+    }
+  );
+
+  paymentReviewEditButton.dataset.paymentListener =
+    "ready";
+}
+
+/* =========================================
+   KONFIRMASI DAN SIMPAN KE DATABASE
+========================================= */
+
+async function confirmOwnerPaymentMethods() {
+  const shop = selectedShop();
+
+  const message =
+    $("payment-methods-review-message");
+
+  const confirmButton =
+    $("payment-methods-review-confirm");
+
+  /* VALIDASI DRAFT */
+  if (!ownerPaymentMethodsDraft || !shop) {
+    if (message) {
+      message.textContent =
+        "Data perubahan tidak ditemukan. Silakan periksa kembali.";
+    }
+    return;
+  }
+
+  /* PASTIKAN KEDAI TIDAK BERUBAH */
+  if (
+    ownerPaymentMethodsDraft.shopId !==
+    String(shop.id)
+  ) {
+    if (message) {
+      message.textContent =
+        "Kedai berubah. Silakan muat ulang pengaturan.";
+    }
+    return;
+  }
+
+  /* PASTIKAN DATA MASIH SESUAI */
+  if (
+    paymentMethodsLoadedShopId !== String(shop.id)
+  ) {
+    if (message) {
+      message.textContent =
+        "Pengaturan kedai belum siap untuk disimpan.";
+    }
+    return;
+  }
+
+  const values = ownerPaymentMethodsDraft.values;
+
+  /* CEGAH KONFIRMASI BERULANG */
+  if (confirmButton?.disabled) {
+    return;
+  }
+
+  if (confirmButton) {
+    confirmButton.disabled = true;
   }
 
   if (message) {
@@ -5624,15 +5740,16 @@ async function saveOwnerPaymentMethods() {
   }
 
   try {
+    /* SIMPAN MELALUI RPC LAMA */
     const { data, error } = await client.rpc(
       "kh_owner_update_shop_payment_methods_v2",
       {
         p_shop_id: shop.id,
-        p_cash_enabled: cashEnabled,
-        p_qris_enabled: qrisEnabled,
-        p_qris_dynamic_enabled: qrisDynamicEnabled,
-        p_bank_transfer_enabled: bankTransferEnabled,
-        p_virtual_account_enabled: virtualAccountEnabled
+        p_cash_enabled: values.cash,
+        p_qris_enabled: values.qris,
+        p_qris_dynamic_enabled: values.qrisDynamic,
+        p_bank_transfer_enabled: values.bankTransfer,
+        p_virtual_account_enabled: values.virtualAccount
       }
     );
 
@@ -5645,9 +5762,35 @@ async function saveOwnerPaymentMethods() {
       );
     }
 
-    if (message) {
-      message.textContent =
-        "Metode pembayaran berhasil disimpan.";
+    /* PENYIMPANAN BERHASIL */
+    paymentMethodsFormDirty = false;
+    ownerPaymentMethodsDraft = null;
+
+    /* KEMBALI KE RINGKASAN */
+    const nav = window.KopiHubNavigation;
+
+    if (nav) {
+      nav.back("owner");
+      nav.back("owner");
+    }
+
+    showSettingsPanel(
+      "payment-methods-summary-panel",
+      true,
+      true
+    );
+
+    /* MUAT ULANG DATA DARI DATABASE */
+    await loadOwnerPaymentMethods();
+
+    renderPaymentMethodsSummary();
+
+    const summaryMessage =
+      $("payment-methods-summary-message");
+
+    if (summaryMessage) {
+      summaryMessage.textContent =
+        "Metode pembayaran berhasil diperbarui.";
     }
 
   } catch (error) {
@@ -5662,18 +5805,58 @@ async function saveOwnerPaymentMethods() {
         (error.message || "Terjadi kesalahan.");
     }
 
+    /* KEMBALI KE FORMULIR JIKA GAGAL */
+    const nav = window.KopiHubNavigation;
+
+    if (nav) {
+      nav.back("owner");
+    }
+
+    showSettingsPanel(
+      "pengaturan-metode-pembayaran",
+      true,
+      true
+    );
+
+    const formMessage =
+      $("payment-methods-message");
+
+    if (formMessage) {
+      formMessage.textContent =
+        "Penyimpanan gagal. Periksa kembali pilihan Anda.";
+    }
+
   } finally {
-    if (saveButton) {
-      saveButton.disabled =
-        paymentMethodsLoadedShopId !==
-        String(selectedShop()?.id);
+    if (confirmButton) {
+      confirmButton.disabled = false;
     }
   }
 }
 
-/* INISIALISASI */
+/* LISTENER KONFIRMASI */
+const paymentConfirmButton =
+  $("payment-methods-review-confirm");
+
+if (
+  paymentConfirmButton &&
+  paymentConfirmButton.dataset.paymentListener !== "ready"
+) {
+  paymentConfirmButton.addEventListener(
+    "click",
+    confirmOwnerPaymentMethods
+  );
+
+  paymentConfirmButton.dataset.paymentListener =
+    "ready";
+}
+
+/* =========================================
+   INISIALISASI
+========================================= */
+
 setupPaymentMethodListeners();
 
+/* TOMBOL PERIKSA PERUBAHAN */
 const paymentSaveButton =
   $("save-payment-methods");
 
@@ -5686,8 +5869,10 @@ if (
     saveOwnerPaymentMethods
   );
 
-  paymentSaveButton.dataset.paymentListener = "ready";
+  paymentSaveButton.dataset.paymentListener =
+    "ready";
 }
+
 
 function getMenuUrl(slug) {
   return new URL(

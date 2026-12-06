@@ -5953,7 +5953,6 @@ if (
    KONFIRMASI DAN SIMPAN KE DATABASE
 ========================================= */
 
-
 async function confirmOwnerPaymentMethods() {
   const shop = selectedShop();
 
@@ -6042,6 +6041,12 @@ async function confirmOwnerPaymentMethods() {
     if (nav) {
       nav.back("owner");
       nav.back("owner");
+
+      showSettingsPanel(
+        "payment-methods-summary-panel",
+        true,
+        true
+      );
     } else {
       showSettingsPanel(
         "pengaturan-metode-pembayaran",
@@ -6056,36 +6061,8 @@ async function confirmOwnerPaymentMethods() {
       );
     }
 
-    /* PASTIKAN PANEL RINGKASAN AKTIF */
-    showSettingsPanel(
-      "payment-methods-summary-panel",
-      true,
-      true
-    );
-
-    /* MUAT ULANG DATA TERBARU */
-    const summaryMessage =
-      $("payment-methods-summary-message");
-
-    try {
-      await loadOwnerPaymentMethods();
-      renderPaymentMethodsSummary();
-
-      if (summaryMessage) {
-        summaryMessage.textContent =
-          "Metode pembayaran berhasil diperbarui.";
-      }
-    } catch (refreshError) {
-      console.error(
-        "Gagal memuat ulang ringkasan:",
-        refreshError
-      );
-
-      if (summaryMessage) {
-        summaryMessage.textContent =
-          "Metode pembayaran berhasil disimpan, tetapi ringkasan gagal dimuat. Silakan muat ulang halaman.";
-      }
-    }
+    /* RINGKASAN MEMUAT DATA TERBARU
+       MELALUI showSettingsPanel() */
 
   } catch (error) {
     console.error(
@@ -6093,7 +6070,7 @@ async function confirmOwnerPaymentMethods() {
       error
     );
 
-    /* PENYIMPANAN GAGAL: KEMBALI SATU LANGKAH */
+    /* PENYIMPANAN GAGAL: KEMBALI KE FORMULIR */
     const nav = window.KopiHubNavigation;
 
     if (nav) {
@@ -6106,7 +6083,7 @@ async function confirmOwnerPaymentMethods() {
       true
     );
 
-    /* DRAFT TETAP DIPERTAHANKAN */
+    /* PERTAHANKAN DRAFT PILIHAN */
     paymentMethodsFormDirty = true;
 
     const formMessage =
@@ -6125,7 +6102,6 @@ async function confirmOwnerPaymentMethods() {
     }
   }
 }
-
 
 /* LISTENER KONFIRMASI */
 const paymentConfirmButton =

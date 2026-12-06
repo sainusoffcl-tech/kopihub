@@ -5932,9 +5932,16 @@ if (
   paymentReviewEditButton.addEventListener(
     "click",
     () => {
-      showSettingsPanel(
-        "pengaturan-metode-pembayaran"
-      );
+      const nav = window.KopiHubNavigation;
+
+      if (nav) {
+        nav.back("owner");
+      } else {
+        showSettingsPanel(
+          "pengaturan-metode-pembayaran",
+          true
+        );
+      }
     }
   );
 

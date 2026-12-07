@@ -5489,7 +5489,104 @@ let paymentMethodProviderAvailability = {
   qris_dynamic: false,
   virtual_account: false
 };
+/* =========================================
+   DETAIL REKENING TRANSFER BANK
+========================================= */
 
+let ownerBankDetailsLoadedShopId = null;
+let bankTransferDetailsReady = false;
+
+/* AMBIL INPUT REKENING */
+function getOwnerBankDetails() {
+  return {
+    bankName: $("bank-transfer-bank-name")?.value.trim() || "",
+    accountNumber:
+      $("bank-transfer-account-number")?.value.trim() || "",
+    accountHolder:
+      $("bank-transfer-account-holder")?.value.trim() || ""
+  };
+}
+
+/* VALIDASI REKENING */
+function validateOwnerBankDetails(details) {
+  if (
+    !details.bankName ||
+    !details.accountNumber ||
+    !details.accountHolder
+  ) {
+    return "Lengkapi Nama Bank, Nomor Rekening, dan Nama Pemilik Rekening.";
+  }
+
+  if (!/^[0-9]+$/.test(details.accountNumber)) {
+    return "Nomor rekening harus berupa angka.";
+  }
+
+  if (details.accountNumber.length < 5) {
+    return "Nomor rekening belum valid. Periksa kembali.";
+  }
+
+  if (details.accountHolder.length < 2) {
+    return "Nama pemilik rekening belum valid.";
+  }
+
+  return "";
+}
+
+/* TAMPILKAN / SEMBUNYIKAN FORMULIR */
+function updateBankTransferDetailsForm() {
+  const checkbox = $("payment-method-bank-transfer");
+  const section = $("bank-transfer-details-section");
+
+  if (!checkbox || !section) return;
+
+  section.hidden = !checkbox.checked;
+
+  const status = $("bank-transfer-details-status");
+
+  if (status) {
+    status.textContent = bankTransferDetailsReady
+      ? "Detail rekening sudah tersimpan."
+      : "Detail rekening belum dilengkapi.";
+  }
+}
+
+/* MUAT DETAIL REKENING DARI DATABASE */
+async function loadOwnerBankDetails(shopId) {
+  const { data, error } = await client
+    .from("kh_shop_payment_details")
+    .select(
+      "bank_name,account_number,account_holder"
+    )
+    .eq("shop_id", shopId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  const bankName = $("bank-transfer-bank-name");
+  const accountNumber = $("bank-transfer-account-number");
+  const accountHolder = $("bank-transfer-account-holder");
+
+  if (bankName) {
+    bankName.value = data?.bank_name || "";
+  }
+
+  if (accountNumber) {
+    accountNumber.value = data?.account_number || "";
+  }
+
+  if (accountHolder) {
+    accountHolder.value = data?.account_holder || "";
+  }
+
+  const details = getOwnerBankDetails();
+
+  bankTransferDetailsReady =
+    Boolean(!validateOwnerBankDetails(details));
+
+  ownerBankDetailsLoadedShopId = String(shopId);
+
+  updateBankTransferDetailsForm();
+}
 /* AMBIL INPUT METODE PEMBAYARAN */
 function getPaymentMethodControls() {
   return {
@@ -5737,6 +5834,12 @@ async function loadOwnerPaymentMethods() {
     controls.bankTransfer.checked = methods.bank_transfer;
     controls.virtualAccount.checked = methods.virtual_account;
 
+     /* MUAT DETAIL REKENING KEDAI */
+await loadOwnerBankDetails(shop.id);
+
+if (String(selectedShop()?.id) !== String(shop.id)) {
+  return;
+}
     paymentMethodProviderAvailability =
       await loadOwnerProviderMethodAvailability(shop.id);
 
@@ -5876,6 +5979,19 @@ function setupPaymentMethodListeners() {
       input.dataset.paymentListener = "ready";
     }
   });
+
+  // LISTENER DETAIL REKENING TRANSFER BANK
+  if (
+    controls.bankTransfer &&
+    controls.bankTransfer.dataset.bankDetailsListener !== "ready"
+  ) {
+    controls.bankTransfer.addEventListener(
+      "change",
+      updateBankTransferDetailsForm
+    );
+
+    controls.bankTransfer.dataset.bankDetailsListener = "ready";
+  }
 }
 
 /* =========================================
@@ -5895,21 +6011,26 @@ function getOwnerPaymentMethodValues() {
 }
 
 function getPaymentMethodLabels(values) {
+  const shop = selectedShop();
+
+  const shopName =
+    shop?.name?.trim() || "Kedai";
+
   return [
     {
       label: "Tunai",
       enabled: values.cash
     },
     {
-      label: "QRIS Statis",
+      label: `QRIS ${shopName}`,
       enabled: values.qris
     },
     {
-      label: "QRIS Dinamis",
+      label: "QRIS Otomatis",
       enabled: values.qrisDynamic
     },
     {
-      label: "Transfer Bank Manual",
+      label: "Transfer Bank",
       enabled: values.bankTransfer
     },
     {
@@ -6121,7 +6242,31 @@ async function saveOwnerPaymentMethods() {
     }
     return;
   }
+/* VALIDASI DETAIL REKENING TRANSFER BANK */
+if (values.bankTransfer) {
+  if (
+    ownerBankDetailsLoadedShopId !== String(shop.id)
+  ) {
+    if (message) {
+      message.textContent =
+        "Detail rekening belum berhasil dimuat. Muat ulang pengaturan kedai.";
+    }
+    return;
+  }
 
+  const bankDetails = getOwnerBankDetails();
+  const bankError = validateOwnerBankDetails(bankDetails);
+
+  if (bankError) {
+    if (message) {
+      message.textContent = bankError;
+    }
+
+    updateBankTransferDetailsForm();
+    $("bank-transfer-bank-name")?.focus();
+    return;
+  }
+}
   /* SIMPAN DATA SEMENTARA UNTUK PEMERIKSAAN */
   ownerPaymentMethodsDraft = {
     shopId: String(shop.id),
@@ -6246,28 +6391,67 @@ async function confirmOwnerPaymentMethods() {
   }
 
   try {
-    /* SIMPAN MELALUI RPC YANG SUDAH ADA */
-    const { data, error } = await client.rpc(
-      "kh_owner_update_shop_payment_methods_v2",
+  
+     /* SIMPAN DETAIL REKENING JIKA TRANSFER BANK AKTIF */
+if (values.bankTransfer) {
+  const bankDetails = getOwnerBankDetails();
+
+  const bankError =
+    validateOwnerBankDetails(bankDetails);
+
+  if (bankError) {
+    throw new Error(bankError);
+  }
+
+  if (
+    ownerBankDetailsLoadedShopId !== String(shop.id)
+  ) {
+    throw new Error(
+      "Detail rekening belum berhasil dimuat."
+    );
+  }
+
+  const { error: bankSaveError } = await client
+    .from("kh_shop_payment_details")
+    .upsert(
       {
-        p_shop_id: shop.id,
-        p_cash_enabled: values.cash,
-        p_qris_enabled: values.qris,
-        p_qris_dynamic_enabled: values.qrisDynamic,
-        p_bank_transfer_enabled: values.bankTransfer,
-        p_virtual_account_enabled: values.virtualAccount
+        shop_id: shop.id,
+        bank_name: bankDetails.bankName,
+        account_number: bankDetails.accountNumber,
+        account_holder: bankDetails.accountHolder,
+        updated_at: new Date().toISOString()
+      },
+      {
+        onConflict: "shop_id"
       }
     );
 
-    if (error) throw error;
+  if (bankSaveError) throw bankSaveError;
 
-    if (!data || data.success !== true) {
-      throw new Error(
-        data?.message ||
-        "Pengaturan belum berhasil disimpan."
-      );
-    }
+  bankTransferDetailsReady = true;
+}
 
+/* SIMPAN METODE PEMBAYARAN MELALUI RPC LAMA */
+const { data, error } = await client.rpc(
+  "kh_owner_update_shop_payment_methods_v2",
+  {
+    p_shop_id: shop.id,
+    p_cash_enabled: values.cash,
+    p_qris_enabled: values.qris,
+    p_qris_dynamic_enabled: values.qrisDynamic,
+    p_bank_transfer_enabled: values.bankTransfer,
+    p_virtual_account_enabled: values.virtualAccount
+  }
+);
+
+if (error) throw error;
+
+if (!data || data.success !== true) {
+  throw new Error(
+    data?.message ||
+    "Pengaturan belum berhasil disimpan."
+  );
+}
     /* PENYIMPANAN BERHASIL */
     paymentMethodsFormDirty = false;
     ownerPaymentMethodsDraft = null;

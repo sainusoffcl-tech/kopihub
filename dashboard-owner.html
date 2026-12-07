@@ -6240,19 +6240,49 @@ function setupPaymentMethodListeners() {
   setupQrisImageListener();
 }
 
+
 /* =========================================
    PANEL TAHAP METODE PEMBAYARAN
+   TERHUBUNG KE GLOBAL NAVIGATION
 ========================================= */
 
-function openPaymentMethodStage(method) {
+function openPaymentMethodStage(method, navigationManaged = false) {
   const main = $("payment-methods-main-stage");
   const bank = $("payment-bank-transfer-stage");
   const qris = $("payment-qris-stage");
 
-  if (main) main.hidden = true;
-  if (bank) bank.hidden = method !== "bank_transfer";
-  if (qris) qris.hidden = method !== "qris";
+  if (!main || !bank || !qris) return;
+
+  if (method !== "bank_transfer" && method !== "qris") {
+    console.warn("Tahap pembayaran tidak dikenal:", method);
+    return;
+  }
+
+  /* Catat navigasi hanya untuk perpindahan normal */
+  if (!navigationManaged) {
+    const nav = window.KopiHubNavigation;
+
+    if (nav) {
+      nav.navigateStep(
+        "owner",
+        method === "bank_transfer"
+          ? "payment-bank-transfer"
+          : "payment-qris"
+      );
+    }
+  }
+
+  main.hidden = true;
+  bank.hidden = method !== "bank_transfer";
+  qris.hidden = method !== "qris";
+
+  updateGlobalBackButton();
 }
+
+
+/* =========================================
+   KEMBALI KE DAFTAR METODE PEMBAYARAN
+========================================= */
 
 function returnToPaymentMethodsStage() {
   const main = $("payment-methods-main-stage");
@@ -6262,7 +6292,50 @@ function returnToPaymentMethodsStage() {
   if (bank) bank.hidden = true;
   if (qris) qris.hidden = true;
   if (main) main.hidden = false;
+
+  /* Tidak menambahkan riwayat navigasi baru */
+  window.KopiHubNavigation?.replaceStep(
+    "owner",
+    "payment-methods-main"
+  );
+
+  updateGlobalBackButton();
 }
+
+
+/* =========================================
+   PEMULIHAN TAHAP PEMBAYARAN
+   MELALUI TOMBOL KEMBALI HEADER
+========================================= */
+
+document.addEventListener(
+  "kopihub:owner-step-restore",
+  event => {
+    const detail = event.detail || {};
+
+    if (detail.role !== "owner") return;
+    if (detail.page !== "lainnya") return;
+    if (detail.group !== "owner-settings") return;
+
+    if (
+      detail.panel !== "pengaturan-metode-pembayaran" &&
+      detail.panel !== "payment-methods-review-panel"
+    ) return;
+
+    if (detail.step === "payment-bank-transfer") {
+      openPaymentMethodStage("bank_transfer", true);
+      return;
+    }
+
+    if (detail.step === "payment-qris") {
+      openPaymentMethodStage("qris", true);
+      return;
+    }
+
+    /* Pulihkan tahap utama */
+    returnToPaymentMethodsStage();
+  }
+);
 
 /* =========================================
    BATAL FORMULIR METODE

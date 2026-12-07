@@ -2859,108 +2859,81 @@ a,
   </div>
 </section>
 
-
 <!-- METODE PEMBAYARAN KEDAI -->
 <section
   class="panel"
   id="pengaturan-metode-pembayaran"
   hidden
 >
+
   <h2>Pengaturan Metode Pembayaran</h2>
 
   <p class="muted">
-    Pilih metode pembayaran yang ingin disediakan
+    Atur metode pembayaran yang ingin disediakan
     untuk pelanggan kedai Anda.
   </p>
 
   <div class="payment-method-list">
 
-    <!-- 1. TUNAI -->
-    <div class="payment-method-group">
-      <div class="payment-method-card">
-        <span class="payment-method-icon">💵</span>
+    <!-- 1. TUNAI / CASH -->
+    <label class="payment-method-card">
+      <span class="payment-method-icon">💵</span>
 
-        <span class="payment-method-copy">
-          <strong>Tunai / Cash</strong>
-          <small>
-            Pelanggan membayar secara langsung di kedai.
-          </small>
-          <small
-            id="cash-payment-status"
-            class="muted"
-          >
-            Belum aktif.
-          </small>
-        </span>
+      <span class="payment-method-copy">
+        <strong>Tunai / Cash</strong>
+        <small>
+          Pelanggan membayar secara langsung di kedai.
+        </small>
+      </span>
 
-        <button
-          type="button"
-          class="secondary"
-          id="activate-payment-cash"
+      <span class="payment-switch">
+        <input
+          type="checkbox"
+          id="payment-method-cash"
+          aria-label="Aktifkan Tunai atau Cash"
         >
-          Aktifkan
-        </button>
-      </div>
+        <span class="payment-switch-track"></span>
+      </span>
+    </label>
 
-      <input
-        type="checkbox"
-        id="payment-method-cash"
-        hidden
-      >
-    </div>
-
-
-    <!-- 2. QRIS KEDAI -->
+    <!-- 2. QRIS STATIS -->
     <div
       class="payment-method-group"
       id="payment-method-qris-group"
     >
+
       <div class="payment-method-card">
         <span class="payment-method-icon">📱</span>
 
         <span class="payment-method-copy">
-          <strong>QRIS Kedai</strong>
+          <strong>QRIS</strong>
           <small>
-            Menggunakan gambar QRIS resmi milik kedai.
+            Menggunakan gambar QRIS milik kedai.
             Pembayaran diverifikasi oleh Kasir.
-          </small>
-          <small
-            id="qris-static-payment-status"
-            class="muted"
-          >
-            Belum aktif.
           </small>
         </span>
 
-        <button
-          type="button"
-          class="secondary"
-          id="activate-payment-qris"
-        >
-          Aktifkan
-        </button>
+        <span class="payment-switch">
+          <input
+            type="checkbox"
+            id="payment-method-qris-static"
+            aria-label="Aktifkan QRIS Statis"
+          >
+          <span class="payment-switch-track"></span>
+        </span>
       </div>
 
-      <input
-        type="checkbox"
-        id="payment-method-qris-static"
-        hidden
-      >
-
-      <!-- FORMULIR UPLOAD QRIS -->
+      <!-- UPLOAD GAMBAR QRIS -->
       <div
         class="payment-method-upload"
         id="qris-static-upload-section"
-        hidden
       >
-        <h3>Aktifkan QRIS Kedai</h3>
-
-        <p class="muted">
-          Unggah gambar QRIS resmi milik kedai Anda.
-        </p>
 
         <label for="payment-method-qris-image">
           <strong>Gambar QRIS Kedai</strong>
+          <small class="muted">
+            Unggah gambar QRIS resmi milik kedai Anda.
+          </small>
         </label>
 
         <input
@@ -2975,7 +2948,7 @@ a,
           role="status"
           aria-live="polite"
         >
-          Belum ada gambar QRIS yang diunggah.
+          Belum ada gambar QRIS yang dipilih.
         </small>
 
         <div
@@ -2988,149 +2961,105 @@ a,
           >
         </div>
 
-        <div class="payment-activation-actions">
-          <button
-            type="button"
-            class="secondary"
-            id="cancel-activate-payment-qris"
-          >
-            Kembali
-          </button>
-
-          <button
-            type="button"
-            id="continue-activate-payment-qris"
-            disabled
-          >
-            Selanjutnya
-          </button>
-        </div>
       </div>
+
     </div>
 
+<!-- 3. TRANSFER BANK -->
+<div class="payment-method-group" id="payment-method-bank-transfer-group">
 
-    <!-- 3. TRANSFER BANK -->
-    <div
-      class="payment-method-group"
-      id="payment-method-bank-transfer-group"
-    >
-      <div class="payment-method-card">
-        <span class="payment-method-icon">🏦</span>
+  <label class="payment-method-card">
+    <span class="payment-method-icon">🏦</span>
 
-        <span class="payment-method-copy">
-          <strong>Transfer Bank</strong>
-          <small>
-            Pelanggan membayar ke rekening kedai.
-            Pembayaran diverifikasi oleh Kasir.
-          </small>
-          <small
-            id="bank-transfer-payment-status"
-            class="muted"
-          >
-            Belum aktif.
-          </small>
-        </span>
+    <span class="payment-method-copy">
+      <strong>Transfer Bank</strong>
+      <small>
+        Pelanggan membayar ke rekening kedai.
+        Pembayaran diverifikasi oleh Kasir.
+      </small>
+    </span>
 
-        <button
-          type="button"
-          class="secondary"
-          id="activate-payment-bank-transfer"
-        >
-          Aktifkan
-        </button>
-      </div>
-
+    <span class="payment-switch">
       <input
         type="checkbox"
         id="payment-method-bank-transfer"
-        hidden
+        aria-label="Aktifkan Transfer Bank"
       >
+      <span class="payment-switch-track"></span>
+    </span>
+  </label>
 
-      <!-- FORMULIR DETAIL REKENING -->
-      <div
-        class="payment-method-upload"
-        id="bank-transfer-details-section"
-        hidden
-      >
-        <h3>Aktifkan Transfer Bank</h3>
+  <!-- FORMULIR DETAIL REKENING -->
+  <div
+    class="payment-method-upload"
+    id="bank-transfer-details-section"
+    hidden
+  >
+    <h3>Detail Rekening Kedai</h3>
 
-        <p class="muted">
-          Lengkapi rekening tujuan pembayaran pelanggan.
-        </p>
+    <p class="muted">
+      Lengkapi rekening bank agar pelanggan dapat
+      melakukan pembayaran melalui Transfer Bank.
+    </p>
 
-        <label for="bank-transfer-bank-name">
-          <strong>Nama Bank</strong>
-        </label>
+    <label for="bank-transfer-bank-name">
+      <strong>Nama Bank</strong>
+    </label>
 
-        <select id="bank-transfer-bank-name">
-          <option value="">Pilih Bank</option>
-          <option value="BCA">Bank BCA</option>
-          <option value="BRI">Bank BRI</option>
-          <option value="BNI">Bank BNI</option>
-          <option value="Mandiri">Bank Mandiri</option>
-          <option value="BSI">Bank Syariah Indonesia</option>
-          <option value="Lainnya">Bank Lainnya</option>
-        </select>
+    <select id="bank-transfer-bank-name">
+      <option value="">Pilih Bank</option>
+      <option value="BCA">Bank BCA</option>
+      <option value="BRI">Bank BRI</option>
+      <option value="BNI">Bank BNI</option>
+      <option value="Mandiri">Bank Mandiri</option>
+      <option value="BSI">Bank Syariah Indonesia</option>
+      <option value="Lainnya">Bank Lainnya</option>
+    </select>
 
-        <label for="bank-transfer-account-number">
-          <strong>Nomor Rekening</strong>
-        </label>
+    <label for="bank-transfer-account-number">
+      <strong>Nomor Rekening</strong>
+    </label>
 
-        <input
-          type="text"
-          id="bank-transfer-account-number"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="Masukkan nomor rekening"
-        >
+    <input
+      type="text"
+      id="bank-transfer-account-number"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="Masukkan nomor rekening"
+    >
 
-        <label for="bank-transfer-account-holder">
-          <strong>Nama Pemilik Rekening</strong>
-        </label>
+    <label for="bank-transfer-account-holder">
+      <strong>Nama Pemilik Rekening</strong>
+    </label>
 
-        <input
-          type="text"
-          id="bank-transfer-account-holder"
-          autocomplete="off"
-          placeholder="Sesuai nama pada rekening"
-        >
+    <input
+      type="text"
+      id="bank-transfer-account-holder"
+      autocomplete="off"
+      placeholder="Sesuai nama pada rekening"
+    >
 
-        <p
-          id="bank-transfer-details-status"
-          class="muted"
-          role="status"
-          aria-live="polite"
-        >
-          Detail rekening belum dilengkapi.
-        </p>
+    <p
+      id="bank-transfer-details-status"
+      class="muted"
+      role="status"
+      aria-live="polite"
+    >
+      Detail rekening belum dilengkapi.
+    </p>
+  </div>
 
-        <div class="payment-activation-actions">
-          <button
-            type="button"
-            class="secondary"
-            id="cancel-activate-payment-bank-transfer"
-          >
-            Kembali
-          </button>
-
-          <button
-            type="button"
-            id="continue-activate-payment-bank-transfer"
-            disabled
-          >
-            Selanjutnya
-          </button>
-        </div>
-      </div>
-    </div>
-
+</div>
+    
 
     <!-- 4. PEMBAYARAN OTOMATIS -->
     <details
       class="payment-method-group"
       id="payment-method-automatic-group"
     >
+
       <summary class="payment-method-card">
+
         <span class="payment-method-icon">⚡</span>
 
         <span class="payment-method-copy">
@@ -3139,7 +3068,6 @@ a,
             Hubungkan provider untuk menggunakan
             QRIS Otomatis dan Virtual Account.
           </small>
-
           <small
             id="payment-provider-connection-status"
             class="muted"
@@ -3149,15 +3077,17 @@ a,
         </span>
 
         <span class="payment-method-group-arrow">⌄</span>
+
       </summary>
 
       <div class="payment-method-sublist">
 
-        <!-- PROVIDER -->
+        <!-- STATUS PROVIDER -->
         <div
           class="payment-provider-card"
           id="payment-provider-summary"
         >
+
           <strong>Provider Pembayaran</strong>
 
           <p
@@ -3174,109 +3104,79 @@ a,
           >
             Hubungkan Provider
           </button>
-        </div>
 
+        </div>
 
         <!-- QRIS OTOMATIS -->
-        <div class="payment-method-group">
-          <div class="payment-method-card">
-            <span class="payment-method-icon">📲</span>
+        <label class="payment-method-card">
+          <span class="payment-method-icon">📲</span>
 
-            <span class="payment-method-copy">
-              <strong>QRIS Otomatis</strong>
-              <small>
-                QR unik dibuat untuk setiap pesanan.
-                Pembayaran diverifikasi oleh provider.
-              </small>
+          <span class="payment-method-copy">
+            <strong>QRIS Otomatis</strong>
+            <small>
+              QR unik dibuat otomatis untuk setiap pesanan.
+              Pembayaran diverifikasi oleh provider.
+            </small>
 
-              <small
-                id="qris-dynamic-provider-status"
-                class="muted"
-              >
-                Memerlukan provider aktif dan disetujui.
-              </small>
+            <small
+              id="qris-dynamic-provider-status"
+              class="muted"
+            >
+              Memerlukan provider aktif dan disetujui.
+            </small>
+          </span>
 
-              <small
-                id="qris-dynamic-payment-status"
-                class="muted"
-              >
-                Belum aktif.
-              </small>
-            </span>
-
-            <button
-              type="button"
-              class="secondary"
-              id="activate-payment-qris-dynamic"
+          <span class="payment-switch">
+            <input
+              type="checkbox"
+              id="payment-method-qris-dynamic"
+              aria-label="Aktifkan QRIS Otomatis"
               disabled
             >
-              Aktifkan
-            </button>
-          </div>
-
-          <input
-            type="checkbox"
-            id="payment-method-qris-dynamic"
-            hidden
-          >
-        </div>
-
+            <span class="payment-switch-track"></span>
+          </span>
+        </label>
 
         <!-- VIRTUAL ACCOUNT -->
-        <div class="payment-method-group">
-          <div class="payment-method-card">
-            <span class="payment-method-icon">🏧</span>
+        <label class="payment-method-card">
+          <span class="payment-method-icon">🏧</span>
 
-            <span class="payment-method-copy">
-              <strong>Virtual Account (VA)</strong>
-              <small>
-                Nomor VA unik dibuat untuk setiap pesanan.
-                Pembayaran diverifikasi otomatis oleh provider.
-              </small>
+          <span class="payment-method-copy">
+            <strong>Virtual Account (VA)</strong>
+            <small>
+              Nomor VA unik dibuat untuk setiap pesanan.
+              Pembayaran diverifikasi otomatis oleh provider.
+            </small>
 
-              <small
-                id="virtual-account-provider-status"
-                class="muted"
-              >
-                Memerlukan provider aktif dan disetujui.
-              </small>
+            <small
+              id="virtual-account-provider-status"
+              class="muted"
+            >
+              Memerlukan provider aktif dan disetujui.
+            </small>
+          </span>
 
-              <small
-                id="virtual-account-payment-status"
-                class="muted"
-              >
-                Belum aktif.
-              </small>
-            </span>
-
-            <button
-              type="button"
-              class="secondary"
-              id="activate-payment-virtual-account"
+          <span class="payment-switch">
+            <input
+              type="checkbox"
+              id="payment-method-virtual-account"
+              aria-label="Aktifkan Virtual Account"
               disabled
             >
-              Aktifkan
-            </button>
-          </div>
-
-          <input
-            type="checkbox"
-            id="payment-method-virtual-account"
-            hidden
-          >
-        </div>
+            <span class="payment-switch-track"></span>
+          </span>
+        </label>
 
       </div>
     </details>
 
   </div>
-   
+
   <!-- INFORMASI PENGATURAN -->
   <p class="muted">
     Minimal satu metode pembayaran harus tetap aktif.
     Perubahan diterapkan setelah diperiksa dan dikonfirmasi.
   </p>
-
 
   <!-- TOMBOL PEMERIKSAAN -->
   <button
@@ -3286,7 +3186,6 @@ a,
   >
     Periksa Perubahan
   </button>
-
 
   <!-- PESAN VALIDASI -->
   <p

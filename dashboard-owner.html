@@ -4514,12 +4514,13 @@ function goBackPage() {
           break;
 
         case "owner-settings":
-          showSettingsPanel(
-            result.panel,
-            true,
-            true
-          );
-          break;
+  showSettingsPanel(
+    result.panel,
+    true,
+    true,
+    true
+  );
+  break;
       }
     }
 
@@ -4886,7 +4887,8 @@ $("open-report-download")?.addEventListener("click", () => {
 function showSettingsPanel(
   panelId,
   fromBack = false,
-  skipScroll = false
+  skipScroll = false,
+  skipNavigationSync = false
 ) {
 
   /* DAFTAR PANEL PENGATURAN */
@@ -4931,8 +4933,12 @@ if (
     return;
   }
 }
+
 /* SINKRONISASI RIWAYAT PANEL GLOBAL */
-if (panelId !== previousPanel) {
+if (
+  !skipNavigationSync &&
+  panelId !== previousPanel
+) {
 
   if (nav) {
 
@@ -4961,7 +4967,6 @@ if (panelId !== previousPanel) {
 
   }
 }
-
   /* SIMPAN PANEL AKTIF */
   currentSettingsPanel = panelId;
 

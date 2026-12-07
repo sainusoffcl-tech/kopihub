@@ -3164,6 +3164,7 @@ a,
   </div>
 </section>
 
+
 <!-- METODE PEMBAYARAN KEDAI -->
 <section
   class="panel"
@@ -3201,7 +3202,7 @@ a,
       </span>
     </label>
 
-    <!-- 2. QRIS STATIS -->
+    <!-- 2. QRIS KEDAI -->
     <div
       class="payment-method-group"
       id="payment-method-qris-group"
@@ -3211,9 +3212,9 @@ a,
         <span class="payment-method-icon">📱</span>
 
         <span class="payment-method-copy">
-          <strong>QRIS</strong>
+          <strong>QRIS Kedai</strong>
           <small>
-            Menggunakan gambar QRIS milik kedai.
+            Menggunakan gambar QRIS resmi milik kedai.
             Pembayaran diverifikasi oleh Kasir.
           </small>
         </span>
@@ -3222,13 +3223,13 @@ a,
           <input
             type="checkbox"
             id="payment-method-qris-static"
-            aria-label="Aktifkan QRIS Statis"
+            aria-label="Aktifkan QRIS Kedai"
           >
           <span class="payment-switch-track"></span>
         </span>
       </div>
 
-      <!-- UPLOAD GAMBAR QRIS -->
+      <!-- FORMULIR UPLOAD QRIS -->
       <div
         class="payment-method-upload"
         id="qris-static-upload-section"
@@ -3266,124 +3267,142 @@ a,
           >
         </div>
 
+        <!-- TOMBOL QRIS -->
+        <div class="button-stack two">
+
+          <button
+            type="button"
+            class="secondary"
+            id="cancel-activate-payment-qris"
+          >
+            Batal
+          </button>
+
+          <button
+            type="button"
+            class="btn-primary"
+            id="continue-activate-payment-qris"
+          >
+            Selanjutnya
+          </button>
+
+        </div>
+
       </div>
-     <!-- TOMBOL SELANJUTNYA QRIS -->
-     <button
-        type="button"
-        class="btn-primary"
-        id="continue-activate-payment-qris"
 
-      >
-      Selanjutnya
-    
-      </button>
-    </div>
     </div>
 
-<!-- 3. TRANSFER BANK -->
-<div class="payment-method-group" id="payment-method-bank-transfer-group">
-
-  <label class="payment-method-card">
-    <span class="payment-method-icon">🏦</span>
-
-    <span class="payment-method-copy">
-      <strong>Transfer Bank</strong>
-      <small>
-        Pelanggan membayar ke rekening kedai.
-        Pembayaran diverifikasi oleh Kasir.
-      </small>
-    </span>
-
-    <span class="payment-switch">
-      <input
-        type="checkbox"
-        id="payment-method-bank-transfer"
-        aria-label="Aktifkan Transfer Bank"
-      >
-      <span class="payment-switch-track"></span>
-    </span>
-  </label>
-
-  <!-- FORMULIR DETAIL REKENING -->
-  <div
-    class="payment-method-upload"
-    id="bank-transfer-details-section"
-    hidden
-  >
-    <h3>Detail Rekening Kedai</h3>
-
-    <p class="muted">
-      Lengkapi rekening bank agar pelanggan dapat
-      melakukan pembayaran melalui Transfer Bank.
-    </p>
-
-    <label for="bank-transfer-bank-name">
-      <strong>Nama Bank</strong>
-    </label>
-
-    <select id="bank-transfer-bank-name">
-      <option value="">Pilih Bank</option>
-      <option value="BCA">Bank BCA</option>
-      <option value="BRI">Bank BRI</option>
-      <option value="BNI">Bank BNI</option>
-      <option value="Mandiri">Bank Mandiri</option>
-      <option value="BSI">Bank Syariah Indonesia</option>
-      <option value="Lainnya">Bank Lainnya</option>
-    </select>
-
-    <label for="bank-transfer-account-number">
-      <strong>Nomor Rekening</strong>
-    </label>
-
-    <input
-      type="text"
-      id="bank-transfer-account-number"
-      inputmode="numeric"
-      autocomplete="off"
-      placeholder="Masukkan nomor rekening"
+    <!-- 3. TRANSFER BANK -->
+    <div
+      class="payment-method-group"
+      id="payment-method-bank-transfer-group"
     >
 
-    <label for="bank-transfer-account-holder">
-      <strong>Nama Pemilik Rekening</strong>
-    </label>
+      <label class="payment-method-card">
+        <span class="payment-method-icon">🏦</span>
 
-    <input
-      type="text"
-      id="bank-transfer-account-holder"
-      autocomplete="off"
-      placeholder="Sesuai nama pada rekening"
-    >
+        <span class="payment-method-copy">
+          <strong>Transfer Bank</strong>
+          <small>
+            Pelanggan membayar ke rekening kedai.
+            Pembayaran diverifikasi oleh Kasir.
+          </small>
+        </span>
 
-    <p
-      id="bank-transfer-details-status"
-      class="muted"
-      role="status"
-      aria-live="polite"
-    >
-      Detail rekening belum dilengkapi.
-    </p>
-    <!-- TOMBOL AKSI TRANSFER BANK -->
-    <div class="button-stack two">
+        <span class="payment-switch">
+          <input
+            type="checkbox"
+            id="payment-method-bank-transfer"
+            aria-label="Aktifkan Transfer Bank"
+          >
+          <span class="payment-switch-track"></span>
+        </span>
+      </label>
 
-      <button
-        type="button"
-        class="secondary"
-        id="cancel-activate-payment-bank-transfer"
+      <!-- FORMULIR DETAIL REKENING -->
+      <div
+        class="payment-method-upload"
+        id="bank-transfer-details-section"
+        hidden
       >
-        Batal
-      </button>
 
-      <button
-        type="button"
-        class="btn-primary"
-        id="continue-activate-payment-bank-transfer"
-      >
-        Selanjutnya
-      </button>
+        <h3>Detail Rekening Kedai</h3>
+
+        <p class="muted">
+          Lengkapi rekening bank agar pelanggan dapat
+          melakukan pembayaran melalui Transfer Bank.
+        </p>
+
+        <label for="bank-transfer-bank-name">
+          <strong>Nama Bank</strong>
+        </label>
+
+        <select id="bank-transfer-bank-name">
+          <option value="">Pilih Bank</option>
+          <option value="BCA">Bank BCA</option>
+          <option value="BRI">Bank BRI</option>
+          <option value="BNI">Bank BNI</option>
+          <option value="Mandiri">Bank Mandiri</option>
+          <option value="BSI">Bank Syariah Indonesia</option>
+          <option value="Lainnya">Bank Lainnya</option>
+        </select>
+
+        <label for="bank-transfer-account-number">
+          <strong>Nomor Rekening</strong>
+        </label>
+
+        <input
+          type="text"
+          id="bank-transfer-account-number"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="Masukkan nomor rekening"
+        >
+
+        <label for="bank-transfer-account-holder">
+          <strong>Nama Pemilik Rekening</strong>
+        </label>
+
+        <input
+          type="text"
+          id="bank-transfer-account-holder"
+          autocomplete="off"
+          placeholder="Sesuai nama pada rekening"
+        >
+
+        <p
+          id="bank-transfer-details-status"
+          class="muted"
+          role="status"
+          aria-live="polite"
+        >
+          Detail rekening belum dilengkapi.
+        </p>
+
+        <!-- TOMBOL TRANSFER BANK -->
+        <div class="button-stack two">
+
+          <button
+            type="button"
+            class="secondary"
+            id="cancel-activate-payment-bank-transfer"
+          >
+            Batal
+          </button>
+
+          <button
+            type="button"
+            class="btn-primary"
+            id="continue-activate-payment-bank-transfer"
+          >
+            Selanjutnya
+          </button>
+
+        </div>
+
       </div>
+
     </div>
-</div>
-    
 
     <!-- 4. PEMBAYARAN OTOMATIS -->
     <details
@@ -3401,6 +3420,7 @@ a,
             Hubungkan provider untuk menggunakan
             QRIS Otomatis dan Virtual Account.
           </small>
+
           <small
             id="payment-provider-connection-status"
             class="muted"
@@ -3442,10 +3462,12 @@ a,
 
         <!-- QRIS OTOMATIS -->
         <label class="payment-method-card">
+
           <span class="payment-method-icon">📲</span>
 
           <span class="payment-method-copy">
             <strong>QRIS Otomatis</strong>
+
             <small>
               QR unik dibuat otomatis untuk setiap pesanan.
               Pembayaran diverifikasi oleh provider.
@@ -3468,14 +3490,17 @@ a,
             >
             <span class="payment-switch-track"></span>
           </span>
+
         </label>
 
         <!-- VIRTUAL ACCOUNT -->
         <label class="payment-method-card">
+
           <span class="payment-method-icon">🏧</span>
 
           <span class="payment-method-copy">
             <strong>Virtual Account (VA)</strong>
+
             <small>
               Nomor VA unik dibuat untuk setiap pesanan.
               Pembayaran diverifikasi otomatis oleh provider.
@@ -3498,9 +3523,11 @@ a,
             >
             <span class="payment-switch-track"></span>
           </span>
+
         </label>
 
       </div>
+
     </details>
 
   </div>
@@ -3511,7 +3538,7 @@ a,
     Perubahan diterapkan setelah diperiksa dan dikonfirmasi.
   </p>
 
-  <!-- TOMBOL PEMERIKSAAN -->
+  <!-- TOMBOL LAMA: DIPERTAHANKAN SEMENTARA -->
   <button
     type="button"
     class="primary"

@@ -2979,10 +2979,10 @@ a,
               id="cancel-activate-payment-bank-transfer">
         Kembali
       </button>
-      <button type="button" class="primary"
-              id="continue-activate-payment-bank-transfer">
-        Selanjutnya
-      </button>
+<button type="button" class="primary"
+        id="save-payment-methods">
+  Selanjutnya
+</button>
     </div>
   </div>
 
@@ -5831,22 +5831,21 @@ function validateOwnerBankDetails(details) {
 }
 
 /* TAMPILKAN / SEMBUNYIKAN FORMULIR */
+   
 function updateBankTransferDetailsForm() {
-  const checkbox = $("payment-method-bank-transfer");
-  const section = $("bank-transfer-details-section");
-
-  if (!checkbox || !section) return;
-
-  section.hidden = !checkbox.checked;
-
   const status = $("bank-transfer-details-status");
+  if (!status) return;
 
-  if (status) {
-    status.textContent = bankTransferDetailsReady
-      ? "Detail rekening sudah tersimpan."
-      : "Detail rekening belum dilengkapi.";
-  }
+  const details = getOwnerBankDetails();
+  const error = validateOwnerBankDetails(details);
+
+  bankTransferDetailsReady = !error;
+
+  status.textContent = bankTransferDetailsReady
+    ? "Detail rekening sudah lengkap."
+    : "Detail rekening belum lengkap.";
 }
+
 
 /* MUAT DETAIL REKENING DARI DATABASE */
 async function loadOwnerBankDetails(shopId) {

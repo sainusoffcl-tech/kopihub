@@ -2967,29 +2967,92 @@ a,
 
     </div>
 
+<!-- 3. TRANSFER BANK -->
+<div class="payment-method-group" id="payment-method-bank-transfer-group">
 
-    <!-- 3. TRANSFER BANK -->
-    <label class="payment-method-card">
-      <span class="payment-method-icon">🏦</span>
+  <label class="payment-method-card">
+    <span class="payment-method-icon">🏦</span>
 
-      <span class="payment-method-copy">
-        <strong>Transfer Bank</strong>
-        <small>
-          Pelanggan membayar ke rekening kedai.
-          Pembayaran diverifikasi oleh Kasir.
-        </small>
-      </span>
+    <span class="payment-method-copy">
+      <strong>Transfer Bank</strong>
+      <small>
+        Pelanggan membayar ke rekening kedai.
+        Pembayaran diverifikasi oleh Kasir.
+      </small>
+    </span>
 
-      <span class="payment-switch">
-        <input
-          type="checkbox"
-          id="payment-method-bank-transfer"
-          aria-label="Aktifkan Transfer Bank"
-        >
-        <span class="payment-switch-track"></span>
-      </span>
+    <span class="payment-switch">
+      <input
+        type="checkbox"
+        id="payment-method-bank-transfer"
+        aria-label="Aktifkan Transfer Bank"
+      >
+      <span class="payment-switch-track"></span>
+    </span>
+  </label>
+
+  <!-- FORMULIR DETAIL REKENING -->
+  <div
+    class="payment-method-upload"
+    id="bank-transfer-details-section"
+    hidden
+  >
+    <h3>Detail Rekening Kedai</h3>
+
+    <p class="muted">
+      Lengkapi rekening bank agar pelanggan dapat
+      melakukan pembayaran melalui Transfer Bank.
+    </p>
+
+    <label for="bank-transfer-bank-name">
+      <strong>Nama Bank</strong>
     </label>
 
+    <select id="bank-transfer-bank-name">
+      <option value="">Pilih Bank</option>
+      <option value="BCA">Bank BCA</option>
+      <option value="BRI">Bank BRI</option>
+      <option value="BNI">Bank BNI</option>
+      <option value="Mandiri">Bank Mandiri</option>
+      <option value="BSI">Bank Syariah Indonesia</option>
+      <option value="Lainnya">Bank Lainnya</option>
+    </select>
+
+    <label for="bank-transfer-account-number">
+      <strong>Nomor Rekening</strong>
+    </label>
+
+    <input
+      type="text"
+      id="bank-transfer-account-number"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="Masukkan nomor rekening"
+    >
+
+    <label for="bank-transfer-account-holder">
+      <strong>Nama Pemilik Rekening</strong>
+    </label>
+
+    <input
+      type="text"
+      id="bank-transfer-account-holder"
+      autocomplete="off"
+      placeholder="Sesuai nama pada rekening"
+    >
+
+    <p
+      id="bank-transfer-details-status"
+      class="muted"
+      role="status"
+      aria-live="polite"
+    >
+      Detail rekening belum dilengkapi.
+    </p>
+  </div>
+
+</div>
+    
 
     <!-- 4. PEMBAYARAN OTOMATIS -->
     <details

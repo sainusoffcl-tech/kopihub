@@ -6492,6 +6492,106 @@ if (
 }
 
 /* =========================================
+   TAHAP 3A — SIMPAN DETAIL TRANSFER BANK
+========================================= */
+
+async function saveOwnerBankTransferDetails(
+  shopId,
+  paymentDetails,
+  requireComplete = false
+) {
+  const bankName = String(
+    paymentDetails?.bankName || ""
+  ).trim();
+
+  const accountNumber = String(
+    paymentDetails?.accountNumber || ""
+  ).trim();
+
+  const accountHolder = String(
+    paymentDetails?.accountHolder || ""
+  ).trim();
+
+  const hasAnyDetail = Boolean(
+    bankName || accountNumber || accountHolder
+  );
+
+  const hasCompleteDetails = Boolean(
+    bankName && accountNumber && accountHolder
+  );
+
+  if (requireComplete && !hasCompleteDetails) {
+    throw new Error(
+      "Transfer Bank belum dapat disimpan. Lengkapi nama bank, nomor rekening, dan nama pemilik rekening."
+    );
+  }
+
+  if (hasAnyDetail && !hasCompleteDetails) {
+    throw new Error(
+      "Detail Transfer Bank belum lengkap. Lengkapi ketiga informasi rekening."
+    );
+  }
+
+  /* Tidak mengubah data rekening jika tidak ada perubahan lengkap */
+  if (!hasCompleteDetails) {
+    return ownerPaymentDetails;
+  }
+
+  if (
+    String(selectedShop()?.id || "") !==
+    String(shopId)
+  ) {
+    throw new Error(
+      "Kedai berubah. Penyimpanan rekening dibatalkan."
+    );
+  }
+
+  /* PERTAHANKAN GAMBAR QRIS YANG SUDAH TERSIMPAN */
+  const record = {
+    shop_id: shopId,
+    bank_name: bankName,
+    account_number: accountNumber,
+    account_holder: accountHolder,
+    qris_image_path:
+      ownerPaymentDetails?.qris_image_path || null,
+    updated_at: new Date().toISOString()
+  };
+
+  const { data, error } = await client
+    .from("kh_shop_payment_details")
+    .upsert(record, {
+      onConflict: "shop_id"
+    })
+    .select(
+      "shop_id,bank_name,account_number,account_holder,qris_image_path"
+    )
+    .single();
+
+  if (error) throw error;
+
+  if (!data) {
+    throw new Error(
+      "Server tidak mengembalikan data rekening yang tersimpan."
+    );
+  }
+
+  if (
+    String(selectedShop()?.id || "") !==
+    String(shopId)
+  ) {
+    throw new Error(
+      "Kedai berubah setelah penyimpanan rekening."
+    );
+  }
+
+  ownerPaymentDetails = data;
+  ownerPaymentDetailsLoadedShopId =
+    String(shopId);
+
+  return data;
+}
+
+/* =========================================
    KONFIRMASI DAN SIMPAN KE DATABASE
 ========================================= */
 
@@ -6526,15 +6626,16 @@ async function confirmOwnerPaymentMethods() {
   }
 
   /* PASTIKAN DATA MASIH SESUAI */
-  if (
-    paymentMethodsLoadedShopId !== String(shop.id)
-  ) {
-    if (message) {
-      message.textContent =
-        "Pengaturan kedai belum siap untuk disimpan.";
-    }
-    return;
+if (
+  paymentMethodsLoadedShopId !== String(shop.id) ||
+  ownerPaymentDetailsLoadedShopId !== String(shop.id)
+) {
+  if (message) {
+    message.textContent =
+      "Data pembayaran belum lengkap dimuat. Silakan muat ulang pengaturan.";
   }
+  return;
+}
 
   /* CEGAH KONFIRMASI BERULANG */
   if (confirmButton?.disabled) return;
@@ -6550,8 +6651,26 @@ async function confirmOwnerPaymentMethods() {
       "Menyimpan metode pembayaran...";
   }
 
-  try {
-    /* SIMPAN MELALUI RPC YANG SUDAH ADA */
+  
+try {
+    /* QRIS BARU MENUNGGU TAHAP 3B */
+    if (
+      values.qris &&
+      ownerPaymentMethodsDraft.qrisFile
+    ) {
+      throw new Error(
+        "Gambar QRIS baru belum diunggah. Selesaikan integrasi upload QRIS terlebih dahulu."
+      );
+    }
+
+    /* SIMPAN DETAIL TRANSFER BANK TERLEBIH DAHULU */
+    await saveOwnerBankTransferDetails(
+      shop.id,
+      ownerPaymentMethodsDraft.paymentDetails,
+      values.bankTransfer
+    );
+
+    /* SIMPAN STATUS MELALUI RPC YANG SUDAH ADA */
     const { data, error } = await client.rpc(
       "kh_owner_update_shop_payment_methods_v2",
       {

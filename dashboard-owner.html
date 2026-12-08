@@ -4883,9 +4883,10 @@ $("open-report-download")?.addEventListener("click", () => {
 });
 
 
+
 /* =========================================
    NAVIGASI PANEL PENGATURAN KEDAI
-   GLOBAL NAVIGATION v1.3.0
+   GLOBAL NAVIGATION v1.4.0
 ========================================= */
 
 function showSettingsPanel(
@@ -4897,16 +4898,12 @@ function showSettingsPanel(
 
   /* DAFTAR PANEL PENGATURAN */
   const panels = [
-  "settings-home-panel",
-  "profil-kedai",
-  "pengaturan-pbjt",
-  "manajemen-kasir",
-    
-     /* METODE PEMBAYARAN */
+    "profil-kedai",
+    "pengaturan-pbjt",
+    "manajemen-kasir",
     "payment-methods-summary-panel",
     "pengaturan-metode-pembayaran",
     "payment-methods-review-panel",
-
     "pengaturan-waktu-pembayaran",
     "pengaturan-jam-operasional",
     "tagihan-kopihub",
@@ -4923,48 +4920,55 @@ function showSettingsPanel(
   }
 
   const nav = window.KopiHubNavigation;
-const previousPanel = currentSettingsPanel;
+  const previousPanel = currentSettingsPanel;
 
-/* CEK SEBELUM MENINGGALKAN METODE PEMBAYARAN */
-
-if (
-  panelId !== previousPanel &&
-  (
-    previousPanel === "pengaturan-metode-pembayaran" ||
-    previousPanel === "payment-methods-review-panel"
-  )
-) {
-  if (!confirmLeavePaymentMethodsIfDirty(panelId)) {
-    return;
+  /* CEK PERUBAHAN METODE PEMBAYARAN */
+  if (
+    panelId !== previousPanel &&
+    (
+      previousPanel === "pengaturan-metode-pembayaran" ||
+      previousPanel === "payment-methods-review-panel"
+    )
+  ) {
+    if (!confirmLeavePaymentMethodsIfDirty(panelId)) {
+      return;
+    }
   }
-}
 
+  /* PASTIKAN HALAMAN INDUK AKTIF */
+  if (currentPage !== "lainnya") {
+    navigateToPage("lainnya");
+    
+    if (currentPage !== "lainnya") {
+      return;
+    }
+  }
 
-/* =========================================
-   SINKRONISASI RIWAYAT PANEL PENGATURAN
-   GLOBAL HISTORY SEBAGAI SUMBER UTAMA
-========================================= */
+  /* =========================================
+     SINKRONISASI RIWAYAT PANEL GLOBAL
+  ========================================= */
 
-if (
-  !skipNavigationSync &&
-  panelId !== previousPanel
-) {
-  if (nav) {
-    if (!fromBack) {
-      nav.navigatePanel(
-        "owner",
-        "owner-settings",
-        panelId
+  if (
+    !skipNavigationSync &&
+    !fromBack &&
+    panelId !== previousPanel &&
+    nav
+  ) {
+    const state = nav.getState("owner");
+
+    if (!state || state.currentPage !== "lainnya") {
+      console.warn(
+        "Navigasi global belum berada di halaman Pengaturan Kedai."
       );
+      return;
     }
-  } else {
-    if (!fromBack && previousPanel) {
-      settingsPanelHistory.push(previousPanel);
-    } else if (fromBack) {
-      settingsPanelHistory.pop();
-    }
+
+    nav.navigatePanel(
+      "owner",
+      "owner-settings",
+      panelId
+    );
   }
-}
 
   /* SIMPAN PANEL AKTIF */
   currentSettingsPanel = panelId;
@@ -4977,10 +4981,6 @@ if (
       element.hidden = id !== panelId;
     }
   });
-
-  /* =====================================
-     MUAT DATA PANEL
-  ===================================== */
 
   /* MANAJEMEN KASIR */
   if (
@@ -4998,15 +4998,10 @@ if (
     loadOperatingHours();
   }
 
-  /* =====================================
-     METODE PEMBAYARAN
-  ===================================== */
-
   /* RINGKASAN METODE PEMBAYARAN */
   if (
     panelId === "payment-methods-summary-panel"
   ) {
-
     if (selectedShop()) {
       setupPaymentMethodListeners();
 
@@ -5042,7 +5037,6 @@ if (
         });
 
     } else {
-
       const summaryMessage =
         $("payment-methods-summary-message");
 
@@ -5055,37 +5049,30 @@ if (
 
   /* FORMULIR METODE PEMBAYARAN */
   if (
-    panelId === "pengaturan-metode-pembayaran"
+    panelId === "pengaturan-metode-pembayaran" &&
+    selectedShop()
   ) {
+    setupPaymentMethodListeners();
 
-    if (selectedShop()) {
-      setupPaymentMethodListeners();
-
-      if (
-        paymentMethodsLoadedShopId !==
-        String(selectedShop().id)
-      ) {
-        loadOwnerPaymentMethods();
-      }
+    if (
+      paymentMethodsLoadedShopId !==
+      String(selectedShop().id)
+    ) {
+      loadOwnerPaymentMethods();
     }
   }
 
-  /* HALAMAN PERIKSA PERUBAHAN */
+  /* PERIKSA PERUBAHAN */
   if (
-    panelId === "payment-methods-review-panel"
+    panelId === "payment-methods-review-panel" &&
+    !ownerPaymentMethodsDraft
   ) {
-
-    if (!ownerPaymentMethodsDraft) {
-      console.warn(
-        "Data pemeriksaan metode pembayaran tidak ditemukan."
-      );
-    }
+    console.warn(
+      "Data pemeriksaan metode pembayaran tidak ditemukan."
+    );
   }
 
-  /* =====================================
-     TAGIHAN KOPIHUB
-  ===================================== */
-
+  /* TAGIHAN KOPIHUB */
   if (
     panelId === "tagihan-kopihub" &&
     selectedShop()
@@ -5093,10 +5080,7 @@ if (
     loadOwnerInvoices();
   }
 
-  /* =====================================
-     PENGATURAN AKUN
-  ===================================== */
-
+  /* PENGATURAN AKUN */
   if (panelId === "pengaturan-akun") {
     loadOwnerThemeSetting();
   }

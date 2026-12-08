@@ -449,73 +449,6 @@
   }
 
   /* =====================================================
-     BATAL NAVIGASI LOKAL
-
-     Menghapus snapshot tahap lokal yang dibatalkan.
-     Tidak menghapus riwayat kunjungan sebelumnya.
-
-     Gunakan hanya untuk transisi lokal yang memang
-     dibatalkan, bukan untuk tombol Kembali global.
-  ===================================================== */
-
-  function cancelLocalNavigation(role, options = {}) {
-    const key = normalizeRole(role);
-    const state = getRoleState(key);
-
-    if (!state) return false;
-
-    const {
-      steps = [],
-      panels = []
-    } = options;
-
-    const stepSet = new Set(
-      steps.map(String)
-    );
-
-    const panelSet = new Set(
-      panels.map(String)
-    );
-
-    if (
-      stepSet.size === 0 &&
-      panelSet.size === 0
-    ) {
-      return false;
-    }
-
-    let removed = false;
-
-    for (
-      let i = state.history.length - 1;
-      i >= 0;
-      i--
-    ) {
-      const snapshot = state.history[i];
-
-      const stepMatch =
-        stepSet.has(
-          String(snapshot.currentStep)
-        );
-
-      const panelMatch =
-        panelSet.has(
-          String(
-            snapshot.panels.get("owner-settings")
-              ?.currentPanel
-          )
-        );
-
-      if (stepMatch || panelMatch) {
-        state.history.splice(i, 1);
-        removed = true;
-      }
-    }
-
-    return removed;
-  }
-
-  /* =====================================================
      PEMULIHAN SNAPSHOT
   ===================================================== */
 
@@ -598,6 +531,104 @@
   }
 
   /* =====================================================
+     BATAL NAVIGASI LOKAL
+
+     Menghapus sejumlah snapshot terakhir secara tepat,
+     lalu memulihkan keadaan sebelum transisi lokal itu.
+
+     Tidak menghapus riwayat kunjungan sebelumnya.
+     Tidak menambahkan riwayat baru.
+
+     options:
+     - count: jumlah snapshot lokal yang dibatalkan
+     - expectedPage: halaman yang harus sedang aktif
+     - expectedGroup: grup panel yang harus aktif
+     - expectedPanel: panel yang harus sedang tampil
+     - expectedStep: step yang harus sedang aktif
+
+     Gunakan hanya untuk membatalkan proses lokal,
+     bukan untuk tombol Kembali global.
+  ===================================================== */
+
+  function cancelLocalNavigation(role, options = {}) {
+    const key = normalizeRole(role);
+    const state = getRoleState(key);
+
+    if (!state) return false;
+
+    const count = Number(options.count ?? 1);
+
+    if (
+      !Number.isInteger(count) ||
+      count < 1 ||
+      state.history.length < count
+    ) {
+      return false;
+    }
+
+    const has = name =>
+      Object.prototype.hasOwnProperty.call(
+        options,
+        name
+      );
+
+    if (
+      has("expectedPage") &&
+      state.currentPage !== options.expectedPage
+    ) {
+      return false;
+    }
+
+    if (
+      has("expectedGroup") &&
+      state.activePanelGroup !== options.expectedGroup
+    ) {
+      return false;
+    }
+
+    if (has("expectedPanel")) {
+      const group =
+        options.expectedGroup ||
+        state.activePanelGroup;
+
+      if (
+        getCurrentPanel(state, group) !==
+        options.expectedPanel
+      ) {
+        return false;
+      }
+    }
+
+    if (
+      has("expectedStep") &&
+      state.currentStep !== options.expectedStep
+    ) {
+      return false;
+    }
+
+    const snapshotIndex =
+      state.history.length - count;
+
+    const snapshot =
+      state.history[snapshotIndex];
+
+    if (!snapshot) return false;
+
+    state.history.splice(
+      snapshotIndex,
+      count
+    );
+
+    restoreSnapshot(
+      key,
+      state,
+      snapshot
+    );
+
+    return true;
+  }
+
+  /* =====================================================
      KEMBALI GLOBAL
   ===================================================== */
 
@@ -650,7 +681,8 @@
     const current = panelState.currentPanel;
     const previous = panelState.history.pop();
 
-    const last = state.history[state.history.length - 1];
+    const last =
+      state.history[state.history.length - 1];
 
     if (
       last &&

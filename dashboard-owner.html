@@ -4195,24 +4195,85 @@ $("identity-review-confirm")?.addEventListener("click", () => {
 });
 
 
-/* PEMULIHAN TAMPILAN SAAT TOMBOL KEMBALI DIGUNAKAN */
+
+/* =========================================
+   OWNER — PEMULIHAN TAHAP / FORMULIR
+   GLOBAL NAVIGATION RESTORE v1.1.0
+========================================= */
+
 document.addEventListener(
   "kopihub:owner-step-restore",
   event => {
-    if (event.detail?.role !== "owner") return;
-    if (event.detail?.page !== "identity") return;
+    const detail = event.detail || {};
 
-    const step = event.detail.step;
+    if (detail.role !== "owner") return;
 
-    if (step === "identity-form") {
-      showIdentityView("form");
-    } else if (step === "identity-review") {
-      showIdentityView("review");
-    } else {
-      showIdentityView("summary");
+    /* =====================================
+       PEMULIHAN INFORMASI KEDAI
+    ===================================== */
+
+    if (detail.page === "identity") {
+      const step = detail.step;
+
+      if (step === "identity-form") {
+        showIdentityView("form");
+
+      } else if (step === "identity-review") {
+        showIdentityView("review");
+
+      } else {
+        showIdentityView("summary");
+      }
+
+      return;
+    }
+
+    /* =====================================
+       PEMULIHAN METODE PEMBAYARAN
+    ===================================== */
+
+    if (
+      detail.page === "lainnya" &&
+      detail.group === "owner-settings" &&
+      detail.panel === "pengaturan-metode-pembayaran"
+    ) {
+
+      /*
+        STEP TRANSFER BANK
+      */
+      if (detail.step === "payment-bank-transfer") {
+        openPaymentMethodStage(
+          "bank_transfer",
+          true
+        );
+
+        return;
+      }
+
+      /*
+        STEP QRIS
+      */
+      if (detail.step === "payment-qris") {
+        openPaymentMethodStage(
+          "qris",
+          true
+        );
+
+        return;
+      }
+
+      /*
+        STEP UTAMA METODE PEMBAYARAN
+        Jika bukan Transfer Bank atau QRIS,
+        pulihkan tampilan tahap utama.
+      */
+      returnToPaymentMethodsStage();
+
+      return;
     }
   }
-); 
+);
+
    
 /* =========================================
    PERLINDUNGAN PERUBAHAN METODE PEMBAYARAN

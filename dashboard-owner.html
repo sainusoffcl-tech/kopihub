@@ -13112,6 +13112,7 @@ document.addEventListener("kopihub:logout", async event => {
   }
 });
 
+
 /* =========================================
    MULAI DASHBOARD OWNER
    GLOBAL NAVIGATION v2.0.0
@@ -13147,11 +13148,12 @@ document.addEventListener("kopihub:logout", async event => {
   // Perbarui tombol Kembali.
   updateGlobalBackButton();
 
-  // Muat data kedai seperti sebelumnya.
+  // Diagnostik sebelum memuat data kedai.
+  showStatus("Dashboard Owner sedang memulai proses...");
+
+  // Muat data kedai satu kali.
   loadShops();
 })();
-
-
 </script>
 
 <!-- LIBRARY IKON LUCIDE -->

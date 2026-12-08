@@ -6527,6 +6527,7 @@ if (
 }
 
 
+
 /* =========================================
    TAHAP 3B — UPLOAD DAN SIMPAN GAMBAR QRIS
 ========================================= */
@@ -6656,6 +6657,9 @@ async function uploadOwnerQrisImage(
     ownerPaymentDetailsLoadedShopId =
       String(shopId);
 
+    /* BUKA KUNCI SWITCH SETELAH QRIS TERSIMPAN */
+    updateOwnerPaymentMethodLocks();
+
     /* 4. TAMPILKAN GAMBAR BARU */
     const {
       data: signedData,
@@ -6754,6 +6758,7 @@ async function uploadOwnerQrisImage(
   }
 }
 
+
 /* =========================================
    TAHAP 3A — SIMPAN DETAIL TRANSFER BANK
 ========================================= */
@@ -6843,6 +6848,9 @@ async function saveOwnerBankTransferDetails(
   ownerPaymentDetails = data;
   ownerPaymentDetailsLoadedShopId =
     String(shopId);
+
+  /* BUKA KUNCI SWITCH SETELAH REKENING TERSIMPAN */
+  updateOwnerPaymentMethodLocks();
 
   return data;
 }

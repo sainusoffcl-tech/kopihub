@@ -6680,19 +6680,13 @@ if (
 }
 
 
+
 async function cancelPaymentActivation() {
   const method = ownerPaymentMethodsDraft?.method;
   const shop = selectedShop();
   const nav = window.KopiHubNavigation;
 
-  const expectedStep =
-    method === "bank_transfer"
-      ? "payment-bank-transfer"
-      : method === "qris"
-        ? "payment-qris"
-        : null;
-
-  if (!nav || !expectedStep) {
+  if (!nav || !method) {
     alert("Tahap navigasi pembatalan tidak ditemukan.");
     return;
   }
@@ -6704,7 +6698,7 @@ async function cancelPaymentActivation() {
     count: 2,
     expectedGroup: "owner-settings",
     expectedPanel: "payment-methods-review-panel",
-    expectedStep
+    expectedStep: null
   });
 
   if (!cancelled) {

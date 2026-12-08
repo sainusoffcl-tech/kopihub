@@ -4195,10 +4195,12 @@ function navigateToPage(pageName, options = {}) {
 if (
   pageName !== previousPage &&
   previousPage === "lainnya" &&
-  (
-    currentSettingsPanel === "pengaturan-metode-pembayaran" ||
-  )
+  currentSettingsPanel === "pengaturan-metode-pembayaran"
 ) {
+  if (!confirmLeavePaymentMethodsIfDirty()) {
+    return;
+  }
+}
   if (!confirmLeavePaymentMethodsIfDirty()) {
     return;
   }

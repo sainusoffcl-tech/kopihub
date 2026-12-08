@@ -4446,7 +4446,26 @@ console.log(
     ownerProfileSaveConfirmed = false;
   }
 
- 
+ /* =========================================
+   KEMBALI DARI TAHAP KELOLA PEMBAYARAN
+   PENANGANAN LANGSUNG TAHAP QRIS / BANK
+========================================= */
+
+if (
+  currentPage === "lainnya" &&
+  currentSettingsPanel === "pengaturan-metode-pembayaran"
+) {
+  const navState =
+    nav?.getState("owner");
+
+  if (
+    navState?.currentStep === "payment-qris" ||
+    navState?.currentStep === "payment-bank-transfer"
+  ) {
+    returnToPaymentMethodsStage();
+    return;
+  }
+}
   /* =========================================
      RIWAYAT GABUNGAN GLOBAL
   ========================================= */

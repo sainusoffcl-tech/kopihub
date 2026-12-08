@@ -6150,10 +6150,34 @@ function getPaymentMethodLabels(values) {
   ];
 }
 
-function renderPaymentMethodList(container, values) {
+
+function renderPaymentMethodList(
+  container,
+  values,
+  paymentDetails = null,
+  qrisFile = null,
+  savedQrisPreviewUrl = ""
+) {
   if (!container || !values) return;
 
+  /* BERSIHKAN URL PREVIEW LAMA */
+  const previousObjectUrl =
+    container.dataset.qrisPreviewObjectUrl;
+
+  if (
+    previousObjectUrl &&
+    previousObjectUrl.startsWith("blob:")
+  ) {
+    URL.revokeObjectURL(previousObjectUrl);
+  }
+
+  delete container.dataset.qrisPreviewObjectUrl;
   container.replaceChildren();
+
+  /* STATUS LIMA METODE PEMBAYARAN */
+  const methodHeading = document.createElement("h3");
+  methodHeading.textContent = "Status Metode Pembayaran";
+  container.appendChild(methodHeading);
 
   getPaymentMethodLabels(values).forEach(method => {
     const item = document.createElement("div");
@@ -6171,8 +6195,105 @@ function renderPaymentMethodList(container, values) {
     item.append(name, status);
     container.appendChild(item);
   });
-}
 
+  /* RINGKASAN SAJA: TIDAK MENAMPILKAN DETAIL DRAFT */
+  if (!paymentDetails) return;
+
+  /* DETAIL QRIS STATIS */
+  const qrisSection = document.createElement("section");
+  qrisSection.className = "owner-payment-review-section";
+
+  const qrisHeading = document.createElement("h3");
+  qrisHeading.textContent = "Detail QRIS Statis";
+  qrisSection.appendChild(qrisHeading);
+
+  const qrisStatus = document.createElement("p");
+  qrisStatus.className = "muted";
+
+  const qrisPath = paymentDetails.qrisImagePath || "";
+
+  let previewUrl = savedQrisPreviewUrl;
+
+  if (qrisFile) {
+    previewUrl = URL.createObjectURL(qrisFile);
+
+    container.dataset.qrisPreviewObjectUrl =
+      previewUrl;
+
+    qrisStatus.textContent =
+      "Gambar QRIS baru yang akan diunggah: " +
+      qrisFile.name;
+  } else if (qrisPath && previewUrl) {
+    qrisStatus.textContent =
+      "Menggunakan gambar QRIS yang tersimpan.";
+  } else if (qrisPath) {
+    qrisStatus.textContent =
+      "Gambar QRIS sudah tersimpan. Pratinjau belum tersedia.";
+  } else {
+    qrisStatus.textContent =
+      "Belum ada gambar QRIS yang tersimpan.";
+  }
+
+  qrisSection.appendChild(qrisStatus);
+
+  if (previewUrl) {
+    const image = document.createElement("img");
+
+    image.src = previewUrl;
+    image.alt = "Pratinjau gambar QRIS";
+    image.style.display = "block";
+    image.style.width = "220px";
+    image.style.maxWidth = "100%";
+    image.style.height = "auto";
+    image.style.margin = "12px auto";
+    image.style.borderRadius = "10px";
+
+    qrisSection.appendChild(image);
+  }
+
+  container.appendChild(qrisSection);
+
+  /* DETAIL TRANSFER BANK */
+  const bankSection = document.createElement("section");
+  bankSection.className = "owner-payment-review-section";
+
+  const bankHeading = document.createElement("h3");
+  bankHeading.textContent = "Detail Transfer Bank";
+  bankSection.appendChild(bankHeading);
+
+  const bankRows = [
+    {
+      label: "Nama Bank",
+      value: paymentDetails.bankName
+    },
+    {
+      label: "Nomor Rekening",
+      value: paymentDetails.accountNumber
+    },
+    {
+      label: "Nama Pemilik Rekening",
+      value: paymentDetails.accountHolder
+    }
+  ];
+
+  bankRows.forEach(field => {
+    const row = document.createElement("div");
+    row.className = "owner-payment-review-row";
+
+    const label = document.createElement("span");
+    label.className = "muted";
+    label.textContent = field.label;
+
+    const value = document.createElement("strong");
+    value.textContent =
+      String(field.value || "").trim() || "Belum diisi";
+
+    row.append(label, value);
+    bankSection.appendChild(row);
+  });
+
+  container.appendChild(bankSection);
+}
 
 /* =========================================
    RINGKASAN METODE PEMBAYARAN
@@ -6373,78 +6494,79 @@ async function saveOwnerPaymentMethods() {
     return;
   }
 
-  /* VALIDASI GAMBAR QRIS */
-  if (values.qris) {
-    if (!qrisFile && !savedQrisPath) {
+  /* VALIDASI FILE QRIS JIKA ADA FILE BARU */
+  if (qrisFile) {
+    const allowedTypes = [
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(qrisFile.type)) {
       if (message) {
         message.textContent =
-          "QRIS Statis belum dapat dipilih. Unggah gambar QRIS terlebih dahulu.";
+          "Format gambar QRIS harus PNG, JPG, atau WebP.";
       }
       return;
     }
 
-    if (qrisFile) {
-      const allowedTypes = [
-        "image/png",
-        "image/jpeg",
-        "image/webp"
-      ];
-
-      if (!allowedTypes.includes(qrisFile.type)) {
-        if (message) {
-          message.textContent =
-            "Format gambar QRIS harus PNG, JPG, atau WebP.";
-        }
-        return;
+    if (qrisFile.size > 5 * 1024 * 1024) {
+      if (message) {
+        message.textContent =
+          "Ukuran gambar QRIS maksimal 5 MB.";
       }
-
-      if (qrisFile.size > 5 * 1024 * 1024) {
-        if (message) {
-          message.textContent =
-            "Ukuran gambar QRIS maksimal 5 MB.";
-        }
-        return;
-      }
+      return;
     }
   }
 
-  /* VALIDASI DETAIL TRANSFER BANK */
-  if (values.bankTransfer) {
-    if (
+  /* QRIS WAJIB MEMILIKI GAMBAR JIKA AKAN DIAKTIFKAN */
+  if (values.qris && !qrisFile && !savedQrisPath) {
+    if (message) {
+      message.textContent =
+        "QRIS Statis belum dapat dipilih. Unggah gambar QRIS terlebih dahulu.";
+    }
+    return;
+  }
+
+  /* VALIDASI KEWAJIBAN DETAIL TRANSFER BANK */
+  if (
+    values.bankTransfer &&
+    (
       !bankDetails.bankName ||
       !bankDetails.accountNumber ||
       !bankDetails.accountHolder
-    ) {
-      if (message) {
-        message.textContent =
-          "Transfer Bank belum dapat dipilih. Lengkapi nama bank, nomor rekening, dan nama pemilik rekening.";
-      }
-      return;
+    )
+  ) {
+    if (message) {
+      message.textContent =
+        "Transfer Bank belum dapat diaktifkan. Lengkapi nama bank, nomor rekening, dan nama pemilik rekening.";
     }
+    return;
+  }
 
-    if (bankDetails.bankName.length > 100) {
-      if (message) {
-        message.textContent =
-          "Nama bank maksimal 100 karakter.";
-      }
-      return;
+  /* BATAS KARAKTER TETAP BERLAKU MESKIPUN BANK OFF */
+  if (bankDetails.bankName.length > 100) {
+    if (message) {
+      message.textContent =
+        "Nama bank maksimal 100 karakter.";
     }
+    return;
+  }
 
-    if (bankDetails.accountNumber.length > 50) {
-      if (message) {
-        message.textContent =
-          "Nomor rekening maksimal 50 karakter.";
-      }
-      return;
+  if (bankDetails.accountNumber.length > 50) {
+    if (message) {
+      message.textContent =
+        "Nomor rekening maksimal 50 karakter.";
     }
+    return;
+  }
 
-    if (bankDetails.accountHolder.length > 150) {
-      if (message) {
-        message.textContent =
-          "Nama pemilik rekening maksimal 150 karakter.";
-      }
-      return;
+  if (bankDetails.accountHolder.length > 150) {
+    if (message) {
+      message.textContent =
+        "Nama pemilik rekening maksimal 150 karakter.";
     }
+    return;
   }
 
   /* PASTIKAN KEDAI TIDAK BERUBAH */
@@ -6456,7 +6578,7 @@ async function saveOwnerPaymentMethods() {
     return;
   }
 
-  /* SIMPAN SEMUA PERUBAHAN DALAM DRAFT SAJA */
+  /* SIAPKAN DRAFT TANPA MENYIMPAN KE BACKEND */
   ownerPaymentMethodsDraft = {
     shopId: String(shop.id),
 
@@ -6474,19 +6596,30 @@ async function saveOwnerPaymentMethods() {
     qrisFile: qrisFile
   };
 
-  if (typeof renderPaymentMethodList === "function") {
-    renderPaymentMethodList(
-      $("payment-methods-review-list"),
-      values
-    );
-  }
+  /* AMBIL PREVIEW GAMBAR QRIS YANG SUDAH TERSIMPAN */
+  const savedQrisPreview =
+    $("qris-static-image-preview-img");
+
+  const savedQrisPreviewUrl =
+    !qrisFile && savedQrisPath && savedQrisPreview
+      ? savedQrisPreview.src
+      : "";
+
+  /* TAMPILKAN STATUS DAN DETAIL DRAFT */
+  renderPaymentMethodList(
+    $("payment-methods-review-list"),
+    values,
+    ownerPaymentMethodsDraft.paymentDetails,
+    qrisFile,
+    savedQrisPreviewUrl
+  );
 
   const reviewMessage =
     $("payment-methods-review-message");
 
   if (reviewMessage) {
     reviewMessage.textContent =
-      "Periksa kembali pilihan metode dan detail pembayaran. Belum ada perubahan yang disimpan.";
+      "Periksa kembali status metode, gambar QRIS, dan detail rekening. Belum ada perubahan yang disimpan.";
   }
 
   paymentMethodsFormDirty = true;
@@ -6759,8 +6892,10 @@ async function uploadOwnerQrisImage(
 }
 
 
+
 /* =========================================
    TAHAP 3A — SIMPAN DETAIL TRANSFER BANK
+   BOLEH MENYIMPAN DETAIL MESKIPUN BANK OFF
 ========================================= */
 async function saveOwnerBankTransferDetails(
   shopId,
@@ -6780,7 +6915,9 @@ async function saveOwnerBankTransferDetails(
   ).trim();
 
   const hasCompleteDetails = Boolean(
-    bankName && accountNumber && accountHolder
+    bankName &&
+    accountNumber &&
+    accountHolder
   );
 
   /* WAJIB LENGKAP JIKA TRANSFER BANK AKAN DIAKTIFKAN */
@@ -6790,14 +6927,7 @@ async function saveOwnerBankTransferDetails(
     );
   }
 
-  /*
-   * Jika Transfer Bank tidak dipilih dan data belum lengkap,
-   * abaikan draft rekening tanpa mengubah data tersimpan.
-   */
-  if (!hasCompleteDetails) {
-    return ownerPaymentDetails;
-  }
-
+  /* PASTIKAN KEDAI TIDAK BERUBAH */
   if (
     String(selectedShop()?.id || "") !==
     String(shopId)
@@ -6807,14 +6937,18 @@ async function saveOwnerBankTransferDetails(
     );
   }
 
-  /* PERTAHANKAN GAMBAR QRIS YANG SUDAH TERSIMPAN */
+  /* SIMPAN DETAIL, TERMASUK DATA PARSIAL SAAT BANK OFF */
   const record = {
     shop_id: shopId,
-    bank_name: bankName,
-    account_number: accountNumber,
-    account_holder: accountHolder,
+
+    bank_name: bankName || null,
+    account_number: accountNumber || null,
+    account_holder: accountHolder || null,
+
+    /* PERTAHANKAN PATH QRIS */
     qris_image_path:
       ownerPaymentDetails?.qris_image_path || null,
+
     updated_at: new Date().toISOString()
   };
 
@@ -6845,15 +6979,18 @@ async function saveOwnerBankTransferDetails(
     );
   }
 
+  /* PERBARUI CACHE SETELAH DATA BERHASIL DISIMPAN */
   ownerPaymentDetails = data;
+
   ownerPaymentDetailsLoadedShopId =
     String(shopId);
 
-  /* BUKA KUNCI SWITCH SETELAH REKENING TERSIMPAN */
+  /* BUKA KUNCI SWITCH HANYA BERDASARKAN DATA TERSIMPAN */
   updateOwnerPaymentMethodLocks();
 
   return data;
 }
+
 
 /* =========================================
    KONFIRMASI DAN SIMPAN KE DATABASE

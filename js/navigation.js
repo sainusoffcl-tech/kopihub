@@ -9,6 +9,7 @@
    - Tombol Kembali mengikuti urutan kunjungan aktual.
    - Satu kali Kembali memulihkan satu snapshot.
    - Riwayat setiap peran tetap terisolasi.
+   - Mendukung pembatalan tahap lokal.
    - Mempertahankan API versi 1.x.
    - Admin dan Kasir tetap kompatibel.
 
@@ -76,14 +77,9 @@
     return {
       currentPage: initialPage,
       pageHistory: [],
-
       panels: new Map(),
       activePanelGroup: null,
-
-      // Riwayat gabungan seluruh tingkat navigasi.
       history: [],
-
-      // Tahap aktif, misalnya formulir atau subpanel.
       currentStep: null
     };
   }
@@ -113,10 +109,7 @@
   function createSnapshot(state) {
     return {
       currentPage: state.currentPage,
-
-      // Riwayat halaman pada saat snapshot dibuat.
       pageHistory: [...state.pageHistory],
-
       panels: clonePanels(state.panels),
       activePanelGroup: state.activePanelGroup,
       currentStep: state.currentStep
@@ -272,7 +265,6 @@
     }
 
     if (options.replace !== true) {
-      // Simpan keadaan sebelum berpindah halaman.
       pushHistory(state);
 
       if (current) {
@@ -280,8 +272,6 @@
       }
     }
 
-    // Replace mengganti halaman aktif tanpa
-    // menghapus riwayat kunjungan sebelumnya.
     state.currentPage = target;
     state.activePanelGroup = null;
     state.currentStep = null;
@@ -340,8 +330,6 @@
 
   /* =====================================================
      NAVIGASI PANEL
-
-     Panel masuk ke riwayat gabungan.
   ===================================================== */
 
   function navigatePanel(
@@ -368,14 +356,12 @@
     }
 
     if (options.replace !== true) {
-      // Simpan keadaan global sebelum panel berubah.
       pushHistory(roleState);
 
       if (current) {
         panelState.history.push(current);
       }
     } else {
-      // Ganti panel aktif tanpa menambah riwayat.
       panelState.history = [];
     }
 
@@ -412,9 +398,6 @@
 
   /* =====================================================
      NAVIGASI STEP / SUBPANEL / FORMULIR
-
-     Contoh:
-     navigateStep("owner", "qris-form")
   ===================================================== */
 
   function navigateStep(
@@ -435,12 +418,9 @@
     }
 
     if (options.replace !== true) {
-      // Simpan keadaan sebelum tahap berubah.
       pushHistory(state);
     }
 
-    // Replace mempertahankan riwayat global,
-    // tetapi mengganti tahap aktif.
     state.currentStep = target;
 
     if (options.activate !== false) {
@@ -469,6 +449,73 @@
   }
 
   /* =====================================================
+     BATAL NAVIGASI LOKAL
+
+     Menghapus snapshot tahap lokal yang dibatalkan.
+     Tidak menghapus riwayat kunjungan sebelumnya.
+
+     Gunakan hanya untuk transisi lokal yang memang
+     dibatalkan, bukan untuk tombol Kembali global.
+  ===================================================== */
+
+  function cancelLocalNavigation(role, options = {}) {
+    const key = normalizeRole(role);
+    const state = getRoleState(key);
+
+    if (!state) return false;
+
+    const {
+      steps = [],
+      panels = []
+    } = options;
+
+    const stepSet = new Set(
+      steps.map(String)
+    );
+
+    const panelSet = new Set(
+      panels.map(String)
+    );
+
+    if (
+      stepSet.size === 0 &&
+      panelSet.size === 0
+    ) {
+      return false;
+    }
+
+    let removed = false;
+
+    for (
+      let i = state.history.length - 1;
+      i >= 0;
+      i--
+    ) {
+      const snapshot = state.history[i];
+
+      const stepMatch =
+        stepSet.has(
+          String(snapshot.currentStep)
+        );
+
+      const panelMatch =
+        panelSet.has(
+          String(
+            snapshot.panels.get("owner-settings")
+              ?.currentPanel
+          )
+        );
+
+      if (stepMatch || panelMatch) {
+        state.history.splice(i, 1);
+        removed = true;
+      }
+    }
+
+    return removed;
+  }
+
+  /* =====================================================
      PEMULIHAN SNAPSHOT
   ===================================================== */
 
@@ -478,7 +525,6 @@
     const previousStep = state.currentStep;
     const previousPanels = state.panels;
 
-    // Pulihkan seluruh keadaan dari snapshot.
     state.currentPage = snapshot.currentPage;
 
     state.pageHistory = [
@@ -494,7 +540,6 @@
 
     activeRole = role;
 
-    // Pulihkan halaman.
     if (previousPage !== state.currentPage) {
       emitPageChange(
         role,
@@ -504,7 +549,6 @@
       );
     }
 
-    // Pulihkan panel yang relevan.
     const groups = new Set([
       ...previousPanels.keys(),
       ...state.panels.keys()
@@ -538,7 +582,6 @@
       }
     });
 
-    // Pulihkan tahap.
     if (previousStep !== state.currentStep) {
       emitStepChange(
         role,
@@ -555,7 +598,7 @@
   }
 
   /* =====================================================
-     KEMBALI GLOBAL — RIWAYAT BERURUTAN
+     KEMBALI GLOBAL
   ===================================================== */
 
   function back(role = activeRole) {
@@ -566,10 +609,8 @@
       return null;
     }
 
-    // Ambil tepat satu keadaan sebelumnya.
     const previous = state.history.pop();
 
-    // Pulihkan snapshot tanpa menambah riwayat.
     restoreSnapshot(key, state, previous);
 
     return {
@@ -591,7 +632,6 @@
 
   /* =====================================================
      KEMBALI KHUSUS PANEL — API LAMA
-     Dipertahankan untuk kompatibilitas.
   ===================================================== */
 
   function backPanel(role, group) {
@@ -610,8 +650,6 @@
     const current = panelState.currentPanel;
     const previous = panelState.history.pop();
 
-    // Sinkronkan snapshot gabungan jika langkah
-    // terakhir memang berasal dari panel ini.
     const last = state.history[state.history.length - 1];
 
     if (
@@ -640,7 +678,6 @@
 
   /* =====================================================
      KEMBALI KHUSUS HALAMAN — API LAMA
-     Dipertahankan untuk kompatibilitas.
   ===================================================== */
 
   function backPage(role = activeRole) {
@@ -732,7 +769,6 @@
       activePanelGroup: state.activePanelGroup,
       currentStep: state.currentStep,
 
-      // Ringkasan riwayat gabungan.
       history: state.history.map(item => ({
         currentPage: item.currentPage,
         pageHistory: [...(item.pageHistory || [])],
@@ -802,6 +838,7 @@
 
     navigateStep,
     replaceStep,
+    cancelLocalNavigation,
 
     back,
     backPage,

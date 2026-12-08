@@ -4801,10 +4801,9 @@ $("open-report-download")?.addEventListener("click", () => {
   showReportPanel("report-download-panel");
 });
 
-
 /* =========================================
    NAVIGASI PANEL PENGATURAN KEDAI
-   GLOBAL NAVIGATION v1.3.1
+   GLOBAL NAVIGATION v1.3.2
 ========================================= */
 
 function showSettingsPanel(
@@ -4933,15 +4932,20 @@ function showSettingsPanel(
   if (
     panelId === "pengaturan-metode-pembayaran"
   ) {
-    if (selectedShop()) {
+    const shop = selectedShop();
+
+    if (shop) {
+      const shopId = String(shop.id);
+
       setupPaymentMethodListeners();
 
       if (
-        paymentMethodsLoadedShopId !==
-        String(selectedShop().id)
+        paymentMethodsLoadedShopId !== shopId ||
+        ownerPaymentDetailsLoadedShopId !== shopId
       ) {
         loadOwnerPaymentMethods();
       }
+
     } else {
       setPaymentMessage(
         "Pilih kedai terlebih dahulu."
@@ -4968,7 +4972,7 @@ function showSettingsPanel(
     });
   }
 }
-  
+
 /* TAB IDENTITAS KEDAI */
 
 function showIdentityTab(tab) {

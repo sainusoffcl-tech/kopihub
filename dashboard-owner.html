@@ -4410,23 +4410,28 @@ if (nav) {
 function goBackPage() {
   const nav = window.KopiHubNavigation;
 
-console.log(
-  "[OWNER NAVIGATION DEBUG]",
-  nav?.getState("owner")
-);
+  console.log(
+    "[OWNER NAVIGATION DEBUG]",
+    nav?.getState("owner")
+  );
 
-  /* PERLINDUNGAN PERUBAHAN METODE PEMBAYARAN */
+  /* =========================================
+     PERLINDUNGAN PERUBAHAN METODE PEMBAYARAN
+  ========================================= */
 
   if (
     currentPage === "lainnya" &&
-    currentSettingsPanel === "pengaturan-metode-pembayaran" &&
+    (
+      currentSettingsPanel === "pengaturan-metode-pembayaran" ||
+      currentSettingsPanel === "payment-methods-review-panel"
+    ) &&
     !confirmLeavePaymentMethodsIfDirty()
   ) {
     return;
   }
 
   /* =========================================
-     PERLINDUNGAN PERUBAHAN INFORMASI KEDAI
+     PERLINDUNGAN INFORMASI KEDAI
   ========================================= */
 
   if (
@@ -4459,7 +4464,7 @@ console.log(
       return;
     }
 
-    /* SAMAKAN ID HEADER DENGAN ID HALAMAN OWNER */
+    /* ALIAS HALAMAN */
     const pageAliases = {
       dashboard: "home",
       transactions: "transaksi",
@@ -4488,7 +4493,64 @@ console.log(
     }
 
     /* =========================================
-       PULIHKAN PANEL TERAKHIR
+       PULIHKAN PANEL
+    ========================================= */
+
+    if (
+      result.group === "owner-settings" &&
+      result.panel
+    ) {
+      showSettingsPanel(
+        result.panel,
+        true,
+        true,
+        true
+      );
+
+    } else if (targetPage === "lainnya") {
+
+      /* KEMBALI KE HALAMAN UTAMA PENGATURAN KEDAI */
+
+      const settingsPanels = [
+        "profil-kedai",
+        "pengaturan-pbjt",
+        "manajemen-kasir",
+        "payment-methods-summary-panel",
+        "pengaturan-metode-pembayaran",
+        "payment-methods-review-panel",
+        "pengaturan-waktu-pembayaran",
+        "pengaturan-jam-operasional",
+        "tagihan-kopihub",
+        "pengaturan-akun"
+      ];
+
+      settingsPanels.forEach(id => {
+        const element = $(id);
+
+        if (element) {
+          element.hidden = true;
+        }
+      });
+
+      currentSettingsPanel = null;
+
+      /* SEMBUNYIKAN TAHAP INTERNAL PEMBAYARAN */
+
+      [
+        "payment-methods-main-stage",
+        "payment-bank-transfer-stage",
+        "payment-qris-stage"
+      ].forEach(id => {
+        const element = $(id);
+
+        if (element) {
+          element.hidden = true;
+        }
+      });
+    }
+
+    /* =========================================
+       PULIHKAN PANEL LAIN
     ========================================= */
 
     if (result.group && result.panel) {
@@ -4516,20 +4578,11 @@ console.log(
             true
           );
           break;
-
-        case "owner-settings":
-  showSettingsPanel(
-    result.panel,
-    true,
-    true,
-    true
-  );
-  break;
       }
     }
 
     /* =========================================
-       PULIHKAN STEP / SUBPANEL / FORMULIR
+       PULIHKAN STEP / FORMULIR
     ========================================= */
 
     document.dispatchEvent(
@@ -4544,13 +4597,10 @@ console.log(
       })
     );
 
-    /* PERBARUI JUDUL TOOLBAR */
+    /* PERBARUI HEADER */
     updateOwnerStickyTitle();
-
-    /* PERBARUI TOMBOL KEMBALI */
     updateGlobalBackButton();
 
-    /* KEMBALI KE BAGIAN ATAS HALAMAN */
     if (appScroll) {
       appScroll.scrollTo({
         top: 0,
@@ -4562,10 +4612,11 @@ console.log(
   }
 
   /* =========================================
-     FALLBACK JIKA NAVIGASI GLOBAL TIDAK ADA
+     FALLBACK TANPA GLOBAL NAVIGATION
   ========================================= */
 
-  const orderDetailPanel = $("owner-order-detail-panel");
+  const orderDetailPanel =
+    $("owner-order-detail-panel");
 
   if (
     currentPage === "transaksi" &&
@@ -4605,7 +4656,8 @@ console.log(
     return;
   }
 
-  /* PULIHKAN HALAMAN SEBELUMNYA */
+  /* KEMBALI KE HALAMAN SEBELUMNYA */
+
   const previousPage = pageHistory.pop();
 
   if (!previousPage || !pages[previousPage]) {
@@ -4625,7 +4677,6 @@ console.log(
   updateOwnerStickyTitle();
   updateGlobalBackButton();
 }
-
 
 /* =====================================================
    NAVIGASI PANEL TRANSAKSI OWNER

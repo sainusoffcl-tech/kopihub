@@ -5655,6 +5655,38 @@ function updateProviderMethodControls() {
 }
 
 
+/* =========================================
+   TAHAP 3C — KUNCI SWITCH BERDASARKAN
+   DETAIL YANG SUDAH TERSIMPAN DI BACKEND
+========================================= */
+function updateOwnerPaymentMethodLocks() {
+  const controls = getPaymentMethodControls();
+
+  const details = ownerPaymentDetails || {};
+
+  /* QRIS hanya tersedia jika path gambar tersimpan */
+  const qrisSaved = Boolean(
+    String(details.qris_image_path || "").trim()
+  );
+
+  /* TRANSFER BANK hanya tersedia jika ketiga detail tersimpan */
+  const bankDetailsSaved = Boolean(
+    String(details.bank_name || "").trim() &&
+    String(details.account_number || "").trim() &&
+    String(details.account_holder || "").trim()
+  );
+
+  if (controls.qrisStatic) {
+    controls.qrisStatic.disabled =
+      !qrisSaved && !controls.qrisStatic.checked;
+  }
+
+  if (controls.bankTransfer) {
+    controls.bankTransfer.disabled =
+      !bankDetailsSaved && !controls.bankTransfer.checked;
+  }
+}
+
 /* MUAT METODE PEMBAYARAN DAN DETAIL QRIS / BANK */
 async function loadOwnerPaymentMethods() {
   const shop = selectedShop();
@@ -5918,15 +5950,18 @@ async function loadOwnerPaymentMethods() {
     paymentMethodsLoadedShopId =
       String(shop.id);
 
-    updateProviderMethodControls();
+    
+/* ATUR KETERSEDIAAN SWITCH PROVIDER */
+updateProviderMethodControls();
 
-    [
-      controls.cash,
-      controls.qrisStatic,
-      controls.bankTransfer
-    ].forEach(input => {
-      if (input) input.disabled = false;
-    });
+/* TAHAP 3C — ATUR KUNCI QRIS DAN TRANSFER BANK */
+updateOwnerPaymentMethodLocks();
+
+/* TUNAI TETAP BEBAS DIAKTIFKAN / DINONAKTIFKAN */
+if (controls.cash) {
+  controls.cash.disabled = false;
+}
+
 
     if (saveButton) {
       saveButton.disabled = false;

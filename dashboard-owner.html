@@ -4678,9 +4678,11 @@ function goBackPage() {
   updateGlobalBackButton();
 }
 
+
 /* =====================================================
    NAVIGASI PANEL TRANSAKSI OWNER
-   ===================================================== */
+   GLOBAL NAVIGATION v1.1.0
+===================================================== */
 
 function showTransactionPanel(
   panelId,
@@ -4695,6 +4697,7 @@ function showTransactionPanel(
     "owner-order-detail-panel"
   ];
 
+  /* VALIDASI PANEL */
   if (!panels.includes(panelId)) {
     console.warn(
       "Panel Transaksi tidak ditemukan:",
@@ -4704,32 +4707,40 @@ function showTransactionPanel(
   }
 
   const previousPanel =
-    currentTransactionPanel || "transaction-home-panel";
+    currentTransactionPanel ||
+    "transaction-home-panel";
 
   const nav = window.KopiHubNavigation;
 
-if (panelId !== previousPanel) {
-  if (nav) {
-    if (fromBack) {
-      nav.replacePanel(
-        "owner",
-        "owner-transactions",
-        panelId
-      );
-    } else {
+  /* SINKRONISASI RIWAYAT GLOBAL */
+  if (
+    panelId !== previousPanel &&
+    !fromBack
+  ) {
+    if (nav) {
+      const state = nav.getState("owner");
+
+      if (!state || !state.currentPage) {
+        console.warn(
+          "[Owner Navigation] Status halaman global belum tersedia."
+        );
+        return;
+      }
+
       nav.navigatePanel(
         "owner",
         "owner-transactions",
         panelId
       );
+    } else {
+      transactionPanelHistory.push(previousPanel);
     }
-  } else if (!fromBack) {
-    transactionPanelHistory.push(previousPanel);
   }
-}
 
+  /* SIMPAN PANEL AKTIF */
   currentTransactionPanel = panelId;
 
+  /* TAMPILKAN PANEL */
   panels.forEach(id => {
     const panel = $(id);
 
@@ -4738,7 +4749,9 @@ if (panelId !== previousPanel) {
     }
   });
 
-  const isHome = panelId === "transaction-home-panel";
+  /* TAMPILAN HALAMAN UTAMA */
+  const isHome =
+    panelId === "transaction-home-panel";
 
   if ($("transaction-page-heading")) {
     $("transaction-page-heading").hidden = !isHome;
@@ -4748,9 +4761,11 @@ if (panelId !== previousPanel) {
     $("transaction-page-description").hidden = !isHome;
   }
 
+  /* PERBARUI TOMBOL KEMBALI */
   updateGlobalBackButton();
 
-  if (!skipScroll && appScroll) {
+  /* SCROLL HANYA SAAT NAVIGASI NORMAL */
+  if (!fromBack && !skipScroll && appScroll) {
     appScroll.scrollTo({
       top: 0,
       behavior: "instant"
@@ -4758,79 +4773,11 @@ if (panelId !== previousPanel) {
   }
 }
 
-
-/* TOMBOL INFORMASI TRANSAKSI */
-$("open-transaction-summary")?.addEventListener(
-  "click",
-  () => {
-    showTransactionPanel("transaction-summary-panel");
-  }
-);
-
-
-/* TOMBOL RIWAYAT TRANSAKSI */
-$("open-transaction-history")?.addEventListener(
-  "click",
-  () => {
-    showTransactionPanel("transaction-history-panel");
-    renderOwnerOrderList();
-  }
-);
-
-
-/* TOMBOL DASHBOARD KASIR */
-$("open-transaction-cashier")?.addEventListener(
-  "click",
-  () => {
-    showTransactionPanel("transaction-cashier-panel");
-  }
-);
-  /* AKTIFKAN TOMBOL KEMBALI HEADER */
-
-if (headerBackButton) {
-  headerBackButton.addEventListener(
-    "click",
-    goBackPage
-  );
-}
-
-
-/* =========================================
-   KARTU DASHBOARD
-========================================= */
-
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    const targetPage = button.dataset.page;
-
-    if (pages[targetPage]) {
-      navigateToPage(targetPage);
-    }
-  });
-});
-  /* TOMBOL PROFIL HEADER */
-
-$("header-profile-button")?.addEventListener("click", () => {
-  if (!selectedShop()) {
-    alert("Silakan pilih kedai terlebih dahulu.");
-    return;
-  }
-
-  openOwnerIdentityPage();
-});
-  /* =========================================
-   HEADER TETAP
-   TIDAK ADA COLLAPSE SAAT SCROLL
-========================================= */
-
-/*
-  Header dikendalikan oleh CSS position: fixed.
-  Tidak ada listener scroll untuk mengecilkan header.
-*/
-
-  /* =========================================
-   NAVIGASI PANEL LAPORAN PENJUALAN
-========================================= */
+  
+/* =====================================================
+   NAVIGASI PANEL LAPORAN PENJUALAN OWNER
+   GLOBAL NAVIGATION v1.1.0
+===================================================== */
 
 function showReportPanel(
   panelId,
@@ -4844,8 +4791,12 @@ function showReportPanel(
     "report-download-panel"
   ];
 
+  /* VALIDASI PANEL */
   if (!validPanels.includes(panelId)) {
-    console.warn("Panel laporan tidak ditemukan:", panelId);
+    console.warn(
+      "Panel laporan tidak ditemukan:",
+      panelId
+    );
     return;
   }
 
@@ -4854,29 +4805,37 @@ function showReportPanel(
 
   const nav = window.KopiHubNavigation;
 
-if (panelId !== previousPanel) {
-  if (nav) {
-    if (fromBack) {
-      nav.replacePanel(
-        "owner",
-        "owner-reports",
-        panelId
-      );
-    } else {
+  /* SINKRONISASI RIWAYAT GLOBAL */
+  if (
+    panelId !== previousPanel &&
+    !fromBack
+  ) {
+    if (nav) {
+      const state = nav.getState("owner");
+
+      if (!state || !state.currentPage) {
+        console.warn(
+          "[Owner Navigation] Status halaman global belum tersedia."
+        );
+        return;
+      }
+
       nav.navigatePanel(
         "owner",
         "owner-reports",
         panelId
       );
+    } else {
+      reportPanelHistory.push(previousPanel);
     }
-  } else if (!fromBack) {
-    reportPanelHistory.push(previousPanel);
   }
-}
 
+  /* SIMPAN PANEL AKTIF */
   currentReportPanel = panelId;
 
-  const isHome = panelId === "report-summary-panel";
+  /* TAMPILAN PANEL UTAMA */
+  const isHome =
+    panelId === "report-summary-panel";
 
   const summaryPanel = $("report-summary-panel");
   const homePanel = $("report-home-panel");
@@ -4889,6 +4848,7 @@ if (panelId !== previousPanel) {
     homePanel.hidden = !isHome;
   }
 
+  /* TAMPILAN PANEL LAINNYA */
   [
     "report-products-panel",
     "report-payments-panel",
@@ -4901,6 +4861,7 @@ if (panelId !== previousPanel) {
     }
   });
 
+  /* JUDUL DAN DESKRIPSI */
   if ($("report-page-heading")) {
     $("report-page-heading").hidden = !isHome;
   }
@@ -4909,32 +4870,17 @@ if (panelId !== previousPanel) {
     $("report-page-description").hidden = !isHome;
   }
 
+  /* PERBARUI TOMBOL KEMBALI */
   updateGlobalBackButton();
 
-  if (!skipScroll && appScroll) {
+  /* SCROLL HANYA SAAT NAVIGASI NORMAL */
+  if (!fromBack && !skipScroll && appScroll) {
     appScroll.scrollTo({
       top: 0,
       behavior: "instant"
     });
   }
 }
-/* TOMBOL PILIHAN LAPORAN */
-
-
-$("open-report-products")?.addEventListener("click", () => {
-  showReportPanel("report-products-panel");
-});
-
-$("open-report-payments")?.addEventListener("click", () => {
-  showReportPanel("report-payments-panel");
-});
-
-$("open-report-download")?.addEventListener("click", () => {
-  showReportPanel("report-download-panel");
-});
-
-
-
 
 /* =========================================
    NAVIGASI PANEL PENGATURAN KEDAI

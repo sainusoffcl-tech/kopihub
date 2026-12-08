@@ -4320,23 +4320,25 @@ if (nav) {
     }
   }
 
+ 
   /* MASUK KELOLA MENU */
-  if (
-    pageName === "menu" &&
-    previousPage !== "menu"
-  ) {
-    menuPanelHistory = [];
+  if (pageName === "menu") {
+    if (!options.fromBack) {
+      menuPanelHistory = [];
 
-    if (nav) {
-      nav.replacePanel(
-        "owner",
-        "owner-menu",
-        "menu-home-panel"
-      );
+      if (nav) {
+        nav.replacePanel(
+          "owner",
+          "owner-menu",
+          "menu-home-panel"
+        );
+      }
     }
 
     showMenuPanel(
-      "menu-home-panel",
+      options.fromBack && currentMenuPanel
+        ? currentMenuPanel
+        : "menu-home-panel",
       false,
       true
     );
@@ -4352,49 +4354,50 @@ if (nav) {
   currentPage = pageName;
 
   /* MASUK TRANSAKSI */
-  if (
-    pageName === "transaksi" &&
-    previousPage !== "transaksi"
-  ) {
-    transactionPanelHistory = [];
+  if (pageName === "transaksi") {
+    if (!options.fromBack) {
+      transactionPanelHistory = [];
 
-    if (nav) {
-      nav.replacePanel(
-        "owner",
-        "owner-transactions",
-        "transaction-home-panel"
-      );
+      if (nav) {
+        nav.replacePanel(
+          "owner",
+          "owner-transactions",
+          "transaction-home-panel"
+        );
+      }
     }
 
     showTransactionPanel(
-      "transaction-home-panel",
+      options.fromBack && currentTransactionPanel
+        ? currentTransactionPanel
+        : "transaction-home-panel",
       true,
       true
     );
   }
 
   /* MASUK LAPORAN */
-  if (
-    pageName === "laporan" &&
-    previousPage !== "laporan"
-  ) {
-    reportPanelHistory = [];
+  if (pageName === "laporan") {
+    if (!options.fromBack) {
+      reportPanelHistory = [];
 
-    if (nav) {
-      nav.replacePanel(
-        "owner",
-        "owner-reports",
-        "report-summary-panel"
-      );
+      if (nav) {
+        nav.replacePanel(
+          "owner",
+          "owner-reports",
+          "report-summary-panel"
+        );
+      }
     }
 
     showReportPanel(
-      "report-summary-panel",
+      options.fromBack && currentReportPanel
+        ? currentReportPanel
+        : "report-summary-panel",
       true,
       true
     );
   }
-
 
   /* PERBARUI LAPORAN */
   if (
@@ -4404,6 +4407,7 @@ if (nav) {
   ) {
     updateReport();
   }
+ 
 }
 
 
@@ -4464,15 +4468,30 @@ function goBackPage() {
       return;
     }
 
-    /* ALIAS HALAMAN */
-    const pageAliases = {
-      dashboard: "home",
-      transactions: "transaksi",
-      reports: "laporan"
-    };
 
-    const targetPage =
-      pageAliases[result.page] || result.page;
+/* =========================================
+   PEMETAAN ID HALAMAN GLOBAL KE TAMPILAN OWNER
+========================================= */
+
+const pageAliases = {
+  dashboard: "home",
+  transactions: "transaksi",
+  reports: "laporan",
+
+  payments: "lainnya",
+  "payment-settings": "lainnya",
+  "tax-service-fees": "lainnya",
+  "business-hours": "lainnya",
+  cashiers: "lainnya",
+  "account-settings": "lainnya",
+  "account-security": "lainnya",
+  "change-password": "lainnya",
+  "notification-preferences": "lainnya",
+  "shop-location": "lainnya"
+};
+
+const targetPage =
+  pageAliases[result.page] || result.page;
 
     /* PULIHKAN HALAMAN */
     if (pages[targetPage]) {

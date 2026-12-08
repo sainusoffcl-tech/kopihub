@@ -5068,25 +5068,19 @@ $("open-settings-cashier")?.addEventListener("click", () => {
 });
 
 
-/* BUKA RINGKASAN METODE PEMBAYARAN */
+/* BUKA PENGATURAN METODE PEMBAYARAN */
 
 $("open-settings-methods")?.addEventListener(
   "click",
   () => {
-    showSettingsPanel(
-      "payment-methods-summary-panel"
-    );
+    if (!selectedShop()) {
+      alert("Silakan pilih kedai terlebih dahulu.");
+      return;
+    }
+
+    showSettingsPanel("pengaturan-metode-pembayaran");
   }
 );
-
-
-$("open-settings-timing")?.addEventListener("click", () => {
-  showSettingsPanel("pengaturan-waktu-pembayaran");
-});
-
-$("open-settings-invoices")?.addEventListener("click", () => {
-  showSettingsPanel("tagihan-kopihub");
-});
 
 /* =========================================
    PENGATURAN AKUN OWNER
@@ -13046,17 +13040,15 @@ document.addEventListener("kopihub:navigate", event => {
       showSettingsPanel("manajemen-kasir");
       break;
 
-    /* PENGATURAN PEMBAYARAN */
-    
+/* PENGATURAN PEMBAYARAN */
+
 case "payments":
 case "payment-settings":
   navigateToPage("lainnya", {
     navigationManaged: true
   });
 
-  showSettingsPanel(
-    "payment-methods-summary-panel"
-  );
+  showSettingsPanel("pengaturan-metode-pembayaran");
   break;
 
 

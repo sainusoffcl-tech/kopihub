@@ -13547,6 +13547,7 @@ document.addEventListener("kopihub:navigate", event => {
     return;
   }
 
+
   /* PENGATURAN */
   switch (action) {
 
@@ -13559,80 +13560,77 @@ document.addEventListener("kopihub:navigate", event => {
 
     /* MANAJEMEN KASIR */
     case "cashiers":
-      navigateToPage("lainnya", {
-        navigationManaged: true
-      });
+      navigateToPage("lainnya");
 
-      showSettingsPanel("manajemen-kasir");
+      if (currentPage === "lainnya") {
+        showSettingsPanel("manajemen-kasir");
+      }
       break;
 
     /* PENGATURAN PEMBAYARAN */
-    
-case "payments":
-case "payment-settings":
-  navigateToPage("lainnya", {
-    navigationManaged: true
-  });
+    case "payments":
+    case "payment-settings":
+      navigateToPage("lainnya");
 
-  showSettingsPanel(
-    "payment-methods-summary-panel"
-  );
-  break;
-
+      if (currentPage === "lainnya") {
+        showSettingsPanel(
+          "payment-methods-summary-panel"
+        );
+      }
+      break;
 
     /* PAJAK DAN BIAYA LAYANAN */
     case "tax-service-fees":
-      navigateToPage("lainnya", {
-        navigationManaged: true
-      });
+      navigateToPage("lainnya");
 
-      showSettingsPanel("pengaturan-pbjt");
+      if (currentPage === "lainnya") {
+        showSettingsPanel("pengaturan-pbjt");
+      }
       break;
 
     /* JAM OPERASIONAL */
     case "business-hours":
-      navigateToPage("lainnya", {
-        navigationManaged: true
-      });
+      navigateToPage("lainnya");
 
-      showSettingsPanel("pengaturan-jam-operasional");
+      if (currentPage === "lainnya") {
+        showSettingsPanel("pengaturan-jam-operasional");
+      }
       break;
 
-   /* LOKASI KEDAI */
-case "shop-location":
-  alert(
-    "Halaman Lokasi Kedai belum tersedia."
-  );
-  break;
+    /* LOKASI KEDAI */
+    case "shop-location":
+      alert(
+        "Halaman Lokasi Kedai belum tersedia."
+      );
+      break;
 
     /* PENGATURAN AKUN */
     case "account-settings":
-      navigateToPage("lainnya", {
-        navigationManaged: true
-      });
+      navigateToPage("lainnya");
 
-      showSettingsPanel("pengaturan-akun");
-      loadOwnerAccountSettings();
+      if (currentPage === "lainnya") {
+        showSettingsPanel("pengaturan-akun");
+        loadOwnerAccountSettings();
+      }
       break;
 
     /* KEAMANAN, KATA SANDI, NOTIFIKASI */
     case "account-security":
     case "change-password":
     case "notification-preferences":
-      navigateToPage("lainnya", {
-        navigationManaged: true
-      });
+      navigateToPage("lainnya");
 
-      showSettingsPanel("pengaturan-akun");
-      loadOwnerAccountSettings();
+      if (currentPage === "lainnya") {
+        showSettingsPanel("pengaturan-akun");
+        loadOwnerAccountSettings();
 
-      console.info(
-        "Halaman tujuan mandiri belum dibuat:",
-        action
-      );
+        console.info(
+          "Halaman tujuan mandiri belum dibuat:",
+          action
+        );
+      }
       break;
   }
-});
 
 /* =========================================
    LOGOUT DARI GLOBAL HEADER

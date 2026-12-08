@@ -13119,6 +13119,10 @@ document.addEventListener("kopihub:logout", async event => {
 ========================================= */
 
 (function initializeOwnerDashboard() {
+
+  // DIAGNOSTIK INISIALISASI PALING AWAL
+  showStatus("Dashboard Owner sedang memulai proses...");
+
   const nav = window.KopiHubNavigation;
 
   // Pastikan halaman awal Owner tercatat.
@@ -13148,11 +13152,9 @@ document.addEventListener("kopihub:logout", async event => {
   // Perbarui tombol Kembali.
   updateGlobalBackButton();
 
-  // Diagnostik sebelum memuat data kedai.
-  showStatus("Dashboard Owner sedang memulai proses...");
-
   // Muat data kedai satu kali.
   loadShops();
+
 })();
 </script>
 

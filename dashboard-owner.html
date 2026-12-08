@@ -6456,6 +6456,16 @@ function setupPaymentMethodFormNavigation() {
   const qrisButton = $("open-qris-static-form");
   const bankButton = $("open-bank-transfer-form");
 
+  function paymentDataReady() {
+    const shop = selectedShop();
+
+    return Boolean(
+      shop &&
+      paymentMethodsLoadedShopId === String(shop.id) &&
+      ownerPaymentDetailsLoadedShopId === String(shop.id)
+    );
+  }
+
   if (
     qrisButton &&
     qrisButton.dataset.paymentListener !== "ready"
@@ -6463,9 +6473,9 @@ function setupPaymentMethodFormNavigation() {
     qrisButton.addEventListener("click", event => {
       event.preventDefault();
 
-      if (!ownerPaymentDetailsLoadedShopId) {
+      if (!paymentDataReady()) {
         setPaymentMessage(
-          "Tunggu sampai data pembayaran berhasil dimuat."
+          "Data pembayaran kedai belum berhasil dimuat. Silakan tunggu."
         );
         return;
       }
@@ -6484,9 +6494,9 @@ function setupPaymentMethodFormNavigation() {
     bankButton.addEventListener("click", event => {
       event.preventDefault();
 
-      if (!ownerPaymentDetailsLoadedShopId) {
+      if (!paymentDataReady()) {
         setPaymentMessage(
-          "Tunggu sampai data pembayaran berhasil dimuat."
+          "Data pembayaran kedai belum berhasil dimuat. Silakan tunggu."
         );
         return;
       }
@@ -6561,7 +6571,6 @@ function setupPaymentMethodListeners() {
 setupPaymentMethodListeners();
 setupPaymentMethodFormNavigation();
 setupPaymentMethodSaveListeners();
-
 
 function getMenuUrl(slug) {
   return new URL(

@@ -6346,75 +6346,89 @@ function returnToPaymentMethodsStage() {
    PULIHKAN DATA DARI DATABASE
 ========================================= */
 
+
 async function cancelPaymentMethodForm(method) {
   const shop = selectedShop();
+  const nav = window.KopiHubNavigation;
 
-  // Bersihkan pilihan sementara hanya untuk QRIS.
+  const expectedStep =
+    method === "bank_transfer"
+      ? "payment-bank-transfer"
+      : method === "qris"
+        ? "payment-qris"
+        : null;
+
+  if (!nav || !expectedStep) {
+    alert("Tahap navigasi formulir tidak ditemukan.");
+    return;
+  }
+
+  // Batalkan tepat satu tahap formulir lokal.
+  const cancelled = nav.cancelLocalNavigation("owner", {
+    count: 1,
+    expectedGroup: "owner-settings",
+    expectedPanel: "pengaturan-metode-pembayaran",
+    expectedStep
+  });
+
+  if (!cancelled) {
+    alert("Formulir tidak dapat dibatalkan. Silakan periksa kembali navigasi.");
+    return;
+  }
+
+  // Bersihkan pilihan sementara QRIS.
   if (method === "qris") {
     clearQrisTemporarySelection();
   }
 
+  // Pulihkan data tersimpan dari database.
   try {
     if (shop?.id) {
       if (method === "bank_transfer") {
         await loadOwnerBankDetails(shop.id);
-      } else if (method === "qris") {
+      } else {
         await loadOwnerQrisDetails(shop.id);
       }
     }
   } catch (error) {
-    console.error(
-      "Gagal memulihkan formulir:",
-      error
-    );
+    console.error("Gagal memulihkan formulir:", error);
   }
 
-  // Pulihkan tampilan tahap utama.
+  // Pastikan tampilan berada di tahap utama.
   returnToPaymentMethodsStage();
 }
 
+
 /* =========================================
-   BUKA KELOLA TRANSFER BANK
+   EVENT TOMBOL BATAL FORMULIR BANK DAN QRIS
 ========================================= */
 
-const manageBankTransferButton =
-  $("manage-payment-bank-transfer");
+const cancelBankTransferButton =
+  $("cancel-activate-payment-bank-transfer");
 
 if (
-  manageBankTransferButton &&
-  manageBankTransferButton.dataset.flowReady !== "true"
+  cancelBankTransferButton &&
+  cancelBankTransferButton.dataset.flowReady !== "true"
 ) {
-  manageBankTransferButton.addEventListener("click", async () => {
-    const shop = selectedShop();
-
-    if (!shop?.id) {
-      alert("Pilih kedai terlebih dahulu.");
-      return;
-    }
-
-    if (paymentMethodsLoadedShopId !== String(shop.id)) {
-      alert("Pengaturan pembayaran belum berhasil dimuat.");
-      return;
-    }
-
-    openPaymentMethodStage("bank_transfer");
-
-    paymentMessage(
-      "bank-transfer-details-status",
-      "Memuat detail rekening..."
-    );
-
-    try {
-      await loadOwnerBankDetails(shop.id);
-    } catch (error) {
-      paymentMessage(
-        "bank-transfer-details-status",
-        error.message || "Gagal memuat rekening."
-      );
-    }
+  cancelBankTransferButton.addEventListener("click", () => {
+    cancelPaymentMethodForm("bank_transfer");
   });
 
-  manageBankTransferButton.dataset.flowReady = "true";
+  cancelBankTransferButton.dataset.flowReady = "true";
+}
+
+const cancelQrisButton =
+  $("cancel-activate-payment-qris");
+
+if (
+  cancelQrisButton &&
+  cancelQrisButton.dataset.flowReady !== "true"
+) {
+  cancelQrisButton.addEventListener("click", () => {
+    cancelPaymentMethodForm("qris");
+  });
+
+  cancelQrisButton.dataset.flowReady = "true";
 }
 
 /* =========================================
@@ -6666,37 +6680,47 @@ if (
 }
 
 
-/* =========================================
-   BATAL DARI HALAMAN PEMERIKSAAN
-========================================= */
-
 async function cancelPaymentActivation() {
   const method = ownerPaymentMethodsDraft?.method;
   const shop = selectedShop();
+  const nav = window.KopiHubNavigation;
 
+  const expectedStep =
+    method === "bank_transfer"
+      ? "payment-bank-transfer"
+      : method === "qris"
+        ? "payment-qris"
+        : null;
+
+  if (!nav || !expectedStep) {
+    alert("Tahap navigasi pembatalan tidak ditemukan.");
+    return;
+  }
+
+  // Batalkan dua transisi lokal:
+  // 1. Pembukaan formulir.
+  // 2. Perpindahan ke Periksa Perubahan.
   const cancelled = nav.cancelLocalNavigation("owner", {
     count: 2,
     expectedGroup: "owner-settings",
     expectedPanel: "payment-methods-review-panel",
-    expectedStep: null
+    expectedStep
   });
 
   if (!cancelled) {
-    alert(
-      "Proses pembatalan tidak dapat dilakukan. Silakan periksa kembali halaman."
-    );
+    alert("Pembatalan tidak dapat dilakukan. Silakan periksa kembali navigasi.");
     return;
   }
 
-  // Buang draft yang belum disimpan.
+  // Buang draft yang belum dikonfirmasi.
   ownerPaymentMethodsDraft = null;
 
-  // Bersihkan pilihan QRIS sementara.
+  // Bersihkan pilihan gambar QRIS sementara.
   if (method === "qris") {
     clearQrisTemporarySelection();
   }
 
-  // Bersihkan tampilan hasil penyimpanan sebelumnya.
+  // Bersihkan tampilan hasil penyimpanan.
   const saveResult = $("payment-methods-save-result");
   if (saveResult) saveResult.hidden = true;
 
@@ -6704,6 +6728,7 @@ async function cancelPaymentActivation() {
   if (reviewList) reviewList.hidden = false;
 
   const reviewMessage = $("payment-methods-review-message");
+
   if (reviewMessage) {
     reviewMessage.hidden = false;
     reviewMessage.textContent =
@@ -6713,11 +6738,13 @@ async function cancelPaymentActivation() {
   const reviewButtons =
     $("payment-methods-review-confirm")?.closest(".button-stack");
 
-  if (reviewButtons) reviewButtons.hidden = false;
+  if (reviewButtons) {
+    reviewButtons.hidden = false;
+  }
 
   resetPaymentApproval();
 
-  // Kembali ke panel utama Pengaturan Metode Pembayaran.
+  // Pemulihan panel tanpa membuat riwayat baru.
   showSettingsPanel(
     "pengaturan-metode-pembayaran",
     true,
@@ -6727,15 +6754,23 @@ async function cancelPaymentActivation() {
 
   returnToPaymentMethodsStage();
 
-  // Muat ulang data tersimpan, bukan draft yang dibatalkan.
-  if (shop?.id && method === "bank_transfer") {
-    await loadOwnerBankDetails(shop.id);
-  }
+  // Muat kembali data tersimpan.
+  try {
+    if (shop?.id && method === "bank_transfer") {
+      await loadOwnerBankDetails(shop.id);
+    }
 
-  if (shop?.id && method === "qris") {
-    await loadOwnerQrisDetails(shop.id);
+    if (shop?.id && method === "qris") {
+      await loadOwnerQrisDetails(shop.id);
+    }
+  } catch (error) {
+    console.error(
+      "Gagal memulihkan data metode pembayaran:",
+      error
+    );
   }
 }
+
 
 /* =========================================
    TOMBOL BATAL PEMERIKSAAN

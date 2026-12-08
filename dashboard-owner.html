@@ -6287,8 +6287,10 @@ function openPaymentMethodStage(method, navigationManaged = false) {
 }
 
 
+
 /* =========================================
-   KEMBALI KE DAFTAR METODE PEMBAYARAN
+   KEMBALI KE TAHAP UTAMA METODE PEMBAYARAN
+   RENDER TAMPILAN SAJA
 ========================================= */
 
 function returnToPaymentMethodsStage() {
@@ -6296,53 +6298,31 @@ function returnToPaymentMethodsStage() {
   const bank = $("payment-bank-transfer-stage");
   const qris = $("payment-qris-stage");
 
-  if (bank) bank.hidden = true;
-  if (qris) qris.hidden = true;
-  if (main) main.hidden = false;
+  if (bank) {
+    bank.hidden = true;
+  }
 
-  /* Tidak menambahkan riwayat navigasi baru */
-  window.KopiHubNavigation?.replaceStep(
-    "owner",
-    "payment-methods-main"
-  );
+  if (qris) {
+    qris.hidden = true;
+  }
+
+  if (main) {
+    main.hidden = false;
+  }
+
+  /*
+    Tidak memanggil:
+    nav.back()
+    nav.navigateStep()
+    nav.replaceStep()
+
+    Fungsi ini hanya mengubah tampilan lokal.
+    Riwayat global dikelola oleh goBackPage().
+  */
 
   updateGlobalBackButton();
 }
 
-
-/* =========================================
-   PEMULIHAN TAHAP PEMBAYARAN
-   MELALUI TOMBOL KEMBALI HEADER
-========================================= */
-
-document.addEventListener(
-  "kopihub:owner-step-restore",
-  event => {
-    const detail = event.detail || {};
-
-    if (detail.role !== "owner") return;
-    if (detail.page !== "lainnya") return;
-    if (detail.group !== "owner-settings") return;
-
-    if (
-      detail.panel !== "pengaturan-metode-pembayaran" &&
-      detail.panel !== "payment-methods-review-panel"
-    ) return;
-
-    if (detail.step === "payment-bank-transfer") {
-      openPaymentMethodStage("bank_transfer", true);
-      return;
-    }
-
-    if (detail.step === "payment-qris") {
-      openPaymentMethodStage("qris", true);
-      return;
-    }
-
-    /* Pulihkan tahap utama */
-    returnToPaymentMethodsStage();
-  }
-);
 
 /* =========================================
    BATAL FORMULIR METODE

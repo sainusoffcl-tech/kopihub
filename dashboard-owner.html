@@ -6716,19 +6716,42 @@ if (
 ========================================= */
 
 function cancelPaymentActivation() {
+  const cancelled = nav.cancelLocalNavigation("owner", {
+    count: 2,
+    expectedGroup: "owner-settings",
+    expectedPanel: "payment-methods-review-panel",
+    expectedStep: null
+  });
+
+  if (!cancelled) {
+    alert(
+      "Proses pembatalan tidak dapat dilakukan. Silakan periksa kembali halaman."
+    );
+    return;
+  }
+
+  const method = ownerPaymentMethodsDraft?.method;
+
   ownerPaymentMethodsDraft = null;
 
-  resetPaymentApproval();
+  if (method === "qris") {
+    clearQrisTemporarySelection();
+  }
 
-  const reviewStage = $("payment-methods-review-stage");
-  const finalStage = $("payment-methods-final-confirmation");
+  showSettingsPanel(
+    "payment-methods-summary-panel",
+    true,
+    true,
+    true
+  );
 
-  if (reviewStage) reviewStage.hidden = false;
-  if (finalStage) finalStage.hidden = true;
-
-  showSettingsPanel("payment-methods-summary-panel");
+  returnToPaymentMethodsStage();
   renderPaymentMethodsSummary();
 }
+
+/* =========================================
+   TOMBOL BATAL PEMERIKSAAN
+========================================= */
 
 const paymentReviewEditButton =
   $("payment-methods-review-edit");
@@ -6744,124 +6767,6 @@ if (
 
   paymentReviewEditButton.dataset.flowReady = "true";
 }
-
-/* =========================================
-   LANJUT KE KONFIRMASI AKHIR
-========================================= */
-
-const continuePaymentConfirmationButton =
-  $("continue-payment-method-confirmation");
-
-if (
-  continuePaymentConfirmationButton &&
-  continuePaymentConfirmationButton.dataset.flowReady !== "true"
-) {
-  continuePaymentConfirmationButton.addEventListener("click", () => {
-    if (!ownerPaymentMethodsDraft) {
-      alert("Data perubahan tidak ditemukan.");
-      return;
-    }
-
-    const reviewStage = $("payment-methods-review-stage");
-    const finalStage = $("payment-methods-final-confirmation");
-    const finalSummary = $("payment-methods-final-summary");
-
-    resetPaymentApproval();
-
-    if (reviewStage) reviewStage.hidden = true;
-    if (finalStage) finalStage.hidden = false;
-
-    if (finalSummary) {
-      finalSummary.replaceChildren();
-
-      const title = document.createElement("strong");
-      const detail = document.createElement("p");
-      const note = document.createElement("p");
-
-      const draft = ownerPaymentMethodsDraft;
-
-      title.textContent =
-        draft.method === "bank_transfer"
-          ? "Aktivasi Transfer Bank"
-          : "Aktivasi QRIS Kedai";
-
-      if (draft.method === "bank_transfer") {
-        detail.textContent =
-          draft.bankDetails.bankName + " · " +
-          maskBankAccount(draft.bankDetails.accountNumber) +
-          " · " + draft.bankDetails.accountHolder;
-      } else {
-        detail.textContent =
-          "Gambar QRIS Kedai akan disimpan.";
-      }
-
-      note.className = "muted";
-
-      note.textContent =
-        "Metode hanya akan berstatus Aktif setelah database mengonfirmasi penyimpanan.";
-
-      finalSummary.append(title, detail, note);
-    }
-
-    paymentMessage(
-      "payment-methods-final-message",
-      "Periksa kembali sebelum memberikan persetujuan."
-    );
-  });
-
-  continuePaymentConfirmationButton.dataset.flowReady = "true";
-}
-
-/* =========================================
-   PERSETUJUAN OWNER
-========================================= */
-
-const finalApprovalCheckbox =
-  $("payment-methods-final-approval");
-
-const finalConfirmButton =
-  $("payment-methods-review-confirm");
-
-if (
-  finalApprovalCheckbox &&
-  finalApprovalCheckbox.dataset.flowReady !== "true"
-) {
-  finalApprovalCheckbox.addEventListener("change", () => {
-    if (finalConfirmButton) {
-      finalConfirmButton.disabled =
-        !finalApprovalCheckbox.checked;
-    }
-
-    paymentMessage(
-      "payment-methods-final-message",
-      finalApprovalCheckbox.checked
-        ? "Persetujuan diberikan. Anda dapat melanjutkan."
-        : "Persetujuan Owner belum diberikan."
-    );
-  });
-
-  finalApprovalCheckbox.dataset.flowReady = "true";
-}
-
-/* =========================================
-   BATAL KONFIRMASI AKHIR
-========================================= */
-
-const backPaymentReviewButton =
-  $("back-payment-method-review");
-
-if (
-  backPaymentReviewButton &&
-  backPaymentReviewButton.dataset.flowReady !== "true"
-) {
-  backPaymentReviewButton.addEventListener(
-    "click",
-    cancelPaymentActivation
-  );
-
-  backPaymentReviewButton.dataset.flowReady = "true";
-}
-
 /* =========================================
    SIMPAN DETAIL REKENING
    Pertahankan data QRIS tersimpan

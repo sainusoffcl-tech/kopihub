@@ -5614,17 +5614,25 @@ function getOwnerPaymentMethodValues() {
   };
 }
 
-function resetPaymentApproval() {
-  const approval = $("payment-methods-final-approval");
-  const confirmButton = $("payment-methods-review-confirm");
 
-  if (approval) approval.checked = false;
+function resetPaymentApproval() {
+  const confirmButton =
+    $("payment-methods-review-confirm");
 
   if (confirmButton) {
-    confirmButton.disabled = true;
+    confirmButton.disabled = false;
     confirmButton.dataset.saving = "false";
   }
+
+  const reviewMessage =
+    $("payment-methods-review-message");
+
+  if (reviewMessage) {
+    reviewMessage.textContent =
+      "Pastikan seluruh informasi sudah benar.";
+  }
 }
+
 
 function clearQrisTemporarySelection() {
   if (ownerQrisPreviewUrl) {

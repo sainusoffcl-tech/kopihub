@@ -6598,13 +6598,12 @@ function createPaymentDraft(method) {
     "Periksa metode dan informasi yang akan disimpan."
   );
 
-  const reviewStage = $("payment-methods-review-stage");
-  const finalStage = $("payment-methods-final-confirmation");
-
-  if (reviewStage) reviewStage.hidden = false;
-  if (finalStage) finalStage.hidden = true;
-
+  
   resetPaymentApproval();
+
+  const saveResult = $("payment-methods-save-result");
+  if (saveResult) saveResult.hidden = true;
+
 
   showSettingsPanel("payment-methods-review-panel");
 }
@@ -6666,11 +6665,15 @@ if (
   continueQrisButton.dataset.flowReady = "true";
 }
 
+
 /* =========================================
    BATAL DARI HALAMAN PEMERIKSAAN
 ========================================= */
 
-function cancelPaymentActivation() {
+async function cancelPaymentActivation() {
+  const method = ownerPaymentMethodsDraft?.method;
+  const shop = selectedShop();
+
   const cancelled = nav.cancelLocalNavigation("owner", {
     count: 2,
     expectedGroup: "owner-settings",
@@ -6685,23 +6688,53 @@ function cancelPaymentActivation() {
     return;
   }
 
-  const method = ownerPaymentMethodsDraft?.method;
-
+  // Buang draft yang belum disimpan.
   ownerPaymentMethodsDraft = null;
 
+  // Bersihkan pilihan QRIS sementara.
   if (method === "qris") {
     clearQrisTemporarySelection();
   }
 
+  // Bersihkan tampilan hasil penyimpanan sebelumnya.
+  const saveResult = $("payment-methods-save-result");
+  if (saveResult) saveResult.hidden = true;
+
+  const reviewList = $("payment-methods-review-list");
+  if (reviewList) reviewList.hidden = false;
+
+  const reviewMessage = $("payment-methods-review-message");
+  if (reviewMessage) {
+    reviewMessage.hidden = false;
+    reviewMessage.textContent =
+      "Pastikan seluruh informasi sudah benar.";
+  }
+
+  const reviewButtons =
+    $("payment-methods-review-confirm")?.closest(".button-stack");
+
+  if (reviewButtons) reviewButtons.hidden = false;
+
+  resetPaymentApproval();
+
+  // Kembali ke panel utama Pengaturan Metode Pembayaran.
   showSettingsPanel(
-    "payment-methods-summary-panel",
+    "pengaturan-metode-pembayaran",
     true,
     true,
     true
   );
 
   returnToPaymentMethodsStage();
-  renderPaymentMethodsSummary();
+
+  // Muat ulang data tersimpan, bukan draft yang dibatalkan.
+  if (shop?.id && method === "bank_transfer") {
+    await loadOwnerBankDetails(shop.id);
+  }
+
+  if (shop?.id && method === "qris") {
+    await loadOwnerQrisDetails(shop.id);
+  }
 }
 
 /* =========================================
@@ -6788,29 +6821,23 @@ async function saveOwnerQrisDetails(shopId, path) {
   if (error) throw error;
 }
 
+
 /* =========================================
-   KONFIRMASI DAN AKTIFKAN
+   KONFIRMASI & SIMPAN METODE PEMBAYARAN
+   LANGSUNG DARI TAHAP PERIKSA PERUBAHAN
 ========================================= */
 
 async function confirmOwnerPaymentMethods() {
   const shop = selectedShop();
   const button = $("payment-methods-review-confirm");
 
-  if (!finalApprovalCheckbox?.checked) {
-    paymentMessage(
-      "payment-methods-final-message",
-      "Persetujuan Owner diperlukan."
-    );
-
-    return;
-  }
+  if (button?.dataset.saving === "true") return;
 
   if (!ownerPaymentMethodsDraft || !shop) {
     paymentMessage(
-      "payment-methods-final-message",
-      "Data perubahan tidak ditemukan."
+      "payment-methods-review-message",
+      "Data perubahan tidak ditemukan. Silakan ulangi proses."
     );
-
     return;
   }
 
@@ -6818,14 +6845,11 @@ async function confirmOwnerPaymentMethods() {
 
   if (draft.shopId !== String(shop.id)) {
     paymentMessage(
-      "payment-methods-final-message",
+      "payment-methods-review-message",
       "Kedai berubah. Silakan ulangi proses."
     );
-
     return;
   }
-
-  if (button?.dataset.saving === "true") return;
 
   if (button) {
     button.disabled = true;
@@ -6833,7 +6857,7 @@ async function confirmOwnerPaymentMethods() {
   }
 
   paymentMessage(
-    "payment-methods-final-message",
+    "payment-methods-review-message",
     "Menyimpan perubahan..."
   );
 
@@ -6842,7 +6866,9 @@ async function confirmOwnerPaymentMethods() {
       const bankError =
         validateOwnerBankDetails(draft.bankDetails);
 
-      if (bankError) throw new Error(bankError);
+      if (bankError) {
+        throw new Error(bankError);
+      }
 
       await saveOwnerBankDetails(
         shop.id,
@@ -6887,7 +6913,7 @@ async function confirmOwnerPaymentMethods() {
       );
     }
 
-    // Ambil ulang status terbaru dari database.
+    // Muat ulang status langsung dari database.
     paymentMethodsLoadedShopId = null;
 
     await loadOwnerPaymentMethods();
@@ -6911,17 +6937,46 @@ async function confirmOwnerPaymentMethods() {
       );
     }
 
+    // Penyimpanan dinyatakan berhasil setelah database
+    // mengonfirmasi status metode.
     ownerPaymentMethodsDraft = null;
 
     resetPaymentApproval();
 
-    paymentMessage(
-      "payment-methods-message",
-      "Perubahan berhasil disimpan dan dikonfirmasi database."
-    );
+    const reviewList =
+      $("payment-methods-review-list");
 
-    showSettingsPanel("payment-methods-summary-panel");
-    renderPaymentMethodsSummary();
+    const reviewMessage =
+      $("payment-methods-review-message");
+
+    const reviewButtons =
+      button?.closest(".button-stack");
+
+    const resultPanel =
+      $("payment-methods-save-result");
+
+    if (reviewList) reviewList.hidden = true;
+    if (reviewMessage) reviewMessage.hidden = true;
+    if (reviewButtons) reviewButtons.hidden = true;
+
+    const resultTitle =
+      $("payment-methods-result-title");
+
+    const resultMessage =
+      $("payment-methods-result-message");
+
+    if (resultTitle) {
+      resultTitle.textContent = "Penyimpanan Berhasil";
+    }
+
+    if (resultMessage) {
+      resultMessage.textContent =
+        "Perubahan berhasil disimpan. Status metode pembayaran telah dikonfirmasi oleh database.";
+    }
+
+    if (resultPanel) {
+      resultPanel.hidden = false;
+    }
 
   } catch (error) {
     console.error(
@@ -6930,40 +6985,56 @@ async function confirmOwnerPaymentMethods() {
     );
 
     paymentMessage(
-      "payment-methods-final-message",
+      "payment-methods-review-message",
       "Penyimpanan gagal: " +
       (error.message || "Terjadi kesalahan.") +
-      " Metode tidak boleh dianggap Aktif."
+      " Draft tetap tersedia. Metode tidak dianggap Aktif."
     );
-
-    // Draft tetap dipertahankan agar Owner tidak perlu
-    // mengisi ulang informasi yang sudah dimasukkan.
-    showSettingsPanel("pengaturan-metode-pembayaran");
-
-    if (draft.method === "bank_transfer") {
-      openPaymentMethodStage("bank_transfer");
-    } else {
-      openPaymentMethodStage("qris");
-    }
 
   } finally {
     if (button) {
       button.dataset.saving = "false";
-      button.disabled = !finalApprovalCheckbox?.checked;
+      button.disabled = false;
     }
   }
 }
 
+/* =========================================
+   EVENT TOMBOL KONFIRMASI & SIMPAN
+========================================= */
+
+const paymentReviewConfirmButton =
+  $("payment-methods-review-confirm");
+
 if (
-  finalConfirmButton &&
-  finalConfirmButton.dataset.flowReady !== "true"
+  paymentReviewConfirmButton &&
+  paymentReviewConfirmButton.dataset.flowReady !== "true"
 ) {
-  finalConfirmButton.addEventListener(
+  paymentReviewConfirmButton.addEventListener(
     "click",
     confirmOwnerPaymentMethods
   );
 
-  finalConfirmButton.dataset.flowReady = "true";
+  paymentReviewConfirmButton.dataset.flowReady = "true";
+}
+
+/* =========================================
+   SELESAI HASIL PENYIMPANAN
+========================================= */
+
+const paymentResultBackButton =
+  $("payment-methods-result-back");
+
+if (
+  paymentResultBackButton &&
+  paymentResultBackButton.dataset.flowReady !== "true"
+) {
+  paymentResultBackButton.addEventListener("click", () => {
+    showSettingsPanel("payment-methods-summary-panel");
+    renderPaymentMethodsSummary();
+  });
+
+  paymentResultBackButton.dataset.flowReady = "true";
 }
 
 /* =========================================

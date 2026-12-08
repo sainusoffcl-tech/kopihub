@@ -4446,26 +4446,6 @@ console.log(
     ownerProfileSaveConfirmed = false;
   }
 
- /* =========================================
-   KEMBALI DARI TAHAP KELOLA PEMBAYARAN
-   PENANGANAN LANGSUNG TAHAP QRIS / BANK
-========================================= */
-
-if (
-  currentPage === "lainnya" &&
-  currentSettingsPanel === "pengaturan-metode-pembayaran"
-) {
-  const navState =
-    nav?.getState("owner");
-
-  if (
-    navState?.currentStep === "payment-qris" ||
-    navState?.currentStep === "payment-bank-transfer"
-  ) {
-    returnToPaymentMethodsStage();
-    return;
-  }
-}
   /* =========================================
      RIWAYAT GABUNGAN GLOBAL
   ========================================= */
@@ -4959,30 +4939,31 @@ if (
   }
 }
 
-/* SINKRONISASI RIWAYAT PANEL GLOBAL */
+/* =========================================
+   SINKRONISASI RIWAYAT PANEL PENGATURAN
+   GLOBAL HISTORY SEBAGAI SUMBER UTAMA
+========================================= */
+
 if (
   !skipNavigationSync &&
   panelId !== previousPanel
 ) {
-
   if (nav) {
-
-    if (fromBack) {
-      nav.replacePanel(
-        "owner",
-        "owner-settings",
-        panelId
-      );
-    } else {
+    if (!fromBack) {
       nav.navigatePanel(
         "owner",
         "owner-settings",
         panelId
       );
     }
-
   } else {
-
+    if (!fromBack && previousPanel) {
+      settingsPanelHistory.push(previousPanel);
+    } else if (fromBack) {
+      settingsPanelHistory.pop();
+    }
+  }
+}
     /* FALLBACK RIWAYAT LOKAL */
     if (!fromBack && previousPanel) {
       settingsPanelHistory.push(previousPanel);

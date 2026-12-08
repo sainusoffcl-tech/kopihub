@@ -4184,43 +4184,7 @@ document.addEventListener(
    PERLINDUNGAN PERUBAHAN METODE PEMBAYARAN
 ========================================= */
 
-function confirmLeavePaymentMethodsIfDirty(
-  targetPanel = null
-) {
-  if (!paymentMethodsFormDirty) {
-    return true;
-  }
-
-  const currentPanel = currentSettingsPanel;
-
-  /* IZINKAN PERPINDAHAN INTERNAL */
-  const isInternalTransition =
-    (
-      currentPanel === "pengaturan-metode-pembayaran" &&
-      targetPanel === "payment-methods-review-panel"
-    ) ||
-    (
-      currentPanel === "payment-methods-review-panel" &&
-      targetPanel === "pengaturan-metode-pembayaran"
-    );
-
-  if (isInternalTransition) {
-    return true;
-  }
-
-  const leave = window.confirm(
-    "Perubahan Metode Pembayaran belum disimpan.\n\n" +
-    "Apakah Anda yakin ingin meninggalkan pengaturan ini? " +
-    "Perubahan yang belum disimpan akan dibatalkan."
-  );
-
-  if (!leave) {
-    return false;
-  }
-
-  paymentMethodsFormDirty = false;
-  ownerPaymentMethodsDraft = null;
-
+function confirmLeavePaymentMethodsIfDirty() {
   return true;
 }
 

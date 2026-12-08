@@ -6548,6 +6548,7 @@ async function uploadOwnerQrisImage(
   );
 
   let uploaded = false;
+let databaseSaved = false;
 
   try {
     /* 1. UPLOAD GAMBAR BARU */
@@ -6611,17 +6612,9 @@ async function uploadOwnerQrisImage(
         "Path gambar QRIS baru belum berhasil dikonfirmasi oleh database."
       );
     }
-
-    if (
-      String(selectedShop()?.id || "") !==
-      String(shopId)
-    ) {
-      throw new Error(
-        "Kedai berubah setelah penyimpanan QRIS."
-      );
-    }
-
-    /* 3. PERBARUI DATA TERSIMPAN */
+       databaseSaved = true;
+    
+ /* 3. PERBARUI DATA TERSIMPAN */
     ownerPaymentDetails = data;
     ownerPaymentDetailsLoadedShopId =
       String(shopId);
@@ -6685,7 +6678,7 @@ async function uploadOwnerQrisImage(
      * path baru, hapus file baru agar tidak menjadi
      * file yatim. Gambar lama tetap dipertahankan.
      */
-    if (uploaded) {
+    if (uploaded && !databaseSaved) {
       const { error: cleanupError } =
         await bucket.remove([newPath]);
 

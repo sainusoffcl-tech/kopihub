@@ -1829,60 +1829,29 @@ a,
 
 /* PEMBAYARAN OTOMATIS */
 
-
-.payment-method-sublist {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding: 8px 12px 12px;
-  min-width: 0;
+.payment-provider-card {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--kh-color-surface-muted);
 }
 
-.payment-method-sublist .payment-method-card {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-width: 0;
-  padding: 12px 4px;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  box-sizing: border-box;
-}
-
-.payment-method-sublist .payment-method-card:last-child {
-  border-bottom: 0;
-}
-
-.payment-method-sublist .payment-method-icon {
-  flex: 0 0 44px;
-}
-
-.payment-method-sublist .payment-method-copy {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-}
-
-.payment-method-sublist .payment-method-copy strong,
-.payment-method-sublist .payment-method-copy small {
+.payment-provider-status {
   display: block;
-  width: 100%;
-  overflow-wrap: break-word;
-  word-break: normal;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
-.payment-method-sublist .payment-method-card input[type="checkbox"] {
-  flex: 0 0 20px;
-  width: 20px !important;
-  min-width: 20px;
-  max-width: 20px;
-  height: 20px;
-  margin: 0 !important;
-  padding: 0;
-  box-sizing: border-box;
+.payment-provider-summary {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--kh-color-surface);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 /* TOMBOL DAN PESAN */
@@ -2830,7 +2799,6 @@ a,
 ========================================= -->
 <section class="panel" id="pengaturan-metode-pembayaran" hidden>
 
-  <!-- TAHAP UTAMA -->
   <div id="payment-methods-main-stage">
 
     <h2>Atur Metode Pembayaran</h2>
@@ -2857,8 +2825,7 @@ a,
       </div>
 
       <!-- QRIS KEDAI -->
-      <div class="payment-method-group"
-           id="payment-method-qris-group">
+      <div class="payment-method-group" id="payment-method-qris-group">
         <div class="payment-method-card">
           <span class="payment-method-icon">📱</span>
           <span class="payment-method-copy">
@@ -2869,8 +2836,7 @@ a,
                   id="manage-payment-qris">
             Kelola
           </button>
-          <input type="checkbox"
-                 id="payment-method-qris-static" hidden>
+          <input type="checkbox" id="payment-method-qris-static" hidden>
         </div>
       </div>
 
@@ -2895,14 +2861,12 @@ a,
       <!-- PEMBAYARAN OTOMATIS -->
       <details class="payment-method-group"
                id="payment-method-automatic-group">
-
         <summary class="payment-method-card">
           <span class="payment-method-icon">⚡</span>
           <span class="payment-method-copy">
             <strong>Pembayaran Otomatis</strong>
             <small>Kelola QRIS Otomatis dan Virtual Account.</small>
-            <small id="payment-provider-connection-status"
-                   class="muted">
+            <small id="payment-provider-connection-status" class="muted">
               Memeriksa koneksi provider...
             </small>
           </span>
@@ -2914,8 +2878,7 @@ a,
           <div class="payment-provider-card"
                id="payment-provider-summary">
             <strong>Provider Pembayaran</strong>
-            <p id="payment-provider-detail-status"
-               class="muted">
+            <p id="payment-provider-detail-status" class="muted">
               Belum ada koneksi provider pembayaran.
             </p>
             <button type="button" class="secondary"
@@ -2924,36 +2887,28 @@ a,
             </button>
           </div>
 
-          <!-- QRIS OTOMATIS -->
           <label class="payment-method-card">
             <span class="payment-method-icon">📲</span>
             <span class="payment-method-copy">
               <strong>QRIS Otomatis</strong>
-              <small id="qris-dynamic-provider-status"
-                     class="muted">
+              <small id="qris-dynamic-provider-status" class="muted">
                 Memerlukan provider aktif dan disetujui.
               </small>
             </span>
-            <input type="checkbox"
-                   id="payment-method-qris-dynamic"
-                   aria-label="QRIS Otomatis"
-                   disabled>
+            <input type="checkbox" id="payment-method-qris-dynamic"
+                   aria-label="QRIS Otomatis" disabled>
           </label>
 
-          <!-- VIRTUAL ACCOUNT -->
           <label class="payment-method-card">
             <span class="payment-method-icon">🏧</span>
             <span class="payment-method-copy">
               <strong>Virtual Account</strong>
-              <small id="virtual-account-provider-status"
-                     class="muted">
+              <small id="virtual-account-provider-status" class="muted">
                 Memerlukan provider aktif dan disetujui.
               </small>
             </span>
-            <input type="checkbox"
-                   id="payment-method-virtual-account"
-                   aria-label="Virtual Account"
-                   disabled>
+            <input type="checkbox" id="payment-method-virtual-account"
+                   aria-label="Virtual Account" disabled>
           </label>
 
         </div>
@@ -2966,14 +2921,14 @@ a,
       Perubahan hanya diterapkan setelah dikonfirmasi.
     </p>
 
-    
+    <button type="button" class="secondary"
+            id="back-to-payment-summary">
+      Kembali
+    </button>
   </div>
-  <!-- AKHIR TAHAP UTAMA -->
 
 
-  <!-- =========================================
-       FORMULIR TRANSFER BANK
-  ========================================= -->
+  <!-- FORMULIR TRANSFER BANK -->
   <div id="payment-bank-transfer-stage" hidden>
 
     <h2>Kelola Transfer Bank</h2>
@@ -2986,7 +2941,6 @@ a,
       <label for="bank-transfer-bank-name">
         <strong>Nama Bank</strong>
       </label>
-
       <select id="bank-transfer-bank-name">
         <option value="">Pilih Bank</option>
         <option value="BCA">Bank BCA</option>
@@ -3000,7 +2954,6 @@ a,
       <label for="bank-transfer-account-number">
         <strong>Nomor Rekening</strong>
       </label>
-
       <input type="text"
              id="bank-transfer-account-number"
              inputmode="numeric"
@@ -3010,42 +2963,31 @@ a,
       <label for="bank-transfer-account-holder">
         <strong>Nama Pemilik Rekening</strong>
       </label>
-
       <input type="text"
              id="bank-transfer-account-holder"
              autocomplete="off"
              placeholder="Sesuai nama pada rekening">
 
       <p id="bank-transfer-details-status"
-         class="muted"
-         role="status"
-         aria-live="polite">
+         class="muted" role="status" aria-live="polite">
         Detail rekening belum dilengkapi.
       </p>
-
     </div>
 
     <div class="button-stack">
-
       <button type="button" class="secondary"
               id="cancel-activate-payment-bank-transfer">
-        Batal
+        Kembali
       </button>
-
-      <button type="button" class="primary"
-              id="save-payment-methods">
-        Selanjutnya
-      </button>
-
+<button type="button" class="primary"
+        id="save-payment-methods">
+  Selanjutnya
+</button>
     </div>
-
   </div>
-  <!-- AKHIR FORMULIR TRANSFER BANK -->
 
 
-  <!-- =========================================
-       FORMULIR QRIS KEDAI
-  ========================================= -->
+  <!-- TAHAP QRIS KEDAI: FORM UNGGAH DISIAPKAN -->
   <div id="payment-qris-stage" hidden>
 
     <h2>Kelola QRIS Kedai</h2>
@@ -3054,7 +2996,6 @@ a,
     </p>
 
     <div class="payment-method-upload">
-
       <label for="payment-method-qris-image">
         <strong>Gambar QRIS Kedai</strong>
         <small class="muted">
@@ -3067,9 +3008,7 @@ a,
              accept="image/png,image/jpeg,image/webp">
 
       <p id="qris-static-image-status"
-         class="muted"
-         role="status"
-         aria-live="polite">
+         class="muted" role="status" aria-live="polite">
         Fitur unggah belum dihubungkan ke penyimpanan.
       </p>
 
@@ -3077,34 +3016,24 @@ a,
         <img id="qris-static-image-preview-img"
              alt="Pratinjau QRIS Kedai">
       </div>
-
     </div>
 
     <button type="button" class="secondary"
             id="cancel-activate-payment-qris">
-      Batal
+      Kembali
     </button>
-
   </div>
-  <!-- AKHIR FORMULIR QRIS -->
-
 
   <p id="payment-methods-message"
-     class="muted"
-     role="status"
-     aria-live="polite"></p>
-
+     class="muted" role="status" aria-live="polite"></p>
 </section>
 
 
 <!-- =========================================
      KOPIHUB - PERIKSA PERUBAHAN
 ========================================= -->
-<section class="panel"
-         id="payment-methods-review-panel"
-         hidden>
+<section class="panel" id="payment-methods-review-panel" hidden>
 
-  <!-- TAHAP PERIKSA PERUBAHAN -->
   <div id="payment-methods-review-stage">
 
     <h2>Periksa Perubahan</h2>
@@ -3112,111 +3041,467 @@ a,
       Periksa kembali detail rekening dan metode pembayaran.
     </p>
 
-    <div id="payment-methods-review-list"
-         aria-live="polite">
-      <p class="muted">
-        Ringkasan perubahan akan ditampilkan di sini.
-      </p>
+    <div id="payment-methods-review-list" aria-live="polite">
+      <p class="muted">Ringkasan perubahan akan ditampilkan di sini.</p>
     </div>
 
     <p id="payment-methods-review-message"
-       class="muted"
-       role="status"
-       aria-live="polite">
+       class="muted" role="status" aria-live="polite">
       Periksa seluruh informasi sebelum melanjutkan.
     </p>
 
     <div class="button-stack">
-
       <button type="button" class="secondary"
               id="payment-methods-review-edit">
-        Batal
+        Kembali ke Formulir
       </button>
-
       <button type="button" class="primary"
               id="continue-payment-method-confirmation">
         Selanjutnya
       </button>
-
     </div>
-
   </div>
-  <!-- AKHIR TAHAP PERIKSA PERUBAHAN -->
 
 
-  <!-- =========================================
-       KONFIRMASI AKHIR
-  ========================================= -->
+  <!-- KONFIRMASI AKHIR -->
   <div id="payment-methods-final-confirmation" hidden>
 
     <h2>Konfirmasi dan Aktifkan</h2>
     <p class="muted">
-      Pastikan seluruh informasi sudah benar sebelum
-      menyetujui aktivasi.
+      Pastikan seluruh informasi sudah benar sebelum menyetujui aktivasi.
     </p>
 
     <div id="payment-methods-final-summary"></div>
 
     <label class="payment-confirmation-check">
-
       <input type="checkbox"
              id="payment-methods-final-approval">
-
       <span>
         Saya memastikan informasi yang diberikan benar dan
         menyetujui aktivasi metode pembayaran ini.
       </span>
-
     </label>
 
     <p id="payment-methods-final-message"
-       class="muted"
-       role="status"
-       aria-live="polite"></p>
+       class="muted" role="status" aria-live="polite"></p>
 
     <div class="button-stack">
-
       <button type="button" class="secondary"
               id="back-payment-method-review">
-        Batal
+        Kembali
       </button>
-
       <button type="button" class="primary"
-              id="payment-methods-review-confirm"
-              disabled>
+              id="payment-methods-review-confirm" disabled>
         Konfirmasi dan Aktifkan
       </button>
-
     </div>
-
   </div>
-  <!-- AKHIR KONFIRMASI AKHIR -->
 
 
-  <!-- =========================================
-       HASIL PENYIMPANAN
-  ========================================= -->
+  <!-- HASIL PENYIMPANAN -->
   <div id="payment-methods-save-result" hidden>
-
-    <h2 id="payment-methods-result-title">
-      Hasil Penyimpanan
-    </h2>
-
+    <h2 id="payment-methods-result-title">Hasil Penyimpanan</h2>
     <p id="payment-methods-result-message"
-       class="muted"
-       role="status"
-       aria-live="polite"></p>
+       class="muted" role="status" aria-live="polite"></p>
 
     <button type="button" class="primary"
             id="payment-methods-result-back">
-      Selesai
+      Kembali ke Ringkasan
+    </button>
+  </div>
+
+</section>
+
+
+   
+<!-- PEMERIKSAAN PERUBAHAN METODE PEMBAYARAN -->
+<section
+  class="panel"
+  id="payment-methods-review-panel"
+  hidden
+>
+  <h2>Periksa Perubahan</h2>
+
+  <p class="muted">
+    Periksa kembali metode pembayaran yang akan
+    diberlakukan untuk pelanggan kedai Anda.
+  </p>
+
+  <div
+    id="payment-methods-review-list"
+    aria-live="polite"
+  >
+    <p class="muted">
+      Pilihan metode pembayaran akan ditampilkan di sini.
+    </p>
+  </div>
+
+  <p
+    id="payment-methods-review-message"
+    class="muted"
+    role="status"
+    aria-live="polite"
+  >
+    Periksa seluruh pilihan sebelum menyimpan.
+  </p>
+
+  <div class="button-stack">
+    <button
+      type="button"
+      class="secondary"
+      id="payment-methods-review-edit"
+    >
+      Kembali ke Formulir
     </button>
 
+    <button
+      type="button"
+      class="primary"
+      id="payment-methods-review-confirm"
+    >
+      Konfirmasi dan Simpan
+    </button>
   </div>
-  <!-- AKHIR HASIL PENYIMPANAN -->
+</section>
+
+<!-- METODE PEMBAYARAN KEDAI -->
+<section
+  class="panel"
+  id="pengaturan-metode-pembayaran"
+  hidden
+>
+
+  <h2>Pengaturan Metode Pembayaran</h2>
+
+  <p class="muted">
+    Atur metode pembayaran yang ingin disediakan
+    untuk pelanggan kedai Anda.
+  </p>
+
+  <div class="payment-method-list">
+
+    <!-- 1. TUNAI / CASH -->
+    <label class="payment-method-card">
+      <span class="payment-method-icon">💵</span>
+
+      <span class="payment-method-copy">
+        <strong>Tunai / Cash</strong>
+        <small>
+          Pelanggan membayar secara langsung di kedai.
+        </small>
+      </span>
+
+      <span class="payment-switch">
+        <input
+          type="checkbox"
+          id="payment-method-cash"
+          aria-label="Aktifkan Tunai atau Cash"
+        >
+        <span class="payment-switch-track"></span>
+      </span>
+    </label>
+
+    <!-- 2. QRIS STATIS -->
+    <div
+      class="payment-method-group"
+      id="payment-method-qris-group"
+    >
+
+      <div class="payment-method-card">
+        <span class="payment-method-icon">📱</span>
+
+        <span class="payment-method-copy">
+          <strong>QRIS</strong>
+          <small>
+            Menggunakan gambar QRIS milik kedai.
+            Pembayaran diverifikasi oleh Kasir.
+          </small>
+        </span>
+
+        <span class="payment-switch">
+          <input
+            type="checkbox"
+            id="payment-method-qris-static"
+            aria-label="Aktifkan QRIS Statis"
+          >
+          <span class="payment-switch-track"></span>
+        </span>
+      </div>
+
+      <!-- UPLOAD GAMBAR QRIS -->
+      <div
+        class="payment-method-upload"
+        id="qris-static-upload-section"
+      >
+
+        <label for="payment-method-qris-image">
+          <strong>Gambar QRIS Kedai</strong>
+          <small class="muted">
+            Unggah gambar QRIS resmi milik kedai Anda.
+          </small>
+        </label>
+
+        <input
+          type="file"
+          id="payment-method-qris-image"
+          accept="image/png,image/jpeg,image/webp"
+        >
+
+        <small
+          id="qris-static-image-status"
+          class="muted"
+          role="status"
+          aria-live="polite"
+        >
+          Belum ada gambar QRIS yang dipilih.
+        </small>
+
+        <div
+          id="qris-static-image-preview"
+          hidden
+        >
+          <img
+            id="qris-static-image-preview-img"
+            alt="Pratinjau QRIS Kedai"
+          >
+        </div>
+
+      </div>
+
+    </div>
+
+<!-- 3. TRANSFER BANK -->
+<div class="payment-method-group" id="payment-method-bank-transfer-group">
+
+  <label class="payment-method-card">
+    <span class="payment-method-icon">🏦</span>
+
+    <span class="payment-method-copy">
+      <strong>Transfer Bank</strong>
+      <small>
+        Pelanggan membayar ke rekening kedai.
+        Pembayaran diverifikasi oleh Kasir.
+      </small>
+    </span>
+
+    <span class="payment-switch">
+      <input
+        type="checkbox"
+        id="payment-method-bank-transfer"
+        aria-label="Aktifkan Transfer Bank"
+      >
+      <span class="payment-switch-track"></span>
+    </span>
+  </label>
+
+  <!-- FORMULIR DETAIL REKENING -->
+  <div
+    class="payment-method-upload"
+    id="bank-transfer-details-section"
+    hidden
+  >
+    <h3>Detail Rekening Kedai</h3>
+
+    <p class="muted">
+      Lengkapi rekening bank agar pelanggan dapat
+      melakukan pembayaran melalui Transfer Bank.
+    </p>
+
+    <label for="bank-transfer-bank-name">
+      <strong>Nama Bank</strong>
+    </label>
+
+    <select id="bank-transfer-bank-name">
+      <option value="">Pilih Bank</option>
+      <option value="BCA">Bank BCA</option>
+      <option value="BRI">Bank BRI</option>
+      <option value="BNI">Bank BNI</option>
+      <option value="Mandiri">Bank Mandiri</option>
+      <option value="BSI">Bank Syariah Indonesia</option>
+      <option value="Lainnya">Bank Lainnya</option>
+    </select>
+
+    <label for="bank-transfer-account-number">
+      <strong>Nomor Rekening</strong>
+    </label>
+
+    <input
+      type="text"
+      id="bank-transfer-account-number"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="Masukkan nomor rekening"
+    >
+
+    <label for="bank-transfer-account-holder">
+      <strong>Nama Pemilik Rekening</strong>
+    </label>
+
+    <input
+      type="text"
+      id="bank-transfer-account-holder"
+      autocomplete="off"
+      placeholder="Sesuai nama pada rekening"
+    >
+
+    <p
+      id="bank-transfer-details-status"
+      class="muted"
+      role="status"
+      aria-live="polite"
+    >
+      Detail rekening belum dilengkapi.
+    </p>
+  </div>
+
+</div>
+    
+
+    <!-- 4. PEMBAYARAN OTOMATIS -->
+    <details
+      class="payment-method-group"
+      id="payment-method-automatic-group"
+    >
+
+      <summary class="payment-method-card">
+
+        <span class="payment-method-icon">⚡</span>
+
+        <span class="payment-method-copy">
+          <strong>Pembayaran Otomatis</strong>
+          <small>
+            Hubungkan provider untuk menggunakan
+            QRIS Otomatis dan Virtual Account.
+          </small>
+          <small
+            id="payment-provider-connection-status"
+            class="muted"
+          >
+            Provider belum terhubung.
+          </small>
+        </span>
+
+        <span class="payment-method-group-arrow">⌄</span>
+
+      </summary>
+
+      <div class="payment-method-sublist">
+
+        <!-- STATUS PROVIDER -->
+        <div
+          class="payment-provider-card"
+          id="payment-provider-summary"
+        >
+
+          <strong>Provider Pembayaran</strong>
+
+          <p
+            class="muted"
+            id="payment-provider-detail-status"
+          >
+            Belum ada koneksi provider pembayaran.
+          </p>
+
+          <button
+            type="button"
+            class="secondary"
+            id="open-payment-provider-connection"
+          >
+            Hubungkan Provider
+          </button>
+
+        </div>
+
+        <!-- QRIS OTOMATIS -->
+        <label class="payment-method-card">
+          <span class="payment-method-icon">📲</span>
+
+          <span class="payment-method-copy">
+            <strong>QRIS Otomatis</strong>
+            <small>
+              QR unik dibuat otomatis untuk setiap pesanan.
+              Pembayaran diverifikasi oleh provider.
+            </small>
+
+            <small
+              id="qris-dynamic-provider-status"
+              class="muted"
+            >
+              Memerlukan provider aktif dan disetujui.
+            </small>
+          </span>
+
+          <span class="payment-switch">
+            <input
+              type="checkbox"
+              id="payment-method-qris-dynamic"
+              aria-label="Aktifkan QRIS Otomatis"
+              disabled
+            >
+            <span class="payment-switch-track"></span>
+          </span>
+        </label>
+
+        <!-- VIRTUAL ACCOUNT -->
+        <label class="payment-method-card">
+          <span class="payment-method-icon">🏧</span>
+
+          <span class="payment-method-copy">
+            <strong>Virtual Account (VA)</strong>
+            <small>
+              Nomor VA unik dibuat untuk setiap pesanan.
+              Pembayaran diverifikasi otomatis oleh provider.
+            </small>
+
+            <small
+              id="virtual-account-provider-status"
+              class="muted"
+            >
+              Memerlukan provider aktif dan disetujui.
+            </small>
+          </span>
+
+          <span class="payment-switch">
+            <input
+              type="checkbox"
+              id="payment-method-virtual-account"
+              aria-label="Aktifkan Virtual Account"
+              disabled
+            >
+            <span class="payment-switch-track"></span>
+          </span>
+        </label>
+
+      </div>
+    </details>
+
+  </div>
+
+  <!-- INFORMASI PENGATURAN -->
+  <p class="muted">
+    Minimal satu metode pembayaran harus tetap aktif.
+    Perubahan diterapkan setelah diperiksa dan dikonfirmasi.
+  </p>
+
+  <!-- TOMBOL PEMERIKSAAN -->
+  <button
+    type="button"
+    class="primary"
+    id="save-payment-methods"
+  >
+    Periksa Perubahan
+  </button>
+
+  <!-- PESAN VALIDASI -->
+  <p
+    id="payment-methods-message"
+    class="muted"
+    role="status"
+    aria-live="polite"
+  ></p>
 
 </section>
-</section>
+
   <!-- PBJT -->
   <section class="panel" id="pengaturan-pbjt" hidden>
 
@@ -4514,13 +4799,12 @@ function goBackPage() {
           break;
 
         case "owner-settings":
-  showSettingsPanel(
-    result.panel,
-    true,
-    true,
-    true
-  );
-  break;
+          showSettingsPanel(
+            result.panel,
+            true,
+            true
+          );
+          break;
       }
     }
 
@@ -4887,8 +5171,7 @@ $("open-report-download")?.addEventListener("click", () => {
 function showSettingsPanel(
   panelId,
   fromBack = false,
-  skipScroll = false,
-  skipNavigationSync = false
+  skipScroll = false
 ) {
 
   /* DAFTAR PANEL PENGATURAN */
@@ -4933,12 +5216,8 @@ if (
     return;
   }
 }
-
 /* SINKRONISASI RIWAYAT PANEL GLOBAL */
-if (
-  !skipNavigationSync &&
-  panelId !== previousPanel
-) {
+if (panelId !== previousPanel) {
 
   if (nav) {
 
@@ -4967,6 +5246,7 @@ if (
 
   }
 }
+
   /* SIMPAN PANEL AKTIF */
   currentSettingsPanel = panelId;
 
@@ -5497,19 +5777,12 @@ function selectedShop() {
 
 /* =========================================
    KOPIHUB - PENGATURAN METODE PEMBAYARAN
-   V4 - ALUR AKTIVASI BERTAHAP
+   V3 - ALUR AKTIVASI BERTAHAP
    Transfer Bank + QRIS Kedai
-
-   STANDAR NAVIGASI:
-   - Kembali header: navigasi riwayat halaman.
-   - Batal bawah: membatalkan proses lokal.
-   - Selanjutnya: melanjutkan tahap.
-   - Data tersimpan tidak dihapus oleh Batal.
 ========================================= */
 
 let paymentMethodsLoadedShopId = null;
 let ownerPaymentMethodsDraft = null;
-
 let paymentMethodProviderAvailability = {
   qris_dynamic: false,
   virtual_account: false
@@ -5581,7 +5854,9 @@ function validateOwnerBankDetails(details) {
 function maskBankAccount(value) {
   const number = String(value || "");
 
-  if (number.length <= 4) return number;
+  if (number.length <= 4) {
+    return number;
+  }
 
   return "••••••" + number.slice(-4);
 }
@@ -5596,30 +5871,6 @@ function getOwnerPaymentMethodValues() {
     bankTransfer: Boolean(controls.bankTransfer?.checked),
     virtualAccount: Boolean(controls.virtualAccount?.checked)
   };
-}
-
-function resetPaymentApproval() {
-  const approval = $("payment-methods-final-approval");
-  const confirmButton = $("payment-methods-review-confirm");
-
-  if (approval) approval.checked = false;
-
-  if (confirmButton) {
-    confirmButton.disabled = true;
-    confirmButton.dataset.saving = "false";
-  }
-}
-
-function clearQrisTemporarySelection() {
-  if (ownerQrisPreviewUrl) {
-    URL.revokeObjectURL(ownerQrisPreviewUrl);
-    ownerQrisPreviewUrl = "";
-  }
-
-  ownerQrisSelectedFile = null;
-
-  const input = $("payment-method-qris-image");
-  if (input) input.value = "";
 }
 
 /* =========================================
@@ -5667,22 +5918,16 @@ function renderPaymentMethodsSummary() {
 
   if (!shop) {
     if (container) container.replaceChildren();
-
-    if (message) {
-      message.textContent = "Pilih kedai terlebih dahulu.";
-    }
-
+    if (message) message.textContent = "Pilih kedai terlebih dahulu.";
     return;
   }
 
   if (paymentMethodsLoadedShopId !== String(shop.id)) {
     if (container) container.replaceChildren();
-
     if (message) {
       message.textContent =
         "Pengaturan metode pembayaran belum berhasil dimuat.";
     }
-
     return;
   }
 
@@ -5710,32 +5955,26 @@ async function loadOwnerBankDetails(shopId) {
 
   if (error) throw error;
 
-  if (String(selectedShop()?.id) !== String(shopId)) {
-    throw new Error("Kedai berubah. Silakan ulangi.");
-  }
-
   const bankName = $("bank-transfer-bank-name");
   const accountNumber = $("bank-transfer-account-number");
   const accountHolder = $("bank-transfer-account-holder");
 
   if (bankName) bankName.value = data?.bank_name || "";
-
   if (accountNumber) {
     accountNumber.value = data?.account_number || "";
   }
-
   if (accountHolder) {
     accountHolder.value = data?.account_holder || "";
   }
 
   ownerBankDetailsLoadedShopId = String(shopId);
 
-  const validationError =
+  const errorMessage =
     validateOwnerBankDetails(getOwnerBankDetails());
 
   paymentMessage(
     "bank-transfer-details-status",
-    validationError || "Detail rekening berhasil dimuat."
+    errorMessage || "Detail rekening berhasil dimuat."
   );
 }
 
@@ -5752,10 +5991,6 @@ async function loadOwnerQrisDetails(shopId) {
 
   if (error) throw error;
 
-  if (String(selectedShop()?.id) !== String(shopId)) {
-    throw new Error("Kedai berubah. Silakan ulangi.");
-  }
-
   ownerQrisImagePath = data?.qris_image_path || "";
   ownerQrisPathLoadedShopId = String(shopId);
 
@@ -5763,7 +5998,17 @@ async function loadOwnerQrisDetails(shopId) {
   const preview = $("qris-static-image-preview");
   const previewImage = $("qris-static-image-preview-img");
 
-  clearQrisTemporarySelection();
+  if (ownerQrisPreviewUrl) {
+    URL.revokeObjectURL(ownerQrisPreviewUrl);
+    ownerQrisPreviewUrl = "";
+  }
+
+  if (ownerQrisSelectedFile) {
+    ownerQrisSelectedFile = null;
+  }
+
+  const fileInput = $("payment-method-qris-image");
+  if (fileInput) fileInput.value = "";
 
   if (ownerQrisImagePath) {
     const { data: signedData, error: signedError } =
@@ -5772,10 +6017,6 @@ async function loadOwnerQrisDetails(shopId) {
         .createSignedUrl(ownerQrisImagePath, 3600);
 
     if (signedError) throw signedError;
-
-    if (String(selectedShop()?.id) !== String(shopId)) {
-      throw new Error("Kedai berubah. Silakan ulangi.");
-    }
 
     if (previewImage) {
       previewImage.src = signedData.signedUrl;
@@ -5788,10 +6029,7 @@ async function loadOwnerQrisDetails(shopId) {
     }
   } else {
     if (preview) preview.hidden = true;
-
-    if (previewImage) {
-      previewImage.removeAttribute("src");
-    }
+    if (previewImage) previewImage.removeAttribute("src");
 
     if (status) {
       status.textContent = "Belum ada gambar QRIS Kedai.";
@@ -5802,9 +6040,10 @@ async function loadOwnerQrisDetails(shopId) {
 function setupQrisImageListener() {
   const input = $("payment-method-qris-image");
 
-  if (!input || input.dataset.qrisListener === "ready") {
-    return;
-  }
+  if (
+    !input ||
+    input.dataset.qrisListener === "ready"
+  ) return;
 
   input.addEventListener("change", () => {
     const file = input.files?.[0];
@@ -5821,41 +6060,34 @@ function setupQrisImageListener() {
 
     if (!allowedTypes.includes(file.type)) {
       input.value = "";
-
       paymentMessage(
         "qris-static-image-status",
         "Format gambar harus PNG, JPG, atau WebP."
       );
-
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       input.value = "";
-
       paymentMessage(
         "qris-static-image-status",
         "Ukuran gambar maksimal 5 MB."
       );
-
       return;
     }
 
+    ownerQrisSelectedFile = file;
+
     if (ownerQrisPreviewUrl) {
       URL.revokeObjectURL(ownerQrisPreviewUrl);
-      ownerQrisPreviewUrl = "";
     }
 
-    ownerQrisSelectedFile = file;
     ownerQrisPreviewUrl = URL.createObjectURL(file);
 
     const preview = $("qris-static-image-preview");
     const previewImage = $("qris-static-image-preview-img");
 
-    if (previewImage) {
-      previewImage.src = ownerQrisPreviewUrl;
-    }
-
+    if (previewImage) previewImage.src = ownerQrisPreviewUrl;
     if (preview) preview.hidden = false;
 
     paymentMessage(
@@ -5930,7 +6162,6 @@ async function loadOwnerProviderMethodAvailability(shopId) {
     if (routeError) throw routeError;
 
     const routeRows = routes || [];
-
     if (!routeRows.length) return unavailable;
 
     const connectionIds = [
@@ -6063,7 +6294,6 @@ async function loadOwnerPaymentMethods() {
       "payment-methods-message",
       "Pilih kedai terlebih dahulu."
     );
-
     return;
   }
 
@@ -6113,9 +6343,7 @@ async function loadOwnerPaymentMethods() {
       );
     }
 
-    if (String(selectedShop()?.id) !== String(shop.id)) {
-      return;
-    }
+    if (String(selectedShop()?.id) !== String(shop.id)) return;
 
     controls.cash.checked = methods.cash;
     controls.qrisStatic.checked = methods.qris;
@@ -6129,9 +6357,7 @@ async function loadOwnerPaymentMethods() {
     paymentMethodProviderAvailability =
       await loadOwnerProviderMethodAvailability(shop.id);
 
-    if (String(selectedShop()?.id) !== String(shop.id)) {
-      return;
-    }
+    if (String(selectedShop()?.id) !== String(shop.id)) return;
 
     paymentMethodsLoadedShopId = String(shop.id);
 
@@ -6171,11 +6397,17 @@ function validatePaymentMethods(event) {
   const controls = getPaymentMethodControls();
   const input = event.target;
 
-  if (input === controls.qrisDynamic && input.checked) {
+  if (
+    input === controls.qrisDynamic &&
+    input.checked
+  ) {
     controls.qrisStatic.checked = false;
   }
 
-  if (input === controls.qrisStatic && input.checked) {
+  if (
+    input === controls.qrisStatic &&
+    input.checked
+  ) {
     controls.qrisDynamic.checked = false;
   }
 
@@ -6185,12 +6417,10 @@ function validatePaymentMethods(event) {
     !paymentMethodProviderAvailability.qris_dynamic
   ) {
     input.checked = false;
-
     paymentMessage(
       "payment-methods-message",
       "QRIS Otomatis memerlukan provider aktif."
     );
-
     return;
   }
 
@@ -6200,12 +6430,10 @@ function validatePaymentMethods(event) {
     !paymentMethodProviderAvailability.virtual_account
   ) {
     input.checked = false;
-
     paymentMessage(
       "payment-methods-message",
       "Virtual Account memerlukan provider aktif."
     );
-
     return;
   }
 
@@ -6215,7 +6443,6 @@ function validatePaymentMethods(event) {
 
   if (activeCount === 0) {
     input.checked = true;
-
     paymentMessage(
       "payment-methods-message",
       "Minimal satu metode pembayaran harus tetap aktif."
@@ -6264,61 +6491,6 @@ function returnToPaymentMethodsStage() {
 }
 
 /* =========================================
-   BATAL FORMULIR METODE
-   Pulihkan data dari database
-========================================= */
-
-async function cancelPaymentMethodForm(method) {
-  const shop = selectedShop();
-
-  clearQrisTemporarySelection();
-
-  try {
-    if (shop?.id) {
-      if (method === "bank_transfer") {
-        await loadOwnerBankDetails(shop.id);
-      }
-
-      if (method === "qris") {
-        await loadOwnerQrisDetails(shop.id);
-      }
-    }
-  } catch (error) {
-    console.error("Gagal memulihkan formulir:", error);
-  }
-
-  returnToPaymentMethodsStage();
-}
-
-const cancelBankButton =
-  $("cancel-activate-payment-bank-transfer");
-
-if (
-  cancelBankButton &&
-  cancelBankButton.dataset.flowReady !== "true"
-) {
-  cancelBankButton.addEventListener("click", () => {
-    cancelPaymentMethodForm("bank_transfer");
-  });
-
-  cancelBankButton.dataset.flowReady = "true";
-}
-
-const cancelQrisButton =
-  $("cancel-activate-payment-qris");
-
-if (
-  cancelQrisButton &&
-  cancelQrisButton.dataset.flowReady !== "true"
-) {
-  cancelQrisButton.addEventListener("click", () => {
-    cancelPaymentMethodForm("qris");
-  });
-
-  cancelQrisButton.dataset.flowReady = "true";
-}
-
-/* =========================================
    BUKA KELOLA TRANSFER BANK
 ========================================= */
 
@@ -6351,6 +6523,10 @@ if (
 
     try {
       await loadOwnerBankDetails(shop.id);
+
+      if (String(selectedShop()?.id) !== String(shop.id)) {
+        throw new Error("Kedai berubah. Silakan ulangi.");
+      }
     } catch (error) {
       paymentMessage(
         "bank-transfer-details-status",
@@ -6389,7 +6565,6 @@ if (
       alert(
         "Nonaktifkan QRIS Otomatis terlebih dahulu sebelum mengaktifkan QRIS Kedai."
       );
-
       return;
     }
 
@@ -6414,6 +6589,38 @@ if (
 }
 
 /* =========================================
+   BATAL FORMULIR METODE
+========================================= */
+
+const cancelBankButton =
+  $("cancel-activate-payment-bank-transfer");
+
+if (
+  cancelBankButton &&
+  cancelBankButton.dataset.flowReady !== "true"
+) {
+  cancelBankButton.addEventListener(
+    "click",
+    returnToPaymentMethodsStage
+  );
+  cancelBankButton.dataset.flowReady = "true";
+}
+
+const cancelQrisButton =
+  $("cancel-activate-payment-qris");
+
+if (
+  cancelQrisButton &&
+  cancelQrisButton.dataset.flowReady !== "true"
+) {
+  cancelQrisButton.addEventListener(
+    "click",
+    returnToPaymentMethodsStage
+  );
+  cancelQrisButton.dataset.flowReady = "true";
+}
+
+/* =========================================
    BUAT DRAFT DAN PERIKSA PERUBAHAN
 ========================================= */
 
@@ -6428,16 +6635,14 @@ function createPaymentDraft(method) {
     throw new Error("Status metode pembayaran belum dimuat.");
   }
 
+  const controls = getPaymentMethodControls();
   const values = getOwnerPaymentMethodValues();
 
   if (method === "bank_transfer") {
     const bankDetails = getOwnerBankDetails();
-    const validationError =
-      validateOwnerBankDetails(bankDetails);
+    const error = validateOwnerBankDetails(bankDetails);
 
-    if (validationError) {
-      throw new Error(validationError);
-    }
+    if (error) throw new Error(error);
 
     if (ownerBankDetailsLoadedShopId !== String(shop.id)) {
       throw new Error("Detail rekening belum berhasil dimuat.");
@@ -6452,7 +6657,9 @@ function createPaymentDraft(method) {
       bankDetails: { ...bankDetails },
       qrisFile: null
     };
-  } else if (method === "qris") {
+  }
+
+  if (method === "qris") {
     if (values.qrisDynamic) {
       throw new Error(
         "QRIS Kedai tidak dapat aktif bersamaan dengan QRIS Otomatis."
@@ -6476,14 +6683,11 @@ function createPaymentDraft(method) {
       bankDetails: getOwnerBankDetails(),
       qrisFile: ownerQrisSelectedFile
     };
-  } else {
-    throw new Error("Jenis metode pembayaran tidak dikenal.");
   }
 
   if (
     !Object.values(ownerPaymentMethodsDraft.values).some(Boolean)
   ) {
-    ownerPaymentMethodsDraft = null;
     throw new Error("Minimal satu metode harus aktif.");
   }
 
@@ -6491,43 +6695,36 @@ function createPaymentDraft(method) {
     ownerPaymentMethodsDraft.values.qris &&
     ownerPaymentMethodsDraft.values.qrisDynamic
   ) {
-    ownerPaymentMethodsDraft = null;
-
     throw new Error(
       "QRIS Kedai dan QRIS Otomatis tidak boleh aktif bersama."
     );
   }
 
+  renderPaymentMethodList(
+    $("payment-methods-review-list"),
+    ownerPaymentMethodsDraft.values
+  );
+
   const reviewList = $("payment-methods-review-list");
 
   if (reviewList) {
-    reviewList.replaceChildren();
-
-    renderPaymentMethodList(
-      reviewList,
-      ownerPaymentMethodsDraft.values
-    );
-
     const item = document.createElement("div");
     item.className = "menu-item";
 
     const title = document.createElement("strong");
     const detail = document.createElement("p");
-
     detail.className = "muted";
 
     if (method === "bank_transfer") {
       const bank = ownerPaymentMethodsDraft.bankDetails;
 
       title.textContent = "Detail Transfer Bank";
-
       detail.textContent =
         bank.bankName + " · " +
         maskBankAccount(bank.accountNumber) + " · " +
         bank.accountHolder;
     } else {
       title.textContent = "QRIS Kedai";
-
       detail.textContent =
         ownerQrisSelectedFile
           ? "Gambar QRIS baru akan disimpan setelah konfirmasi."
@@ -6548,8 +6745,6 @@ function createPaymentDraft(method) {
 
   if (reviewStage) reviewStage.hidden = false;
   if (finalStage) finalStage.hidden = true;
-
-  resetPaymentApproval();
 
   showSettingsPanel("payment-methods-review-panel");
 }
@@ -6576,12 +6771,8 @@ function continueQrisActivation() {
   }
 }
 
-/* =========================================
-   TOMBOL SELANJUTNYA
-========================================= */
-
-// ID Transfer Bank sesuai HTML terakhir.
-const continueBankButton = $("save-payment-methods");
+const continueBankButton =
+  $("continue-activate-payment-bank-transfer");
 
 if (
   continueBankButton &&
@@ -6591,11 +6782,9 @@ if (
     "click",
     continueBankTransfer
   );
-
   continueBankButton.dataset.flowReady = "true";
 }
 
-// QRIS memerlukan tombol dengan ID ini di HTML.
 const continueQrisButton =
   $("continue-activate-payment-qris");
 
@@ -6607,28 +6796,12 @@ if (
     "click",
     continueQrisActivation
   );
-
   continueQrisButton.dataset.flowReady = "true";
 }
 
 /* =========================================
-   BATAL DARI HALAMAN PEMERIKSAAN
+   EDIT DARI HALAMAN PEMERIKSAAN
 ========================================= */
-
-function cancelPaymentActivation() {
-  ownerPaymentMethodsDraft = null;
-
-  resetPaymentApproval();
-
-  const reviewStage = $("payment-methods-review-stage");
-  const finalStage = $("payment-methods-final-confirmation");
-
-  if (reviewStage) reviewStage.hidden = false;
-  if (finalStage) finalStage.hidden = true;
-
-  showSettingsPanel("payment-methods-summary-panel");
-  renderPaymentMethodsSummary();
-}
 
 const paymentReviewEditButton =
   $("payment-methods-review-edit");
@@ -6637,10 +6810,15 @@ if (
   paymentReviewEditButton &&
   paymentReviewEditButton.dataset.flowReady !== "true"
 ) {
-  paymentReviewEditButton.addEventListener(
-    "click",
-    cancelPaymentActivation
-  );
+  paymentReviewEditButton.addEventListener("click", () => {
+    if (!ownerPaymentMethodsDraft) return;
+
+    showSettingsPanel("pengaturan-metode-pembayaran");
+
+    openPaymentMethodStage(
+      ownerPaymentMethodsDraft.method
+    );
+  });
 
   paymentReviewEditButton.dataset.flowReady = "true";
 }
@@ -6665,11 +6843,14 @@ if (
     const reviewStage = $("payment-methods-review-stage");
     const finalStage = $("payment-methods-final-confirmation");
     const finalSummary = $("payment-methods-final-summary");
-
-    resetPaymentApproval();
+    const approval = $("payment-methods-final-approval");
+    const confirmButton = $("payment-methods-review-confirm");
 
     if (reviewStage) reviewStage.hidden = true;
     if (finalStage) finalStage.hidden = false;
+
+    if (approval) approval.checked = false;
+    if (confirmButton) confirmButton.disabled = true;
 
     if (finalSummary) {
       finalSummary.replaceChildren();
@@ -6696,7 +6877,6 @@ if (
       }
 
       note.className = "muted";
-
       note.textContent =
         "Metode hanya akan berstatus Aktif setelah database mengonfirmasi penyimpanan.";
 
@@ -6743,10 +6923,6 @@ if (
   finalApprovalCheckbox.dataset.flowReady = "true";
 }
 
-/* =========================================
-   BATAL KONFIRMASI AKHIR
-========================================= */
-
 const backPaymentReviewButton =
   $("back-payment-method-review");
 
@@ -6754,30 +6930,30 @@ if (
   backPaymentReviewButton &&
   backPaymentReviewButton.dataset.flowReady !== "true"
 ) {
-  backPaymentReviewButton.addEventListener(
-    "click",
-    cancelPaymentActivation
-  );
+  backPaymentReviewButton.addEventListener("click", () => {
+    const finalStage = $("payment-methods-final-confirmation");
+    const reviewStage = $("payment-methods-review-stage");
+
+    if (finalStage) finalStage.hidden = true;
+    if (reviewStage) reviewStage.hidden = false;
+
+    if (finalApprovalCheckbox) {
+      finalApprovalCheckbox.checked = false;
+    }
+
+    if (finalConfirmButton) {
+      finalConfirmButton.disabled = true;
+    }
+  });
 
   backPaymentReviewButton.dataset.flowReady = "true";
 }
 
 /* =========================================
    SIMPAN DETAIL REKENING
-   Pertahankan data QRIS tersimpan
 ========================================= */
 
 async function saveOwnerBankDetails(shopId, details) {
-  const { data: current, error: readError } = await client
-    .from("kh_shop_payment_details")
-    .select(
-      "bank_name,account_number,account_holder,qris_image_path"
-    )
-    .eq("shop_id", shopId)
-    .maybeSingle();
-
-  if (readError) throw readError;
-
   const { error } = await client
     .from("kh_shop_payment_details")
     .upsert(
@@ -6786,7 +6962,7 @@ async function saveOwnerBankDetails(shopId, details) {
         bank_name: details.bankName,
         account_number: details.accountNumber,
         account_holder: details.accountHolder,
-        qris_image_path: current?.qris_image_path || null,
+        qris_image_path: ownerQrisImagePath || null,
         updated_at: new Date().toISOString()
       },
       { onConflict: "shop_id" }
@@ -6797,28 +6973,19 @@ async function saveOwnerBankDetails(shopId, details) {
 
 /* =========================================
    SIMPAN DETAIL QRIS
-   Pertahankan data rekening tersimpan
 ========================================= */
 
 async function saveOwnerQrisDetails(shopId, path) {
-  const { data: current, error: readError } = await client
-    .from("kh_shop_payment_details")
-    .select(
-      "bank_name,account_number,account_holder"
-    )
-    .eq("shop_id", shopId)
-    .maybeSingle();
-
-  if (readError) throw readError;
+  const currentBank = getOwnerBankDetails();
 
   const { error } = await client
     .from("kh_shop_payment_details")
     .upsert(
       {
         shop_id: shopId,
-        bank_name: current?.bank_name || null,
-        account_number: current?.account_number || null,
-        account_holder: current?.account_holder || null,
+        bank_name: currentBank.bankName || null,
+        account_number: currentBank.accountNumber || null,
+        account_holder: currentBank.accountHolder || null,
         qris_image_path: path,
         updated_at: new Date().toISOString()
       },
@@ -6834,6 +7001,7 @@ async function saveOwnerQrisDetails(shopId, path) {
 
 async function confirmOwnerPaymentMethods() {
   const shop = selectedShop();
+  const message = $("payment-methods-final-message");
   const button = $("payment-methods-review-confirm");
 
   if (!finalApprovalCheckbox?.checked) {
@@ -6841,7 +7009,6 @@ async function confirmOwnerPaymentMethods() {
       "payment-methods-final-message",
       "Persetujuan Owner diperlukan."
     );
-
     return;
   }
 
@@ -6850,7 +7017,6 @@ async function confirmOwnerPaymentMethods() {
       "payment-methods-final-message",
       "Data perubahan tidak ditemukan."
     );
-
     return;
   }
 
@@ -6861,7 +7027,6 @@ async function confirmOwnerPaymentMethods() {
       "payment-methods-final-message",
       "Kedai berubah. Silakan ulangi proses."
     );
-
     return;
   }
 
@@ -6900,10 +7065,6 @@ async function confirmOwnerPaymentMethods() {
       ownerQrisPathLoadedShopId = String(shop.id);
     }
 
-    if (String(selectedShop()?.id) !== String(shop.id)) {
-      throw new Error("Kedai berubah. Proses dibatalkan.");
-    }
-
     const values = draft.values;
 
     const { data, error } = await client.rpc(
@@ -6927,7 +7088,7 @@ async function confirmOwnerPaymentMethods() {
       );
     }
 
-    // Ambil ulang status terbaru dari database.
+    // Muat ulang status dari database.
     paymentMethodsLoadedShopId = null;
 
     await loadOwnerPaymentMethods();
@@ -6953,8 +7114,6 @@ async function confirmOwnerPaymentMethods() {
 
     ownerPaymentMethodsDraft = null;
 
-    resetPaymentApproval();
-
     paymentMessage(
       "payment-methods-message",
       "Perubahan berhasil disimpan dan dikonfirmasi database."
@@ -6976,8 +7135,7 @@ async function confirmOwnerPaymentMethods() {
       " Metode tidak boleh dianggap Aktif."
     );
 
-    // Draft tetap dipertahankan agar Owner tidak perlu
-    // mengisi ulang informasi yang sudah dimasukkan.
+    // Kembali ke formulir terkait tanpa menghapus draft.
     showSettingsPanel("pengaturan-metode-pembayaran");
 
     if (draft.method === "bank_transfer") {
@@ -7002,12 +7160,11 @@ if (
     "click",
     confirmOwnerPaymentMethods
   );
-
   finalConfirmButton.dataset.flowReady = "true";
 }
 
 /* =========================================
-   BATAL DARI DAFTAR METODE PEMBAYARAN
+   NAVIGASI KEMBALI
 ========================================= */
 
 const backToPaymentSummaryButton =
@@ -7018,23 +7175,12 @@ if (
   backToPaymentSummaryButton.dataset.flowReady !== "true"
 ) {
   backToPaymentSummaryButton.addEventListener("click", () => {
-    ownerPaymentMethodsDraft = null;
-
-    resetPaymentApproval();
-    clearQrisTemporarySelection();
-
-    returnToPaymentMethodsStage();
-
     showSettingsPanel("payment-methods-summary-panel");
     renderPaymentMethodsSummary();
   });
 
   backToPaymentSummaryButton.dataset.flowReady = "true";
 }
-
-/* =========================================
-   BUKA FORM METODE PEMBAYARAN
-========================================= */
 
 const openPaymentMethodsFormButton =
   $("open-payment-methods-form");
@@ -7056,9 +7202,6 @@ if (
       return;
     }
 
-    ownerPaymentMethodsDraft = null;
-
-    resetPaymentApproval();
     returnToPaymentMethodsStage();
 
     showSettingsPanel("pengaturan-metode-pembayaran");

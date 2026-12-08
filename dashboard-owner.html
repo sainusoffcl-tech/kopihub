@@ -6494,7 +6494,6 @@ if (
 /* =========================================
    TAHAP 3A — SIMPAN DETAIL TRANSFER BANK
 ========================================= */
-
 async function saveOwnerBankTransferDetails(
   shopId,
   paymentDetails,
@@ -6512,27 +6511,21 @@ async function saveOwnerBankTransferDetails(
     paymentDetails?.accountHolder || ""
   ).trim();
 
-  const hasAnyDetail = Boolean(
-    bankName || accountNumber || accountHolder
-  );
-
   const hasCompleteDetails = Boolean(
     bankName && accountNumber && accountHolder
   );
 
+  /* WAJIB LENGKAP JIKA TRANSFER BANK AKAN DIAKTIFKAN */
   if (requireComplete && !hasCompleteDetails) {
     throw new Error(
       "Transfer Bank belum dapat disimpan. Lengkapi nama bank, nomor rekening, dan nama pemilik rekening."
     );
   }
 
-  if (hasAnyDetail && !hasCompleteDetails) {
-    throw new Error(
-      "Detail Transfer Bank belum lengkap. Lengkapi ketiga informasi rekening."
-    );
-  }
-
-  /* Tidak mengubah data rekening jika tidak ada perubahan lengkap */
+  /*
+   * Jika Transfer Bank tidak dipilih dan data belum lengkap,
+   * abaikan draft rekening tanpa mengubah data tersimpan.
+   */
   if (!hasCompleteDetails) {
     return ownerPaymentDetails;
   }

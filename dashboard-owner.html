@@ -6385,59 +6385,37 @@ function returnToPaymentMethodsStage() {
 }
 
 
+
 /* =========================================
-   BATAL FORMULIR METODE
-   Pulihkan data dari database
+   BATAL FORMULIR METODE PEMBAYARAN
+   PULIHKAN DATA DARI DATABASE
 ========================================= */
 
 async function cancelPaymentMethodForm(method) {
   const shop = selectedShop();
 
-  clearQrisTemporarySelection();
+  // Bersihkan pilihan sementara hanya untuk QRIS.
+  if (method === "qris") {
+    clearQrisTemporarySelection();
+  }
 
   try {
     if (shop?.id) {
       if (method === "bank_transfer") {
         await loadOwnerBankDetails(shop.id);
-      }
-
-      if (method === "qris") {
+      } else if (method === "qris") {
         await loadOwnerQrisDetails(shop.id);
       }
     }
   } catch (error) {
-    console.error("Gagal memulihkan formulir:", error);
+    console.error(
+      "Gagal memulihkan formulir:",
+      error
+    );
   }
 
+  // Pulihkan tampilan tahap utama.
   returnToPaymentMethodsStage();
-}
-
-const cancelBankButton =
-  $("cancel-activate-payment-bank-transfer");
-
-if (
-  cancelBankButton &&
-  cancelBankButton.dataset.flowReady !== "true"
-) {
-  cancelBankButton.addEventListener("click", () => {
-    cancelPaymentMethodForm("bank_transfer");
-  });
-
-  cancelBankButton.dataset.flowReady = "true";
-}
-
-const cancelQrisButton =
-  $("cancel-activate-payment-qris");
-
-if (
-  cancelQrisButton &&
-  cancelQrisButton.dataset.flowReady !== "true"
-) {
-  cancelQrisButton.addEventListener("click", () => {
-    cancelPaymentMethodForm("qris");
-  });
-
-  cancelQrisButton.dataset.flowReady = "true";
 }
 
 /* =========================================

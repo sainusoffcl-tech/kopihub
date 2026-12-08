@@ -5483,8 +5483,12 @@ function selectedShop() {
 ========================================= */
 
 let paymentMethodsLoadedShopId = null;
+let ownerPaymentDetailsLoadedShopId = null;
+let ownerPaymentDetails = null;
+
 let ownerPaymentMethodsDraft = null;
 let paymentMethodsFormDirty = false;
+
 let paymentMethodProviderAvailability = {
   qris_dynamic: false,
   virtual_account: false
@@ -5650,7 +5654,8 @@ function updateProviderMethodControls() {
   }
 }
 
-/* MUAT METODE PEMBAYARAN */
+
+/* MUAT METODE PEMBAYARAN DAN DETAIL QRIS / BANK */
 async function loadOwnerPaymentMethods() {
   const shop = selectedShop();
   const message = $("payment-methods-message");
@@ -5665,7 +5670,19 @@ async function loadOwnerPaymentMethods() {
     controls.virtualAccount
   ];
 
+  const qrisFileInput = $("payment-method-qris-image");
+  const qrisStatus = $("qris-static-image-status");
+  const qrisPreview = $("qris-static-image-preview");
+  const qrisPreviewImage = $("qris-static-image-preview-img");
+
+  const bankName = $("bank-transfer-bank-name");
+  const bankNumber = $("bank-transfer-account-number");
+  const bankHolder = $("bank-transfer-account-holder");
+  const bankStatus = $("bank-transfer-details-status");
+
   paymentMethodsLoadedShopId = null;
+  ownerPaymentDetailsLoadedShopId = null;
+  ownerPaymentDetails = null;
 
   paymentMethodProviderAvailability = {
     qris_dynamic: false,
@@ -5678,24 +5695,52 @@ async function loadOwnerPaymentMethods() {
 
   if (saveButton) saveButton.disabled = true;
 
+  if (qrisFileInput) qrisFileInput.value = "";
+
+  if (qrisPreview) qrisPreview.hidden = true;
+
+  if (qrisPreviewImage) {
+    qrisPreviewImage.removeAttribute("src");
+  }
+
+  if (qrisStatus) {
+    qrisStatus.textContent =
+      "Memuat gambar QRIS tersimpan...";
+  }
+
+  if (bankName) bankName.value = "";
+  if (bankNumber) bankNumber.value = "";
+  if (bankHolder) bankHolder.value = "";
+
+  if (bankStatus) {
+    bankStatus.textContent =
+      "Memuat detail rekening...";
+  }
+
   if (!client || !shop) {
     if (message) {
-      message.textContent = "Pilih kedai terlebih dahulu.";
+      message.textContent =
+        "Pilih kedai terlebih dahulu.";
     }
     return;
   }
 
   if (message) {
-    message.textContent = "Memuat metode pembayaran...";
+    message.textContent =
+      "Memuat metode pembayaran...";
   }
 
   try {
-    const { data, error } = await client
+    /* 1. MUAT STATUS LIMA METODE PEMBAYARAN */
+    const {
+      data: methodRows,
+      error: methodError
+    } = await client
       .from("kh_shop_payment_methods")
       .select("method_code,is_enabled")
       .eq("shop_id", shop.id);
 
-    if (error) throw error;
+    if (methodError) throw methodError;
 
     const methods = {
       cash: null,
@@ -5705,7 +5750,7 @@ async function loadOwnerPaymentMethods() {
       virtual_account: false
     };
 
-    (data || []).forEach(row => {
+    (methodRows || []).forEach(row => {
       if (
         Object.prototype.hasOwnProperty.call(
           methods,
@@ -5727,24 +5772,151 @@ async function loadOwnerPaymentMethods() {
       );
     }
 
-    if (String(selectedShop()?.id) !== String(shop.id)) {
+    if (
+      String(selectedShop()?.id) !== String(shop.id)
+    ) {
       return;
     }
 
+    /* 2. MUAT DETAIL QRIS DAN TRANSFER BANK */
+    const {
+      data: detailData,
+      error: detailError
+    } = await client
+      .from("kh_shop_payment_details")
+      .select(
+        "shop_id,bank_name,account_number,account_holder,qris_image_path"
+      )
+      .eq("shop_id", shop.id)
+      .maybeSingle();
+
+    if (detailError) throw detailError;
+
+    if (
+      String(selectedShop()?.id) !== String(shop.id)
+    ) {
+      return;
+    }
+
+    ownerPaymentDetails = detailData || {
+      shop_id: shop.id,
+      bank_name: null,
+      account_number: null,
+      account_holder: null,
+      qris_image_path: null
+    };
+
+    /* 3. ISI FORMULIR TRANSFER BANK */
+    if (bankName) {
+      bankName.value =
+        ownerPaymentDetails.bank_name || "";
+    }
+
+    if (bankNumber) {
+      bankNumber.value =
+        ownerPaymentDetails.account_number || "";
+    }
+
+    if (bankHolder) {
+      bankHolder.value =
+        ownerPaymentDetails.account_holder || "";
+    }
+
+    const bankDetailsComplete = Boolean(
+      ownerPaymentDetails.bank_name &&
+      ownerPaymentDetails.account_number &&
+      ownerPaymentDetails.account_holder
+    );
+
+    if (bankStatus) {
+      bankStatus.textContent = bankDetailsComplete
+        ? "Detail rekening berhasil dimuat."
+        : "Detail rekening belum dilengkapi.";
+    }
+
+    /* 4. TAMPILKAN GAMBAR QRIS TERSIMPAN */
+    const qrisPath =
+      ownerPaymentDetails.qris_image_path;
+
+    if (qrisPath) {
+      const {
+        data: signedData,
+        error: signedError
+      } = await client.storage
+        .from("kh-shop-payment-assets")
+        .createSignedUrl(qrisPath, 3600);
+
+      if (signedError) throw signedError;
+
+      if (!signedData?.signedUrl) {
+        throw new Error(
+          "Tautan gambar QRIS tidak berhasil dibuat."
+        );
+      }
+
+      if (
+        String(selectedShop()?.id) !== String(shop.id)
+      ) {
+        return;
+      }
+
+      if (qrisPreviewImage) {
+        qrisPreviewImage.src = signedData.signedUrl;
+      }
+
+      if (qrisPreview) {
+        qrisPreview.hidden = false;
+      }
+
+      if (qrisStatus) {
+        qrisStatus.textContent =
+          "Gambar QRIS tersimpan berhasil dimuat.";
+      }
+    } else {
+      if (qrisPreview) {
+        qrisPreview.hidden = true;
+      }
+
+      if (qrisPreviewImage) {
+        qrisPreviewImage.removeAttribute("src");
+      }
+
+      if (qrisStatus) {
+        qrisStatus.textContent =
+          "Belum ada gambar QRIS yang tersimpan.";
+      }
+    }
+
+    /* 5. PASTIKAN KEDAI MASIH SAMA */
+    if (
+      String(selectedShop()?.id) !== String(shop.id)
+    ) {
+      return;
+    }
+
+    /* 6. TAMPILKAN STATUS SWITCH */
     controls.cash.checked = methods.cash;
     controls.qrisStatic.checked = methods.qris;
     controls.qrisDynamic.checked = methods.qris_dynamic;
     controls.bankTransfer.checked = methods.bank_transfer;
     controls.virtualAccount.checked = methods.virtual_account;
 
+    /* 7. MUAT KETERSEDIAAN PROVIDER */
     paymentMethodProviderAvailability =
       await loadOwnerProviderMethodAvailability(shop.id);
 
-    if (String(selectedShop()?.id) !== String(shop.id)) {
+    if (
+      String(selectedShop()?.id) !== String(shop.id)
+    ) {
       return;
     }
 
-    paymentMethodsLoadedShopId = String(shop.id);
+    /* 8. TANDAI DATA KEDAI BERHASIL DIMUAT */
+    ownerPaymentDetailsLoadedShopId =
+      String(shop.id);
+
+    paymentMethodsLoadedShopId =
+      String(shop.id);
 
     updateProviderMethodControls();
 
@@ -5756,23 +5928,47 @@ async function loadOwnerPaymentMethods() {
       if (input) input.disabled = false;
     });
 
-    if (saveButton) saveButton.disabled = false;
+    if (saveButton) {
+      saveButton.disabled = false;
+    }
 
     if (message) {
       message.textContent =
-        "Pengaturan metode pembayaran berhasil dimuat.";
+        "Pengaturan metode pembayaran dan detail pembayaran berhasil dimuat.";
     }
 
   } catch (error) {
     console.error(
-      "Gagal memuat metode pembayaran:",
+      "Gagal memuat metode pembayaran dan detail:",
       error
     );
 
+    paymentMethodsLoadedShopId = null;
+    ownerPaymentDetailsLoadedShopId = null;
+    ownerPaymentDetails = null;
+
+    inputs.forEach(input => {
+      if (input) input.disabled = true;
+    });
+
+    if (saveButton) {
+      saveButton.disabled = true;
+    }
+
     if (message) {
       message.textContent =
-        "Gagal memuat metode pembayaran: " +
+        "Gagal memuat pengaturan pembayaran: " +
         (error.message || "Terjadi kesalahan.");
+    }
+
+    if (qrisStatus) {
+      qrisStatus.textContent =
+        "Gambar QRIS gagal dimuat.";
+    }
+
+    if (bankStatus) {
+      bankStatus.textContent =
+        "Detail rekening gagal dimuat.";
     }
   }
 }

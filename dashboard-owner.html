@@ -4935,9 +4935,10 @@ $("open-report-download")?.addEventListener("click", () => {
 
 
 
+
 /* =========================================
    NAVIGASI PANEL PENGATURAN KEDAI
-   GLOBAL NAVIGATION v1.4.0
+   GLOBAL NAVIGATION v1.5.0
 ========================================= */
 
 function showSettingsPanel(
@@ -4986,10 +4987,12 @@ function showSettingsPanel(
     }
   }
 
-  /* PASTIKAN HALAMAN INDUK AKTIF */
+  /* PASTIKAN WADAH HALAMAN PENGATURAN AKTIF */
   if (currentPage !== "lainnya") {
-    navigateToPage("lainnya");
-    
+    navigateToPage("lainnya", {
+      navigationManaged: true
+    });
+
     if (currentPage !== "lainnya") {
       return;
     }
@@ -5007,9 +5010,14 @@ function showSettingsPanel(
   ) {
     const state = nav.getState("owner");
 
-    if (!state || state.currentPage !== "lainnya") {
+    /*
+      currentPage global menggunakan ID halaman
+      dari Header, bukan nama wadah lokal "lainnya".
+    */
+
+    if (!state || !state.currentPage) {
       console.warn(
-        "Navigasi global belum berada di halaman Pengaturan Kedai."
+        "[Owner Navigation] Status halaman global belum tersedia."
       );
       return;
     }
@@ -5147,6 +5155,7 @@ function showSettingsPanel(
     });
   }
 }
+
 
   
 /* TAB IDENTITAS KEDAI */
@@ -13510,6 +13519,10 @@ document.addEventListener("kopihub:navigate", event => {
 
   const action = detail.action || detail.page;
 
+  // Header sudah mencatat navigasi global.
+  const navigationManaged =
+    detail.navigationManaged === true;
+
   /* =========================================
      PERLINDUNGAN PERUBAHAN INFORMASI KEDAI
      SAAT NAVIGASI GLOBAL
@@ -13526,10 +13539,12 @@ document.addEventListener("kopihub:navigate", event => {
     );
 
     if (!leave) {
-      const nav = window.KopiHubNavigation;
-      const restored = nav?.back("owner");
+      // Pulihkan riwayat hanya jika Header sudah
+      // mencatat perpindahan halaman.
+      const restored = navigationManaged
+        ? window.KopiHubNavigation?.back("owner")
+        : null;
 
-      /* PULIHKAN LANGKAH INFORMASI KEDAI */
       if (restored?.page === "identity") {
         document.dispatchEvent(
           new CustomEvent("kopihub:owner-step-restore", {
@@ -13540,14 +13555,22 @@ document.addEventListener("kopihub:navigate", event => {
             }
           })
         );
-      } else if (
-        restored?.page &&
-        pages[restored.page]
-      ) {
-        navigateToPage(restored.page, {
-          navigationManaged: true,
-          fromBack: true
-        });
+      } else if (restored?.page) {
+        const pageAliases = {
+          dashboard: "home",
+          transactions: "transaksi",
+          reports: "laporan"
+        };
+
+        const targetPage =
+          pageAliases[restored.page] || restored.page;
+
+        if (pages[targetPage]) {
+          navigateToPage(targetPage, {
+            navigationManaged: true,
+            fromBack: true
+          });
+        }
       }
 
       updateOwnerStickyTitle();
@@ -13561,7 +13584,10 @@ document.addEventListener("kopihub:navigate", event => {
     ownerProfileSaveConfirmed = false;
   }
 
-  /* HALAMAN UTAMA */
+  /* =========================================
+     HALAMAN UTAMA
+  ========================================= */
+
   const mainPages = {
     home: "home",
     dashboard: "home",
@@ -13574,12 +13600,16 @@ document.addEventListener("kopihub:navigate", event => {
 
   if (mainPages[action]) {
     navigateToPage(mainPages[action], {
-      navigationManaged: true
+      navigationManaged
     });
+
     return;
   }
 
-  /* VALIDASI KEDAI */
+  /* =========================================
+     VALIDASI KEDAI
+  ========================================= */
+
   const shopRequiredActions = [
     "identity",
     "cashiers",
@@ -13598,20 +13628,24 @@ document.addEventListener("kopihub:navigate", event => {
     return;
   }
 
+  /* =========================================
+     PENGATURAN
+  ========================================= */
 
-  /* PENGATURAN */
   switch (action) {
 
     /* INFORMASI KEDAI */
     case "identity":
       openOwnerIdentityPage({
-        navigationManaged: true
+        navigationManaged
       });
       break;
 
     /* MANAJEMEN KASIR */
     case "cashiers":
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged
+      });
 
       if (currentPage === "lainnya") {
         showSettingsPanel("manajemen-kasir");
@@ -13621,7 +13655,9 @@ document.addEventListener("kopihub:navigate", event => {
     /* PENGATURAN PEMBAYARAN */
     case "payments":
     case "payment-settings":
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged
+      });
 
       if (currentPage === "lainnya") {
         showSettingsPanel(
@@ -13632,7 +13668,9 @@ document.addEventListener("kopihub:navigate", event => {
 
     /* PAJAK DAN BIAYA LAYANAN */
     case "tax-service-fees":
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged
+      });
 
       if (currentPage === "lainnya") {
         showSettingsPanel("pengaturan-pbjt");
@@ -13641,7 +13679,9 @@ document.addEventListener("kopihub:navigate", event => {
 
     /* JAM OPERASIONAL */
     case "business-hours":
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged
+      });
 
       if (currentPage === "lainnya") {
         showSettingsPanel("pengaturan-jam-operasional");
@@ -13657,7 +13697,9 @@ document.addEventListener("kopihub:navigate", event => {
 
     /* PENGATURAN AKUN */
     case "account-settings":
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged
+      });
 
       if (currentPage === "lainnya") {
         showSettingsPanel("pengaturan-akun");
@@ -13669,7 +13711,9 @@ document.addEventListener("kopihub:navigate", event => {
     case "account-security":
     case "change-password":
     case "notification-preferences":
-      navigateToPage("lainnya");
+      navigateToPage("lainnya", {
+        navigationManaged
+      });
 
       if (currentPage === "lainnya") {
         showSettingsPanel("pengaturan-akun");
@@ -13682,6 +13726,8 @@ document.addEventListener("kopihub:navigate", event => {
       }
       break;
   }
+
+});
 
 /* =========================================
    LOGOUT DARI GLOBAL HEADER
@@ -13707,6 +13753,7 @@ document.addEventListener("kopihub:logout", async event => {
     alert("Logout gagal: " + error.message);
   }
 });
+
 
 /* =========================================
    MULAI DASHBOARD OWNER

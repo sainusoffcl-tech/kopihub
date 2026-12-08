@@ -6491,6 +6491,7 @@ if (
     "ready";
 }
 
+
 /* =========================================
    TAHAP 3B — UPLOAD DAN SIMPAN GAMBAR QRIS
 ========================================= */
@@ -6548,7 +6549,7 @@ async function uploadOwnerQrisImage(
   );
 
   let uploaded = false;
-let databaseSaved = false;
+  let databaseSaved = false;
 
   try {
     /* 1. UPLOAD GAMBAR BARU */
@@ -6612,9 +6613,10 @@ let databaseSaved = false;
         "Path gambar QRIS baru belum berhasil dikonfirmasi oleh database."
       );
     }
-       databaseSaved = true;
-    
- /* 3. PERBARUI DATA TERSIMPAN */
+
+    databaseSaved = true;
+
+    /* 3. PERBARUI DATA TERSIMPAN */
     ownerPaymentDetails = data;
     ownerPaymentDetailsLoadedShopId =
       String(shopId);
@@ -6674,18 +6676,41 @@ let databaseSaved = false;
 
   } catch (error) {
     /*
-     * Jika proses gagal sebelum database mengonfirmasi
-     * path baru, hapus file baru agar tidak menjadi
-     * file yatim. Gambar lama tetap dipertahankan.
+     * PERIKSA ULANG DATABASE SEBELUM MEMBERSIHKAN FILE.
+     * Respons upsert mungkin gagal diterima meskipun
+     * database sebenarnya sudah menyimpan path baru.
      */
     if (uploaded && !databaseSaved) {
-      const { error: cleanupError } =
-        await bucket.remove([newPath]);
+      const {
+        data: latestRecord,
+        error: checkError
+      } = await client
+        .from("kh_shop_payment_details")
+        .select("qris_image_path")
+        .eq("shop_id", shopId)
+        .maybeSingle();
 
-      if (cleanupError) {
+      /*
+       * Hapus file baru hanya jika pemeriksaan database
+       * berhasil dan path baru tidak digunakan.
+       */
+      if (
+        !checkError &&
+        latestRecord?.qris_image_path !== newPath
+      ) {
+        const { error: cleanupError } =
+          await bucket.remove([newPath]);
+
+        if (cleanupError) {
+          console.warn(
+            "Pembersihan upload QRIS gagal:",
+            cleanupError
+          );
+        }
+      } else if (checkError) {
         console.warn(
-          "Pembersihan upload QRIS gagal:",
-          cleanupError
+          "Status penyimpanan QRIS belum dapat dipastikan. File baru dipertahankan.",
+          checkError
         );
       }
     }

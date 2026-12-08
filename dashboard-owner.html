@@ -6997,21 +6997,24 @@ if (paymentTimingMessage) {
   }
 }
 
+  /* NAMA KEDAI UNTUK GLOBAL HEADER OWNER */
 
-  /* NAMA KEDAI UNTUK GLOBAL HEADER */
-
-  const shopName = shop?.name || "";
+  const shopName = String(shop?.name || "").trim();
 
   window.KopiHubOwnerShopName = shopName;
 
   if (window.KopiHubHeader?.setShopName) {
-    window.KopiHubHeader.setShopName(shopName);
+    window.KopiHubHeader.setShopName(
+      shopName,
+      "owner"
+    );
   }
 
   document.dispatchEvent(
     new CustomEvent("kopihub:shop-name", {
       detail: {
-        name: shopName
+        name: shopName,
+        role: "owner"
       }
     })
   );

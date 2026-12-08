@@ -4861,11 +4861,10 @@ function showSettingsPanel(
     "pengaturan-pbjt",
     "manajemen-kasir",
 
-    /* METODE PEMBAYARAN */
-    "payment-methods-summary-panel",
-    "pengaturan-metode-pembayaran",
-    "payment-methods-review-panel",
-
+ /* METODE PEMBAYARAN */
+"pengaturan-metode-pembayaran",
+"qris-static-form-panel",
+"bank-transfer-form-panel",
     "pengaturan-waktu-pembayaran",
     "pengaturan-jam-operasional",
     "tagihan-kopihub",
@@ -4961,90 +4960,6 @@ if (panelId !== previousPanel) {
   }
 
   /* =====================================
-     METODE PEMBAYARAN
-  ===================================== */
-
-  /* RINGKASAN METODE PEMBAYARAN */
-  if (
-    panelId === "payment-methods-summary-panel"
-  ) {
-
-    if (selectedShop()) {
-      setupPaymentMethodListeners();
-
-      const summaryMessage =
-        $("payment-methods-summary-message");
-
-      if (summaryMessage) {
-        summaryMessage.textContent =
-          "Memuat metode pembayaran...";
-      }
-
-      loadOwnerPaymentMethods()
-        .then(() => {
-          if (
-            currentSettingsPanel !==
-            "payment-methods-summary-panel"
-          ) {
-            return;
-          }
-
-          renderPaymentMethodsSummary();
-        })
-        .catch(error => {
-          console.error(
-            "Gagal memuat ringkasan metode pembayaran:",
-            error
-          );
-
-          if (summaryMessage) {
-            summaryMessage.textContent =
-              "Gagal memuat metode pembayaran.";
-          }
-        });
-
-    } else {
-
-      const summaryMessage =
-        $("payment-methods-summary-message");
-
-      if (summaryMessage) {
-        summaryMessage.textContent =
-          "Pilih kedai terlebih dahulu.";
-      }
-    }
-  }
-
-  /* FORMULIR METODE PEMBAYARAN */
-  if (
-    panelId === "pengaturan-metode-pembayaran"
-  ) {
-
-    if (selectedShop()) {
-      setupPaymentMethodListeners();
-
-      if (
-        paymentMethodsLoadedShopId !==
-        String(selectedShop().id)
-      ) {
-        loadOwnerPaymentMethods();
-      }
-    }
-  }
-
-  /* HALAMAN PERIKSA PERUBAHAN */
-  if (
-    panelId === "payment-methods-review-panel"
-  ) {
-
-    if (!ownerPaymentMethodsDraft) {
-      console.warn(
-        "Data pemeriksaan metode pembayaran tidak ditemukan."
-      );
-    }
-  }
-
-  /* =====================================
      TAGIHAN KOPIHUB
   ===================================== */
 
@@ -5054,7 +4969,28 @@ if (panelId !== previousPanel) {
   ) {
     loadOwnerInvoices();
   }
+/* =====================================
+   PENGATURAN METODE PEMBAYARAN
+===================================== */
 
+if (
+  panelId === "pengaturan-metode-pembayaran"
+) {
+  if (selectedShop()) {
+    setupPaymentMethodListeners();
+
+    if (
+      paymentMethodsLoadedShopId !==
+      String(selectedShop().id)
+    ) {
+      loadOwnerPaymentMethods();
+    }
+  } else {
+    setPaymentMessage(
+      "Pilih kedai terlebih dahulu."
+    );
+  }
+}
   /* =====================================
      PENGATURAN AKUN
   ===================================== */

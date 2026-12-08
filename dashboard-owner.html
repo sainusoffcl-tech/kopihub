@@ -9250,9 +9250,11 @@ async function updateProductAvailability(
     );
   }
 }
-// =========================================
-// NAVIGASI PANEL KELOLA MENU
-// =========================================
+
+/* =========================================
+   NAVIGASI PANEL KELOLA MENU
+   GLOBAL NAVIGATION v1.1.0
+========================================= */
 
 async function showMenuPanel(
   panelId,
@@ -9269,38 +9271,55 @@ async function showMenuPanel(
     "menu-availability-panel"
   ];
 
+  /* VALIDASI PANEL */
   if (!panels.includes(panelId)) {
-    console.warn("Panel menu tidak ditemukan:", panelId);
+    console.warn(
+      "Panel menu tidak ditemukan:",
+      panelId
+    );
     return;
   }
 
   const previousPanel =
-  currentMenuPanel || "menu-home-panel";
+    currentMenuPanel || "menu-home-panel";
 
-const nav = window.KopiHubNavigation;
+  const nav = window.KopiHubNavigation;
 
-if (panelId !== previousPanel) {
-  if (nav) {
-    if (fromBack) {
-      nav.replacePanel(
-        "owner",
-        "owner-menu",
-        panelId
-      );
-    } else {
+  /* =========================================
+     SINKRONISASI RIWAYAT PANEL GLOBAL
+  ========================================= */
+
+  if (
+    panelId !== previousPanel &&
+    !fromBack
+  ) {
+    if (nav) {
+      const state = nav.getState("owner");
+
+      if (
+        !state ||
+        !state.currentPage
+      ) {
+        console.warn(
+          "[Owner Navigation] Status halaman global belum tersedia."
+        );
+        return;
+      }
+
       nav.navigatePanel(
         "owner",
         "owner-menu",
         panelId
       );
+    } else {
+      menuPanelHistory.push(previousPanel);
     }
-  } else if (!fromBack) {
-    menuPanelHistory.push(previousPanel);
   }
-}
+
+  /* SIMPAN PANEL AKTIF */
   currentMenuPanel = panelId;
 
-  // Tampilkan panel yang dipilih.
+  /* TAMPILKAN PANEL YANG DIPILIH */
   panels.forEach(id => {
     const panel = $(id);
 
@@ -9309,7 +9328,7 @@ if (panelId !== previousPanel) {
     }
   });
 
-  // Muat ulang data sesuai panel.
+  /* MUAT ULANG DATA SESUAI PANEL */
   if (
     refreshData &&
     [
@@ -9323,29 +9342,35 @@ if (panelId !== previousPanel) {
     await refreshMenu();
   }
 
-  // Fokus ke nama produk saat membuka formulir.
-  if (panelId === "menu-form-panel") {
+  /* FOKUS KE NAMA PRODUK */
+  if (
+    panelId === "menu-form-panel" &&
+    !fromBack
+  ) {
     $("menu-name")?.focus({
       preventScroll: true
     });
   }
 
-  // Perbarui tombol Kembali pada header global.
-  if (typeof updateGlobalBackButton === "function") {
+  /* PERBARUI TOMBOL KEMBALI */
+  if (
+    typeof updateGlobalBackButton === "function"
+  ) {
     updateGlobalBackButton();
   }
 
-  // Kembalikan tampilan ke bagian atas halaman.
-  const appScrollElement = $("app-scroll");
+  /* SCROLL HANYA SAAT NAVIGASI NORMAL */
+  if (!fromBack) {
+    const appScrollElement = $("app-scroll");
 
-  if (appScrollElement) {
-    appScrollElement.scrollTo({
-      top: $("page-menu")?.offsetTop || 0,
-      behavior: "smooth"
-    });
+    if (appScrollElement) {
+      appScrollElement.scrollTo({
+        top: $("page-menu")?.offsetTop || 0,
+        behavior: "smooth"
+      });
+    }
   }
 }
-
 
 // =========================================
 // HALAMAN UTAMA KELOLA MENU

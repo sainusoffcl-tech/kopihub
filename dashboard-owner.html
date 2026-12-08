@@ -5310,6 +5310,7 @@ function rupiah(value) {
   }).format(Number(value) || 0);
 }
 
+
 function showStatus(message, error = false) {
   const status = $("connection-status");
 
@@ -5318,8 +5319,15 @@ function showStatus(message, error = false) {
     return;
   }
 
-  status.textContent = message;
+  // Pastikan elemen status terlihat
+  status.hidden = false;
+  status.removeAttribute("hidden");
+  status.style.display = "block";
 
+  // Tampilkan pesan
+  status.textContent = String(message || "");
+
+  // Pertahankan warna status asli
   status.style.background = error
     ? "#fff0ef"
     : "#e8f2ec";

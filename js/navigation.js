@@ -6,10 +6,11 @@
    SISTEM:
    - Riwayat berurutan per peran.
    - Mendukung halaman, panel, subpanel, dan formulir.
-   - Tombol Kembali mengikuti urutan kunjungan.
+   - Tombol Kembali mengikuti urutan kunjungan aktual.
+   - Satu kali Kembali memulihkan satu snapshot.
    - Riwayat setiap peran tetap terisolasi.
    - Mempertahankan API versi 1.x.
-   - Admin dan Kasir tidak dipaksa migrasi.
+   - Admin dan Kasir tetap kompatibel.
 
    EVENT:
    - kopihub:navigation-change
@@ -57,10 +58,14 @@
   function clonePanels(panels) {
     const result = new Map();
 
+    if (!(panels instanceof Map)) {
+      return result;
+    }
+
     panels.forEach((value, key) => {
       result.set(key, {
         currentPanel: value.currentPanel,
-        history: [...value.history]
+        history: [...(value.history || [])]
       });
     });
 
@@ -78,7 +83,7 @@
       // Riwayat gabungan seluruh tingkat navigasi.
       history: [],
 
-      // Untuk halaman tindakan atau formulir.
+      // Tahap aktif, misalnya formulir atau subpanel.
       currentStep: null
     };
   }
@@ -108,6 +113,10 @@
   function createSnapshot(state) {
     return {
       currentPage: state.currentPage,
+
+      // Riwayat halaman pada saat snapshot dibuat.
+      pageHistory: [...state.pageHistory],
+
       panels: clonePanels(state.panels),
       activePanelGroup: state.activePanelGroup,
       currentStep: state.currentStep
@@ -262,10 +271,8 @@
       return true;
     }
 
-    if (options.replace === true) {
-      state.history = [];
-      state.pageHistory = [];
-    } else {
+    if (options.replace !== true) {
+      // Simpan keadaan sebelum berpindah halaman.
       pushHistory(state);
 
       if (current) {
@@ -273,6 +280,8 @@
       }
     }
 
+    // Replace mengganti halaman aktif tanpa
+    // menghapus riwayat kunjungan sebelumnya.
     state.currentPage = target;
     state.activePanelGroup = null;
     state.currentStep = null;
@@ -359,12 +368,14 @@
     }
 
     if (options.replace !== true) {
+      // Simpan keadaan global sebelum panel berubah.
       pushHistory(roleState);
 
       if (current) {
         panelState.history.push(current);
       }
     } else {
+      // Ganti panel aktif tanpa menambah riwayat.
       panelState.history = [];
     }
 
@@ -402,7 +413,6 @@
   /* =====================================================
      NAVIGASI STEP / SUBPANEL / FORMULIR
 
-     Gunakan untuk tingkat navigasi yang lebih dalam.
      Contoh:
      navigateStep("owner", "qris-form")
   ===================================================== */
@@ -424,12 +434,13 @@
       return true;
     }
 
-    if (options.replace === true) {
-      state.currentStep = null;
-    } else {
+    if (options.replace !== true) {
+      // Simpan keadaan sebelum tahap berubah.
       pushHistory(state);
     }
 
+    // Replace mempertahankan riwayat global,
+    // tetapi mengganti tahap aktif.
     state.currentStep = target;
 
     if (options.activate !== false) {
@@ -465,25 +476,25 @@
     const previousPage = state.currentPage;
     const previousGroup = state.activePanelGroup;
     const previousStep = state.currentStep;
-
     const previousPanels = state.panels;
-// Sinkronisasi riwayat halaman API lama.
-if (
-  previousPage !== snapshot.currentPage &&
-  state.pageHistory.length > 0 &&
-  state.pageHistory[state.pageHistory.length - 1] ===
-    snapshot.currentPage
-) {
-  state.pageHistory.pop();
-}
+
+    // Pulihkan seluruh keadaan dari snapshot.
     state.currentPage = snapshot.currentPage;
+
+    state.pageHistory = [
+      ...(snapshot.pageHistory || [])
+    ];
+
     state.panels = clonePanels(snapshot.panels);
-    state.activePanelGroup = snapshot.activePanelGroup;
+
+    state.activePanelGroup =
+      snapshot.activePanelGroup;
+
     state.currentStep = snapshot.currentStep;
 
     activeRole = role;
 
-    // Pulihkan halaman jika berubah.
+    // Pulihkan halaman.
     if (previousPage !== state.currentPage) {
       emitPageChange(
         role,
@@ -493,7 +504,7 @@ if (
       );
     }
 
-    // Pulihkan panel jika konteks panel berubah.
+    // Pulihkan panel yang relevan.
     const groups = new Set([
       ...previousPanels.keys(),
       ...state.panels.keys()
@@ -527,6 +538,7 @@ if (
       }
     });
 
+    // Pulihkan tahap.
     if (previousStep !== state.currentStep) {
       emitStepChange(
         role,
@@ -554,8 +566,10 @@ if (
       return null;
     }
 
+    // Ambil tepat satu keadaan sebelumnya.
     const previous = state.history.pop();
 
+    // Pulihkan snapshot tanpa menambah riwayat.
     restoreSnapshot(key, state, previous);
 
     return {
@@ -563,18 +577,21 @@ if (
       role: key,
       page: state.currentPage,
       group: state.activePanelGroup,
+
       panel: state.activePanelGroup
         ? getCurrentPanel(
             state,
             state.activePanelGroup
           )
         : null,
+
       step: state.currentStep
     };
   }
 
   /* =====================================================
      KEMBALI KHUSUS PANEL — API LAMA
+     Dipertahankan untuk kompatibilitas.
   ===================================================== */
 
   function backPanel(role, group) {
@@ -593,7 +610,7 @@ if (
     const current = panelState.currentPanel;
     const previous = panelState.history.pop();
 
-    // Sinkronkan riwayat gabungan jika langkah
+    // Sinkronkan snapshot gabungan jika langkah
     // terakhir memang berasal dari panel ini.
     const last = state.history[state.history.length - 1];
 
@@ -623,6 +640,7 @@ if (
 
   /* =====================================================
      KEMBALI KHUSUS HALAMAN — API LAMA
+     Dipertahankan untuk kompatibilitas.
   ===================================================== */
 
   function backPage(role = activeRole) {
@@ -706,13 +724,18 @@ if (
     return {
       role: key,
       currentPage: state.currentPage,
-      pageHistory: [...state.pageHistory],
+
+      pageHistory: [
+        ...state.pageHistory
+      ],
+
       activePanelGroup: state.activePanelGroup,
       currentStep: state.currentStep,
 
-      // Riwayat gabungan.
+      // Ringkasan riwayat gabungan.
       history: state.history.map(item => ({
         currentPage: item.currentPage,
+        pageHistory: [...(item.pageHistory || [])],
         activePanelGroup: item.activePanelGroup,
         currentStep: item.currentStep
       })),

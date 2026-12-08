@@ -4198,6 +4198,7 @@ document.addEventListener(
   }
 ); 
    
+
 /* =========================================
    PERLINDUNGAN PERUBAHAN METODE PEMBAYARAN
 ========================================= */
@@ -4206,55 +4207,49 @@ function confirmLeavePaymentMethodsIfDirty() {
   return true;
 }
 
-   /* PINDAH HALAMAN UTAMA — GLOBAL NAVIGATION */
+/* PINDAH HALAMAN UTAMA — GLOBAL NAVIGATION */
 function navigateToPage(pageName, options = {}) {
   if (!pages[pageName]) return;
 
   const nav = window.KopiHubNavigation;
   const previousPage = currentPage;
 
-/* CEK PERUBAHAN SEBELUM PINDAH HALAMAN */
-
-if (
-  pageName !== previousPage &&
-  previousPage === "lainnya" &&
-  currentSettingsPanel === "pengaturan-metode-pembayaran"
-) {
-  if (!confirmLeavePaymentMethodsIfDirty()) {
-    return;
+  /* CEK PERUBAHAN SEBELUM PINDAH HALAMAN */
+  if (
+    pageName !== previousPage &&
+    previousPage === "lainnya" &&
+    currentSettingsPanel === "pengaturan-metode-pembayaran"
+  ) {
+    if (!confirmLeavePaymentMethodsIfDirty()) {
+      return;
+    }
   }
-}
-  if (!confirmLeavePaymentMethodsIfDirty()) {
-    return;
-  }
-}
 
   if (pageName === previousPage) {
-  Object.entries(pages).forEach(([name, element]) => {
-    if (element) {
-      element.hidden = name !== pageName;
-    }
-  });
-
-  updateGlobalBackButton();
-  return;
-}
-
-/* SINKRONISASI NAVIGASI GLOBAL */
-if (nav) {
-  if (options.navigationManaged !== true) {
-    const state = nav.getState("owner");
-
-    if (!state || !state.currentPage) {
-      nav.init("owner", previousPage || pageName);
-    }
-
-    nav.navigate("owner", pageName, {
-      replace: options.replace === true
+    Object.entries(pages).forEach(([name, element]) => {
+      if (element) {
+        element.hidden = name !== pageName;
+      }
     });
+
+    updateGlobalBackButton();
+    return;
   }
-} else {
-   
+
+  /* SINKRONISASI NAVIGASI GLOBAL */
+  if (nav) {
+    if (options.navigationManaged !== true) {
+      const state = nav.getState("owner");
+
+      if (!state || !state.currentPage) {
+        nav.init("owner", previousPage || pageName);
+      }
+
+      nav.navigate("owner", pageName, {
+        replace: options.replace === true
+      });
+    }
+  } else {
     /* FALLBACK JIKA NAVIGASI GLOBAL BELUM TERSEDIA */
     if (
       options.fromBack !== true &&
@@ -4284,11 +4279,7 @@ if (nav) {
       );
     }
 
-    showMenuPanel(
-      "menu-home-panel",
-      false,
-      true
-    );
+    showMenuPanel("menu-home-panel", false, true);
   }
 
   /* TAMPILKAN HALAMAN TUJUAN */
@@ -4301,10 +4292,7 @@ if (nav) {
   currentPage = pageName;
 
   /* MASUK TRANSAKSI */
-  if (
-    pageName === "transaksi" &&
-    previousPage !== "transaksi"
-  ) {
+  if (pageName === "transaksi" && previousPage !== "transaksi") {
     transactionPanelHistory = [];
 
     if (nav) {
@@ -4315,18 +4303,11 @@ if (nav) {
       );
     }
 
-    showTransactionPanel(
-      "transaction-home-panel",
-      true,
-      true
-    );
+    showTransactionPanel("transaction-home-panel", true, true);
   }
 
   /* MASUK LAPORAN */
-  if (
-    pageName === "laporan" &&
-    previousPage !== "laporan"
-  ) {
+  if (pageName === "laporan" && previousPage !== "laporan") {
     reportPanelHistory = [];
 
     if (nav) {
@@ -4337,13 +4318,8 @@ if (nav) {
       );
     }
 
-    showReportPanel(
-      "report-summary-panel",
-      true,
-      true
-    );
+    showReportPanel("report-summary-panel", true, true);
   }
-
 
   /* PERBARUI LAPORAN */
   if (

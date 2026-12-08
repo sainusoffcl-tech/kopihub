@@ -13088,6 +13088,8 @@ case "shop-location":
   }
 });
 
+
+<script>
 /* =========================================
    LOGOUT DARI GLOBAL HEADER
 ========================================= */
@@ -13113,7 +13115,6 @@ document.addEventListener("kopihub:logout", async event => {
   }
 });
 
-
 /* =========================================
    MULAI DASHBOARD OWNER
    GLOBAL NAVIGATION v2.0.0
@@ -13121,39 +13122,28 @@ document.addEventListener("kopihub:logout", async event => {
 
 (function initializeOwnerDashboard() {
 
-  // DIAGNOSTIK INISIALISASI PALING AWAL
-  showStatus("Dashboard Owner sedang memulai proses...");
-
   const nav = window.KopiHubNavigation;
 
-  // Pastikan halaman awal Owner tercatat.
   if (nav) {
     nav.init("owner", "home");
     nav.setActiveRole("owner");
   }
 
-  // Pindahkan formulir lama ke halaman Informasi Kedai.
   if (typeof mountOwnerIdentityForm === "function") {
     mountOwnerIdentityForm();
   }
 
-  // Pastikan hanya halaman Dashboard yang terlihat.
   Object.entries(pages).forEach(([name, element]) => {
     if (element) {
       element.hidden = name !== "home";
     }
   });
 
-  // Sinkronkan variabel halaman lokal.
   currentPage = "home";
 
-  // Sinkronkan judul toolbar.
   updateOwnerStickyTitle();
-
-  // Perbarui tombol Kembali.
   updateGlobalBackButton();
 
-  // Muat data kedai satu kali.
   loadShops();
 
 })();

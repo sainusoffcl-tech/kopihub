@@ -6492,6 +6492,216 @@ if (
 }
 
 /* =========================================
+   TAHAP 3B — UPLOAD DAN SIMPAN GAMBAR QRIS
+========================================= */
+async function uploadOwnerQrisImage(
+  shopId,
+  qrisFile
+) {
+  if (!qrisFile) {
+    return ownerPaymentDetails;
+  }
+
+  const allowedTypes = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp"
+  };
+
+  const extension = allowedTypes[qrisFile.type];
+
+  if (!extension) {
+    throw new Error(
+      "Format gambar QRIS harus PNG, JPG, atau WebP."
+    );
+  }
+
+  if (qrisFile.size > 5 * 1024 * 1024) {
+    throw new Error(
+      "Ukuran gambar QRIS maksimal 5 MB."
+    );
+  }
+
+  if (
+    String(selectedShop()?.id || "") !==
+    String(shopId)
+  ) {
+    throw new Error(
+      "Kedai berubah. Upload QRIS dibatalkan."
+    );
+  }
+
+  const oldPath =
+    ownerPaymentDetails?.qris_image_path || null;
+
+  const newPath =
+    String(shopId) +
+    "/qris-" +
+    Date.now() +
+    "-" +
+    Math.random().toString(36).slice(2, 10) +
+    "." +
+    extension;
+
+  const bucket = client.storage.from(
+    "kh-shop-payment-assets"
+  );
+
+  let uploaded = false;
+
+  try {
+    /* 1. UPLOAD GAMBAR BARU */
+    const { error: uploadError } =
+      await bucket.upload(
+        newPath,
+        qrisFile,
+        {
+          cacheControl: "3600",
+          contentType: qrisFile.type,
+          upsert: false
+        }
+      );
+
+    if (uploadError) throw uploadError;
+
+    uploaded = true;
+
+    if (
+      String(selectedShop()?.id || "") !==
+      String(shopId)
+    ) {
+      throw new Error(
+        "Kedai berubah setelah upload QRIS."
+      );
+    }
+
+    /* 2. SIMPAN PATH BARU KE DATABASE */
+    const record = {
+      shop_id: shopId,
+      bank_name:
+        ownerPaymentDetails?.bank_name || null,
+      account_number:
+        ownerPaymentDetails?.account_number || null,
+      account_holder:
+        ownerPaymentDetails?.account_holder || null,
+      qris_image_path: newPath,
+      updated_at: new Date().toISOString()
+    };
+
+    const {
+      data,
+      error: databaseError
+    } = await client
+      .from("kh_shop_payment_details")
+      .upsert(record, {
+        onConflict: "shop_id"
+      })
+      .select(
+        "shop_id,bank_name,account_number,account_holder,qris_image_path"
+      )
+      .single();
+
+    if (databaseError) throw databaseError;
+
+    if (
+      !data ||
+      data.qris_image_path !== newPath
+    ) {
+      throw new Error(
+        "Path gambar QRIS baru belum berhasil dikonfirmasi oleh database."
+      );
+    }
+
+    if (
+      String(selectedShop()?.id || "") !==
+      String(shopId)
+    ) {
+      throw new Error(
+        "Kedai berubah setelah penyimpanan QRIS."
+      );
+    }
+
+    /* 3. PERBARUI DATA TERSIMPAN */
+    ownerPaymentDetails = data;
+    ownerPaymentDetailsLoadedShopId =
+      String(shopId);
+
+    /* 4. TAMPILKAN GAMBAR BARU */
+    const {
+      data: signedData,
+      error: signedError
+    } = await bucket.createSignedUrl(
+      newPath,
+      3600
+    );
+
+    if (signedError) {
+      console.error(
+        "Gambar tersimpan, tetapi pratinjau gagal dimuat:",
+        signedError
+      );
+    } else if (signedData?.signedUrl) {
+      const preview =
+        $("qris-static-image-preview");
+
+      const previewImage =
+        $("qris-static-image-preview-img");
+
+      const status =
+        $("qris-static-image-status");
+
+      if (previewImage) {
+        previewImage.src = signedData.signedUrl;
+      }
+
+      if (preview) {
+        preview.hidden = false;
+      }
+
+      if (status) {
+        status.textContent =
+          "Gambar QRIS berhasil diunggah dan disimpan.";
+      }
+    }
+
+    /* 5. HAPUS GAMBAR LAMA SETELAH PATH BARU TERSIMPAN */
+    if (oldPath && oldPath !== newPath) {
+      const { error: deleteError } =
+        await bucket.remove([oldPath]);
+
+      if (deleteError) {
+        console.warn(
+          "Gambar QRIS lama belum berhasil dihapus:",
+          deleteError
+        );
+      }
+    }
+
+    return data;
+
+  } catch (error) {
+    /*
+     * Jika proses gagal sebelum database mengonfirmasi
+     * path baru, hapus file baru agar tidak menjadi
+     * file yatim. Gambar lama tetap dipertahankan.
+     */
+    if (uploaded) {
+      const { error: cleanupError } =
+        await bucket.remove([newPath]);
+
+      if (cleanupError) {
+        console.warn(
+          "Pembersihan upload QRIS gagal:",
+          cleanupError
+        );
+      }
+    }
+
+    throw error;
+  }
+}
+
+/* =========================================
    TAHAP 3A — SIMPAN DETAIL TRANSFER BANK
 ========================================= */
 async function saveOwnerBankTransferDetails(
@@ -6645,16 +6855,32 @@ if (
   }
 
   
-try {
-    /* QRIS BARU MENUNGGU TAHAP 3B */
-    if (
-      values.qris &&
-      ownerPaymentMethodsDraft.qrisFile
-    ) {
-      throw new Error(
-        "Gambar QRIS baru belum diunggah. Selesaikan integrasi upload QRIS terlebih dahulu."
-      );
-    }
+
+/* =========================================
+   TAHAP 3B — SIMPAN GAMBAR QRIS JIKA ADA
+========================================= */
+const qrisFile =
+  ownerPaymentMethodsDraft.qrisFile;
+
+if (qrisFile) {
+  await uploadOwnerQrisImage(
+    shop.id,
+    qrisFile
+  );
+
+  ownerPaymentMethodsDraft.paymentDetails.qrisImagePath =
+    ownerPaymentDetails?.qris_image_path || null;
+}
+
+/* PASTIKAN QRIS MEMILIKI GAMBAR TERSIMPAN */
+if (
+  values.qris &&
+  !ownerPaymentDetails?.qris_image_path
+) {
+  throw new Error(
+    "QRIS Statis belum dapat diaktifkan karena gambar QRIS belum tersimpan."
+  );
+}
 
     /* SIMPAN DETAIL TRANSFER BANK TERLEBIH DAHULU */
     await saveOwnerBankTransferDetails(

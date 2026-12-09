@@ -5524,16 +5524,13 @@ function updateOwnerPaymentMethodLocks() {
   );
 
   if (controls.qrisStatic) {
-    controls.qrisStatic.disabled =
-      !qrisSaved && !controls.qrisStatic.checked;
+    controls.qrisStatic.disabled = !qrisSaved;
   }
 
   if (controls.bankTransfer) {
-    controls.bankTransfer.disabled =
-      !bankDetailsSaved && !controls.bankTransfer.checked;
+    controls.bankTransfer.disabled = !bankDetailsSaved;
   }
 }
-
 function updateProviderMethodControls() {
   const controls = getPaymentMethodControls();
 

@@ -249,7 +249,13 @@
             }
           ]
         },
+        /* MANAJEMEN KARYAWAN */
 
+        {
+          id: "cashiers",
+          label: "Manajemen Karyawan",
+          icon: "users"
+        },
         /* PENGATURAN KEDAI */
 
         {
@@ -502,7 +508,8 @@
 
       menu:
         "Tambah, ubah, dan kelola daftar menu kedai",
-
+      cashiers:
+        "Tambah dan kelola karyawan, jabatan, serta hak akses operasional kedai",
       identity:
         "Lihat dan kelola informasi kedai",
 
@@ -615,7 +622,7 @@
     transactions: "transactions",
     reports: "reports",
     menu: "menu",
-
+    cashiers: "cashiers",
     identity: "identity",
     "payment-settings": "payment-settings",
     "tax-service-fees": "tax-service-fees",

@@ -13330,6 +13330,7 @@ $("open-employee-list")?.addEventListener("click", () => {
   openOwnerCashierMode("list");
 });
 
+
 /* =========================================
    INTEGRASI GLOBAL HEADER — OWNER
    KOPIHUB HEADER v3.0.0
@@ -13361,7 +13362,6 @@ document.addEventListener("kopihub:navigate", event => {
       const nav = window.KopiHubNavigation;
       const restored = nav?.back("owner");
 
-      /* PULIHKAN LANGKAH INFORMASI KEDAI */
       if (restored?.page === "identity") {
         document.dispatchEvent(
           new CustomEvent("kopihub:owner-step-restore", {
@@ -13388,12 +13388,14 @@ document.addEventListener("kopihub:navigate", event => {
       return;
     }
 
-    /* PENGGUNA MENYETUJUI UNTUK MENINGGALKAN */
     ownerProfileFormDirty = false;
     ownerProfileSaveConfirmed = false;
   }
 
-  /* HALAMAN UTAMA */
+  /* =========================================
+     HALAMAN UTAMA
+  ========================================= */
+
   const mainPages = {
     home: "home",
     dashboard: "home",
@@ -13411,10 +13413,21 @@ document.addEventListener("kopihub:navigate", event => {
     return;
   }
 
-  /* VALIDASI KEDAI */
+  /* =========================================
+     VALIDASI KEDAI
+  ========================================= */
+
   const shopRequiredActions = [
     "identity",
     "cashiers",
+
+    "employee-create",
+    "employee-list",
+    "employee-roles",
+    "employee-pin",
+    "employee-status",
+    "employee-activity",
+
     "payments",
     "payment-settings",
     "tax-service-fees",
@@ -13430,7 +13443,10 @@ document.addEventListener("kopihub:navigate", event => {
     return;
   }
 
-  /* PENGATURAN */
+  /* =========================================
+     PENGATURAN DAN MANAJEMEN KARYAWAN
+  ========================================= */
+
   switch (action) {
 
     /* INFORMASI KEDAI */
@@ -13440,44 +13456,40 @@ document.addEventListener("kopihub:navigate", event => {
       });
       break;
 
-     
-/* HALAMAN UTAMA MANAJEMEN KARYAWAN */
-case "cashiers":
-  navigateToPage("cashiers", {
-    navigationManaged: true
-  });
-  break;
+    /* HALAMAN UTAMA MANAJEMEN KARYAWAN */
+    case "cashiers":
+      navigateToPage("cashiers", {
+        navigationManaged: true
+      });
+      break;
 
-/* TAMBAH KARYAWAN */
-case "employee-create":
-  navigateToPage("cashiers", {
-    navigationManaged: true
-  });
+    /* TAMBAH KARYAWAN */
+    case "employee-create":
+      navigateToPage("cashiers", {
+        navigationManaged: true
+      });
 
-  openOwnerCashierMode("create");
-  break;
+      openOwnerCashierMode("create");
+      break;
 
-/* DAFTAR KARYAWAN */
-case "employee-list":
-  navigateToPage("cashiers", {
-    navigationManaged: true
-  });
+    /* DAFTAR KARYAWAN */
+    case "employee-list":
+      navigateToPage("cashiers", {
+        navigationManaged: true
+      });
 
-  openOwnerCashierMode("list");
-  break;
+      openOwnerCashierMode("list");
+      break;
 
+    /* PENGATURAN PEMBAYARAN */
+    case "payments":
+    case "payment-settings":
+      navigateToPage("lainnya", {
+        navigationManaged: true
+      });
 
-/* PENGATURAN PEMBAYARAN */
-
-case "payments":
-case "payment-settings":
-  navigateToPage("lainnya", {
-    navigationManaged: true
-  });
-
-  showSettingsPanel("pengaturan-metode-pembayaran");
-  break;
-
+      showSettingsPanel("pengaturan-metode-pembayaran");
+      break;
 
     /* PAJAK DAN BIAYA LAYANAN */
     case "tax-service-fees":
@@ -13497,12 +13509,10 @@ case "payment-settings":
       showSettingsPanel("pengaturan-jam-operasional");
       break;
 
-   /* LOKASI KEDAI */
-case "shop-location":
-  alert(
-    "Halaman Lokasi Kedai belum tersedia."
-  );
-  break;
+    /* LOKASI KEDAI */
+    case "shop-location":
+      alert("Halaman Lokasi Kedai belum tersedia.");
+      break;
 
     /* PENGATURAN AKUN */
     case "account-settings":
@@ -13532,6 +13542,7 @@ case "shop-location":
       break;
   }
 });
+
 
 /* =========================================
    LOGOUT DARI GLOBAL HEADER

@@ -13252,83 +13252,137 @@ if (logoutButton) {
    NAVIGASI SUBMENU MANAJEMEN KARYAWAN
 ========================================= */
 
-function openOwnerCashierMode(mode) {
+function openOwnerCashierMode(mode = "menu") {
+  const page = $("page-cashiers");
+  const navList = page?.querySelector(".kh-ui-nav-list");
   const panel = $("manajemen-kasir");
+
   const form = $("cashier-create-form");
   const message = $("cashier-message");
   const setupPanel = $("cashier-setup-panel");
+  const cashierName = $("cashier-name");
 
-  const listHeading = document.querySelector(
-    "#page-cashiers .cashier-list-heading"
+  const listHeading = page?.querySelector(
+    ".cashier-list-heading"
   );
 
   const listStatus = $("cashier-list-status");
   const listContainer = $("cashier-list");
-  const ownerNote = document.querySelector(
-    "#page-cashiers .owner-only-note"
+
+  const ownerNote = page?.querySelector(
+    ".owner-only-note"
   );
 
-  if (!panel || !form || !listContainer) return;
-
-  panel.hidden = false;
-
-  const showCreate = mode === "create";
-
-  // Formulir pembuatan identitas
-  form.hidden = !showCreate;
-
-  // Pesan formulir
-  if (message) {
-    message.hidden = !showCreate;
+  if (!page || !navList || !panel) {
+    console.error(
+      "Elemen Manajemen Karyawan tidak ditemukan."
+    );
+    return;
   }
 
-  // Panel kode aktivasi
-  if (setupPanel && !showCreate) {
+  /* =========================================
+     MODE MENU UTAMA
+     TAMPILKAN ENAM SUBMENU
+  ========================================= */
+
+  if (mode === "menu") {
+    navList.hidden = false;
+    panel.hidden = true;
+
+    return;
+  }
+
+  const showCreate = mode === "create";
+  const showList = mode === "list";
+
+  if (!showCreate && !showList) {
+    console.warn(
+      "Mode Manajemen Karyawan tidak dikenal:",
+      mode
+    );
+    return;
+  }
+
+  /* =========================================
+     MODE FORM ATAU DAFTAR
+  ========================================= */
+
+  navList.hidden = true;
+  panel.hidden = false;
+
+  /* FORM TAMBAH KARYAWAN */
+  if (form) {
+    form.hidden = !showCreate;
+  }
+
+  /* PESAN STATUS */
+  if (message) {
+    message.hidden = false;
+  }
+
+  /* KODE AKTIVASI */
+  if (setupPanel && showList) {
     setupPanel.hidden = true;
   }
 
-  // Bagian daftar karyawan
+  /* DAFTAR KARYAWAN */
   if (listHeading) {
-    listHeading.hidden = showCreate;
+    listHeading.hidden = !showList;
   }
 
   if (listStatus) {
-    listStatus.hidden = showCreate;
+    listStatus.hidden = !showList;
   }
 
-  listContainer.hidden = showCreate;
+  if (listContainer) {
+    listContainer.hidden = !showList;
+  }
 
   if (ownerNote) {
-    ownerNote.hidden = showCreate;
+    ownerNote.hidden = !showList;
   }
 
-  // Arahkan tampilan ke bagian yang dipilih
+  /* =========================================
+     ARAHKAN KE BAGIAN YANG DIPILIH
+  ========================================= */
+
   if (showCreate) {
-    $("cashier-name")?.focus();
-    form.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  } else {
-    listContainer.scrollIntoView({
+    if (cashierName) {
+      cashierName.focus();
+    }
+
+    form?.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
 
-    // Gunakan fungsi pemuatan daftar yang sudah ada
+    return;
+  }
+
+  if (showList) {
+    listContainer?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    // Gunakan fungsi pemuatan daftar yang sudah ada.
     loadCashierStaff();
   }
 }
 
-/* KARTU NAVIGASI DI HALAMAN MANAJEMEN KARYAWAN */
+/* =========================================
+   TOMBOL SUBMENU DI HALAMAN KARYAWAN
+========================================= */
 
-$("open-employee-create")?.addEventListener("click", () => {
-  openOwnerCashierMode("create");
-});
+$("open-employee-create")?.addEventListener(
+  "click",
+  () => openOwnerCashierMode("create")
+);
 
-$("open-employee-list")?.addEventListener("click", () => {
-  openOwnerCashierMode("list");
-});
+$("open-employee-list")?.addEventListener(
+  "click",
+  () => openOwnerCashierMode("list")
+);
 
 
 /* =========================================

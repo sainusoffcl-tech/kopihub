@@ -530,49 +530,66 @@
     },
 
     owner: {
-      home:
-        "Lihat ringkasan aktivitas dan performa kedai",
+  home:
+    "Lihat ringkasan aktivitas dan performa kedai",
 
-      transactions:
-        "Pantau dan kelola transaksi kedai",
+  transactions:
+    "Pantau dan kelola transaksi kedai",
 
-      reports:
-        "Lihat laporan penjualan dan performa kedai",
+  reports:
+    "Lihat laporan penjualan dan performa kedai",
 
-      menu:
-        "Tambah, ubah, dan kelola daftar menu kedai",
-      cashiers:
-        "Tambah dan kelola karyawan, jabatan, serta hak akses operasional kedai",
-      identity:
-        "Lihat dan kelola informasi kedai",
+  menu:
+    "Tambah, ubah, dan kelola daftar menu kedai",
 
-      "payment-settings":
-        "Atur metode dan rekening pembayaran kedai",
+  "employee-create":
+    "Tambah karyawan baru ke dalam tim kedai",
 
-      "tax-service-fees":
-        "Atur pajak dan ketentuan biaya layanan kedai",
+  "employee-list":
+    "Lihat dan kelola daftar karyawan kedai",
 
-      "business-hours":
-        "Atur jadwal dan jam operasional kedai",
+  "employee-roles":
+    "Atur jabatan dan hak akses setiap karyawan",
 
-      "shop-location":
-        "Kelola alamat dan lokasi kedai",
+  "employee-pin":
+    "Kelola akun dan PIN akses karyawan",
 
-      "account-settings":
-        "Lihat dan kelola profil pemilik kedai",
+  "employee-status":
+    "Pantau dan kelola status aktif karyawan",
 
-      "account-security":
-        "Kelola keamanan dan perlindungan akun",
+  "employee-activity":
+    "Lihat riwayat aktivitas karyawan",
 
-      "change-password":
-        "Ubah kata sandi akun",
+  identity:
+    "Lihat dan kelola informasi kedai",
 
-      "notification-preferences":
-        "Atur preferensi pemberitahuan akun",
+  "payment-settings":
+    "Atur metode dan rekening pembayaran kedai",
 
-      logout:
-        "Keluar dari akun"
-    },
+  "tax-service-fees":
+    "Atur pajak dan ketentuan biaya layanan kedai",
+
+  "business-hours":
+    "Atur jadwal dan jam operasional kedai",
+
+  "shop-location":
+    "Kelola alamat dan lokasi kedai",
+
+  "account-settings":
+    "Lihat dan kelola profil pemilik kedai",
+
+  "account-security":
+    "Kelola keamanan dan perlindungan akun",
+
+  "change-password":
+    "Ubah kata sandi akun",
+
+  "notification-preferences":
+    "Atur preferensi pemberitahuan akun",
+
+  logout:
+    "Keluar dari akun"
+},
 
     cashier: {
       home:

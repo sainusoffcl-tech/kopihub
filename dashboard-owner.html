@@ -3102,6 +3102,7 @@ a,
 </section>
 
 
+
 <!-- FORMULIR TRANSFER BANK -->
 <section
   class="panel"
@@ -3117,21 +3118,19 @@ a,
 
   <div class="payment-method-upload">
 
+    <!-- NAMA BANK -->
     <label for="bank-transfer-bank-name">
       <strong>Nama Bank</strong>
     </label>
 
-    <select id="bank-transfer-bank-name">
-      <option value="">Pilih Bank</option>
-      <option value="BCA">Bank BCA</option>
-      <option value="BRI">Bank BRI</option>
-      <option value="BNI">Bank BNI</option>
-      <option value="Mandiri">Bank Mandiri</option>
-      <option value="BSI">Bank Syariah Indonesia</option>
-      <option value="Lainnya">Bank Lainnya</option>
+    <select
+      id="bank-transfer-bank-name"
+      required
+    >
+      <option value="">Memuat daftar bank...</option>
     </select>
 
-
+    <!-- NOMOR REKENING -->
     <label for="bank-transfer-account-number">
       <strong>Nomor Rekening</strong>
     </label>
@@ -3142,9 +3141,19 @@ a,
       inputmode="numeric"
       autocomplete="off"
       placeholder="Masukkan nomor rekening"
+      maxlength="15"
+      pattern="[0-9]*"
+      required
     >
 
+    <small
+      id="bank-transfer-account-number-hint"
+      class="muted"
+    >
+      Pilih bank untuk melihat ketentuan nomor rekening.
+    </small>
 
+    <!-- NAMA PEMILIK REKENING -->
     <label for="bank-transfer-account-holder">
       <strong>Nama Pemilik Rekening</strong>
     </label>
@@ -3154,8 +3163,11 @@ a,
       id="bank-transfer-account-holder"
       autocomplete="off"
       placeholder="Sesuai nama pada rekening"
+      maxlength="150"
+      required
     >
 
+    <!-- STATUS DETAIL REKENING -->
     <p
       id="bank-transfer-details-status"
       class="muted"
@@ -3167,6 +3179,7 @@ a,
 
   </div>
 
+  <!-- PESAN FORM -->
   <p
     id="bank-transfer-form-message"
     class="muted"
@@ -3174,6 +3187,7 @@ a,
     aria-live="polite"
   ></p>
 
+  <!-- TOMBOL SIMPAN -->
   <div class="button-stack">
     <button
       type="button"
@@ -3184,6 +3198,7 @@ a,
     </button>
   </div>
 </section>
+
 
 
   <!-- PBJT -->
@@ -5354,6 +5369,193 @@ let paymentMethodProviderAvailability = {
 let paymentMethodSaveInProgress = false;
 
 /* =========================================
+   DIREKTORI BANK OWNER KOPIHUB
+========================================= */
+
+let ownerVerifiedBankDirectory = [];
+
+const OWNER_ALLOWED_BANK_CODES = [
+  "BCA",
+  "BRI",
+  "MANDIRI",
+  "BNI",
+  "BSI"
+];
+
+function normalizeOwnerBankCode(value) {
+  const bank = String(value || "").trim().toUpperCase();
+
+  const aliases = {
+    "BANK BCA": "BCA",
+    "BANK CENTRAL ASIA (BCA)": "BCA",
+    "BANK BRI": "BRI",
+    "BANK RAKYAT INDONESIA (BRI)": "BRI",
+    "BANK MANDIRI": "MANDIRI",
+    "MANDIRI": "MANDIRI",
+    "BANK BNI": "BNI",
+    "BANK NEGARA INDONESIA (BNI)": "BNI",
+    "BANK SYARIAH INDONESIA": "BSI",
+    "BANK SYARIAH INDONESIA (BSI)": "BSI"
+  };
+
+  return aliases[bank] || bank;
+}
+
+function getOwnerVerifiedBank(bankCode) {
+  const normalized = normalizeOwnerBankCode(bankCode);
+
+  return ownerVerifiedBankDirectory.find(
+    bank => bank.bank_code === normalized &&
+      bank.validation_status === "verified"
+  ) || null;
+}
+
+async function loadOwnerVerifiedBankDirectory() {
+  const select = $("bank-transfer-bank-name");
+
+  ownerVerifiedBankDirectory = [];
+
+  if (select) {
+    select.innerHTML = "";
+    select.add(new Option("Memuat daftar bank...", ""));
+    select.disabled = true;
+  }
+
+  try {
+    const { data, error } = await client
+      .from("kh_bank_directory")
+      .select(
+        "bank_code,bank_name,valid_account_lengths,validation_status"
+      )
+      .eq("validation_status", "verified")
+      .in("bank_code", OWNER_ALLOWED_BANK_CODES);
+
+    if (error) throw error;
+
+    ownerVerifiedBankDirectory = (data || []).filter(bank =>
+      OWNER_ALLOWED_BANK_CODES.includes(bank.bank_code) &&
+      bank.validation_status === "verified" &&
+      Array.isArray(bank.valid_account_lengths) &&
+      bank.valid_account_lengths.length > 0
+    );
+
+    if (select) {
+      select.innerHTML = "";
+      select.add(new Option("Pilih Bank", ""));
+
+      ownerVerifiedBankDirectory.forEach(bank => {
+        select.add(
+          new Option(bank.bank_name, bank.bank_code)
+        );
+      });
+
+      select.disabled = ownerVerifiedBankDirectory.length === 0;
+    }
+
+    updateOwnerBankAccountValidationUI();
+
+    return ownerVerifiedBankDirectory.length > 0;
+
+  } catch (error) {
+    console.error("Gagal memuat direktori bank:", error);
+
+    ownerVerifiedBankDirectory = [];
+
+    if (select) {
+      select.innerHTML = "";
+      select.add(new Option("Daftar bank tidak tersedia", ""));
+      select.disabled = true;
+    }
+
+    updateOwnerBankAccountValidationUI();
+
+    return false;
+  }
+}
+
+/* =========================================
+   VALIDASI INPUT NOMOR REKENING
+========================================= */
+
+function updateOwnerBankAccountValidationUI() {
+  const bankSelect = $("bank-transfer-bank-name");
+  const numberInput = $("bank-transfer-account-number");
+  const hint = $("bank-transfer-account-number-hint");
+
+  if (!numberInput) return;
+
+  const bank = getOwnerVerifiedBank(bankSelect?.value);
+
+  numberInput.maxLength = 15;
+
+  if (!bank) {
+    if (hint) {
+      hint.textContent =
+        "Pilih salah satu bank yang tersedia.";
+    }
+
+    return;
+  }
+
+  const lengths = bank.valid_account_lengths
+    .map(Number)
+    .filter(length => Number.isInteger(length) && length > 0);
+
+  if (hint) {
+    hint.textContent =
+      "Nomor rekening " + bank.bank_name +
+      " harus " + lengths.join(" atau ") + " digit.";
+  }
+}
+
+function setupOwnerBankAccountValidation() {
+  const bankSelect = $("bank-transfer-bank-name");
+  const numberInput = $("bank-transfer-account-number");
+
+  if (
+    bankSelect &&
+    bankSelect.dataset.bankValidationListener !== "ready"
+  ) {
+    bankSelect.addEventListener("change", () => {
+      updateOwnerBankAccountValidationUI();
+    });
+
+    bankSelect.dataset.bankValidationListener = "ready";
+  }
+
+  if (
+    numberInput &&
+    numberInput.dataset.bankValidationListener !== "ready"
+  ) {
+    numberInput.addEventListener("input", () => {
+      numberInput.value = numberInput.value
+        .replace(/[^0-9]/g, "")
+        .slice(0, 15);
+    });
+
+    numberInput.dataset.bankValidationListener = "ready";
+  }
+}
+
+function isOwnerBankDetailsValid(details) {
+  const bank = getOwnerVerifiedBank(details?.bank_name);
+
+  if (!bank) return false;
+
+  const accountNumber = String(
+    details?.account_number || ""
+  );
+
+  const lengths = bank.valid_account_lengths.map(Number);
+
+  return (
+    /^[0-9]+$/.test(accountNumber) &&
+    lengths.includes(accountNumber.length) &&
+    Boolean(String(details?.account_holder || "").trim())
+  );
+}
+
+/* =========================================
    AMBIL INPUT METODE PEMBAYARAN
 ========================================= */
 
@@ -5517,11 +5719,7 @@ function updateOwnerPaymentMethodLocks() {
     String(details.qris_image_path || "").trim()
   );
 
-  const bankDetailsSaved = Boolean(
-    String(details.bank_name || "").trim() &&
-    String(details.account_number || "").trim() &&
-    String(details.account_holder || "").trim()
-  );
+  const bankDetailsSaved = isOwnerBankDetailsValid(details);
 
   if (controls.qrisStatic) {
     controls.qrisStatic.disabled = !qrisSaved;
@@ -5531,6 +5729,8 @@ function updateOwnerPaymentMethodLocks() {
     controls.bankTransfer.disabled = !bankDetailsSaved;
   }
 }
+
+
 function updateProviderMethodControls() {
   const controls = getPaymentMethodControls();
 
@@ -5659,7 +5859,7 @@ async function loadOwnerPaymentMethods() {
     }
     return;
   }
-
+await loadOwnerVerifiedBankDirectory();
   if (message) {
     message.textContent = "Memuat metode pembayaran...";
   }
@@ -5724,9 +5924,12 @@ async function loadOwnerPaymentMethods() {
     };
 
     if (bankName) {
-      bankName.value = ownerPaymentDetails.bank_name || "";
-    }
+  bankName.value = normalizeOwnerBankCode(
+    ownerPaymentDetails.bank_name
+  );
 
+  updateOwnerBankAccountValidationUI();
+}
     if (bankNumber) {
       bankNumber.value = ownerPaymentDetails.account_number || "";
     }
@@ -5735,11 +5938,9 @@ async function loadOwnerPaymentMethods() {
       bankHolder.value = ownerPaymentDetails.account_holder || "";
     }
 
-    const bankComplete = Boolean(
-      ownerPaymentDetails.bank_name &&
-      ownerPaymentDetails.account_number &&
-      ownerPaymentDetails.account_holder
-    );
+    const bankComplete = isOwnerBankDetailsValid(
+  ownerPaymentDetails
+);
 
     if (bankStatus) {
       bankStatus.textContent = bankComplete
@@ -6178,38 +6379,80 @@ async function saveOwnerBankTransferDetails(
   paymentDetails,
   requireComplete = true
 ) {
-  const bankName = String(paymentDetails?.bankName || "").trim();
-  const accountNumber = String(paymentDetails?.accountNumber || "").trim();
-  const accountHolder = String(paymentDetails?.accountHolder || "").trim();
+  const bankCode = normalizeOwnerBankCode(
+    paymentDetails?.bankName
+  );
 
-  if (requireComplete && (!bankName || !accountNumber || !accountHolder)) {
+  const bank = getOwnerVerifiedBank(bankCode);
+
+  const accountNumber = String(
+    paymentDetails?.accountNumber || ""
+  ).trim();
+
+  const accountHolder = String(
+    paymentDetails?.accountHolder || ""
+  ).trim();
+
+  if (requireComplete && !bank) {
     throw new Error(
-      "Lengkapi nama bank, nomor rekening, dan nama pemilik rekening."
+      "Pilih bank yang sudah terverifikasi."
     );
   }
 
-  if (bankName.length > 100) {
-    throw new Error("Nama bank maksimal 100 karakter.");
+  if (bankCode && !bank) {
+    throw new Error(
+      "Bank tidak tersedia atau belum terverifikasi."
+    );
   }
 
-  if (accountNumber.length > 50) {
-    throw new Error("Nomor rekening maksimal 50 karakter.");
+  if (requireComplete && (!accountNumber || !accountHolder)) {
+    throw new Error(
+      "Lengkapi nomor rekening dan nama pemilik rekening."
+    );
+  }
+
+  if (accountNumber && !/^[0-9]+$/.test(accountNumber)) {
+    throw new Error(
+      "Nomor rekening hanya boleh berisi angka."
+    );
+  }
+
+  if (accountNumber.length > 15) {
+    throw new Error(
+      "Nomor rekening maksimal 15 digit."
+    );
+  }
+
+  if (requireComplete && bank) {
+    const validLengths = bank.valid_account_lengths.map(Number);
+
+    if (!validLengths.includes(accountNumber.length)) {
+      throw new Error(
+        "Nomor rekening " + bank.bank_name +
+        " harus " + validLengths.join(" atau ") + " digit."
+      );
+    }
   }
 
   if (accountHolder.length > 150) {
-    throw new Error("Nama pemilik rekening maksimal 150 karakter.");
+    throw new Error(
+      "Nama pemilik rekening maksimal 150 karakter."
+    );
   }
 
   if (String(selectedShop()?.id || "") !== String(shopId)) {
-    throw new Error("Kedai berubah. Penyimpanan rekening dibatalkan.");
+    throw new Error(
+      "Kedai berubah. Penyimpanan rekening dibatalkan."
+    );
   }
 
   const record = {
     shop_id: shopId,
-    bank_name: bankName || null,
+    bank_name: bank ? bank.bank_code : null,
     account_number: accountNumber || null,
     account_holder: accountHolder || null,
-    qris_image_path: ownerPaymentDetails?.qris_image_path || null,
+    qris_image_path:
+      ownerPaymentDetails?.qris_image_path || null,
     updated_at: new Date().toISOString()
   };
 
@@ -6224,11 +6467,15 @@ async function saveOwnerBankTransferDetails(
   if (error) throw error;
 
   if (!data) {
-    throw new Error("Server tidak mengembalikan detail rekening tersimpan.");
+    throw new Error(
+      "Server tidak mengembalikan detail rekening tersimpan."
+    );
   }
 
   if (String(selectedShop()?.id || "") !== String(shopId)) {
-    throw new Error("Kedai berubah setelah penyimpanan rekening.");
+    throw new Error(
+      "Kedai berubah setelah penyimpanan rekening."
+    );
   }
 
   ownerPaymentDetails = data;
@@ -6245,6 +6492,7 @@ async function saveOwnerBankTransferDetails(
 
   return data;
 }
+
 
 /* =========================================
    SIMPAN QRIS STATIS
@@ -6587,10 +6835,11 @@ function setupPaymentMethodListeners() {
 /* =========================================
    INISIALISASI
 ========================================= */
-
 setupPaymentMethodListeners();
 setupPaymentMethodFormNavigation();
 setupPaymentMethodSaveListeners();
+setupOwnerBankAccountValidation();
+
 
 function getMenuUrl(slug) {
   return new URL(

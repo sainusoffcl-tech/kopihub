@@ -249,13 +249,46 @@
             }
           ]
         },
-        /* MANAJEMEN KARYAWAN */
+    /* MANAJEMEN KARYAWAN */
 
-        {
-          id: "cashiers",
-          label: "Manajemen Karyawan",
-          icon: "users"
-        },
+{
+  id: "group-owner-employees",
+  label: "Manajemen Karyawan",
+  icon: "users",
+
+  children: [
+    {
+      id: "employee-create",
+      label: "Tambah Karyawan",
+      icon: "user-plus"
+    },
+    {
+      id: "employee-list",
+      label: "Daftar Karyawan",
+      icon: "users"
+    },
+    {
+      id: "employee-roles",
+      label: "Jabatan dan Hak Akses",
+      icon: "shield-check"
+    },
+    {
+      id: "employee-pin",
+      label: "Akun dan PIN",
+      icon: "lock-keyhole"
+    },
+    {
+      id: "employee-status",
+      label: "Status Karyawan",
+      icon: "user-check"
+    },
+    {
+      id: "employee-activity",
+      label: "Riwayat Aktivitas",
+      icon: "clipboard-list"
+    }
+  ]
+},
         /* PENGATURAN KEDAI */
 
         {
@@ -622,7 +655,12 @@
     transactions: "transactions",
     reports: "reports",
     menu: "menu",
-    cashiers: "cashiers",
+    "employee-create": "cashiers",
+"employee-list": "cashiers",
+"employee-roles": "cashiers",
+"employee-pin": "cashiers",
+"employee-status": "cashiers",
+"employee-activity": "cashiers",
     identity: "identity",
     "payment-settings": "payment-settings",
     "tax-service-fees": "tax-service-fees",

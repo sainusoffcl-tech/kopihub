@@ -3942,6 +3942,7 @@ const pages = {
   transaksi: $("page-transaksi"),
   laporan: $("page-laporan"),
   lainnya: $("page-lainnya"),
+  cashiers: $("page-cashiers"),
   identity: $("page-identity")
 };
 
@@ -13372,13 +13373,11 @@ document.addEventListener("kopihub:navigate", event => {
       });
       break;
 
-    /* MANAJEMEN KASIR */
+     /* MANAJEMEN KARYAWAN */
     case "cashiers":
-      navigateToPage("lainnya", {
+      navigateToPage("cashiers", {
         navigationManaged: true
       });
-
-      showSettingsPanel("manajemen-kasir");
       break;
 
 /* PENGATURAN PEMBAYARAN */

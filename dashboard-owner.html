@@ -5938,6 +5938,7 @@ function validatePaymentMethodSelection(input) {
   return true;
 }
 
+
 /* =========================================
    SIMPAN PERUBAHAN SWITCH LANGSUNG
 ========================================= */
@@ -5959,17 +5960,29 @@ async function handlePaymentMethodSwitchChange(event) {
     return;
   }
 
+  const controls = getPaymentMethodControls();
+
   const previousValues = {
     ...getOwnerPaymentMethodValues()
   };
+
+  if (input === controls.cash) {
+    previousValues.cash = !input.checked;
+  } else if (input === controls.qrisStatic) {
+    previousValues.qris = !input.checked;
+  } else if (input === controls.qrisDynamic) {
+    previousValues.qrisDynamic = !input.checked;
+  } else if (input === controls.bankTransfer) {
+    previousValues.bankTransfer = !input.checked;
+  } else if (input === controls.virtualAccount) {
+    previousValues.virtualAccount = !input.checked;
+  }
 
   if (!validatePaymentMethodSelection(input)) return;
 
   const newValues = getOwnerPaymentMethodValues();
 
   paymentMethodSaveInProgress = true;
-
-  const controls = getPaymentMethodControls();
 
   Object.values(controls).forEach(control => {
     if (control) control.disabled = true;
@@ -5989,11 +6002,13 @@ async function handlePaymentMethodSwitchChange(event) {
   } catch (error) {
     console.error("Gagal menyimpan status metode:", error);
 
-    if (controls.cash) controls.cash.checked = previousValues.cash;
-    if (controls.qrisStatic) controls.qrisStatic.checked = previousValues.qris;
-    if (controls.qrisDynamic) controls.qrisDynamic.checked = previousValues.qrisDynamic;
-    if (controls.bankTransfer) controls.bankTransfer.checked = previousValues.bankTransfer;
-    if (controls.virtualAccount) controls.virtualAccount.checked = previousValues.virtualAccount;
+    if (String(selectedShop()?.id) === String(shop.id)) {
+      if (controls.cash) controls.cash.checked = previousValues.cash;
+      if (controls.qrisStatic) controls.qrisStatic.checked = previousValues.qris;
+      if (controls.qrisDynamic) controls.qrisDynamic.checked = previousValues.qrisDynamic;
+      if (controls.bankTransfer) controls.bankTransfer.checked = previousValues.bankTransfer;
+      if (controls.virtualAccount) controls.virtualAccount.checked = previousValues.virtualAccount;
+    }
 
     setPaymentMessage(
       "Gagal menyimpan perubahan: " +
@@ -6264,6 +6279,7 @@ async function handleSaveQrisStaticDetails(event) {
     return;
   }
 
+  const shopId = String(shop.id);
   const qrisFile = fileInput?.files?.[0];
 
   if (!qrisFile) {
@@ -6292,12 +6308,14 @@ async function handleSaveQrisStaticDetails(event) {
   paymentMethodSaveInProgress = true;
   if (saveButton) saveButton.disabled = true;
 
-  if (status) status.textContent = "Mengunggah dan menyimpan gambar QRIS...";
+  if (status) {
+    status.textContent = "Mengunggah dan menyimpan gambar QRIS...";
+  }
 
   try {
     await uploadOwnerQrisImage(shop.id, qrisFile);
 
-    if (String(selectedShop()?.id) !== String(shop.id)) return;
+    if (String(selectedShop()?.id || "") !== shopId) return;
 
     const values = {
       ...getOwnerPaymentMethodValues(),
@@ -6307,7 +6325,7 @@ async function handleSaveQrisStaticDetails(event) {
 
     await saveOwnerPaymentMethodStatuses(shop.id, values);
 
-    if (String(selectedShop()?.id) !== String(shop.id)) return;
+    if (String(selectedShop()?.id || "") !== shopId) return;
 
     const controls = getPaymentMethodControls();
 
@@ -6316,28 +6334,34 @@ async function handleSaveQrisStaticDetails(event) {
 
     if (fileInput) fileInput.value = "";
 
+    showSettingsPanel("pengaturan-metode-pembayaran");
+
+    await loadOwnerPaymentMethods();
+
+    if (String(selectedShop()?.id || "") !== shopId) return;
+
     setPaymentMessage(
       "QRIS Statis berhasil disimpan dan diaktifkan.",
       "payment-methods-message"
     );
 
-    showSettingsPanel("pengaturan-metode-pembayaran");
-
-    await loadOwnerPaymentMethods();
-
   } catch (error) {
     console.error("Gagal menyimpan QRIS Statis:", error);
 
-    setPaymentMessage(
-      "Gagal menyimpan QRIS: " +
-      (error.message || "Terjadi kesalahan."),
-      "qris-static-form-message"
-    );
+    if (String(selectedShop()?.id || "") === shopId) {
+      setPaymentMessage(
+        "Gagal menyimpan QRIS: " +
+        (error.message || "Terjadi kesalahan."),
+        "qris-static-form-message"
+      );
+    }
 
   } finally {
     paymentMethodSaveInProgress = false;
 
-    if (saveButton) saveButton.disabled = false;
+    if (String(selectedShop()?.id || "") === shopId) {
+      if (saveButton) saveButton.disabled = false;
+    }
   }
 }
 
@@ -6376,6 +6400,8 @@ async function handleSaveBankTransferDetails(event) {
     return;
   }
 
+  const shopId = String(shop.id);
+
   const paymentDetails = {
     bankName: bankNameInput?.value || "",
     accountNumber: bankNumberInput?.value || "",
@@ -6397,7 +6423,7 @@ async function handleSaveBankTransferDetails(event) {
       true
     );
 
-    if (String(selectedShop()?.id) !== String(shop.id)) return;
+    if (String(selectedShop()?.id || "") !== shopId) return;
 
     const values = {
       ...getOwnerPaymentMethodValues(),
@@ -6406,7 +6432,7 @@ async function handleSaveBankTransferDetails(event) {
 
     await saveOwnerPaymentMethodStatuses(shop.id, values);
 
-    if (String(selectedShop()?.id) !== String(shop.id)) return;
+    if (String(selectedShop()?.id || "") !== shopId) return;
 
     const controls = getPaymentMethodControls();
 
@@ -6414,28 +6440,34 @@ async function handleSaveBankTransferDetails(event) {
       controls.bankTransfer.checked = true;
     }
 
+    showSettingsPanel("pengaturan-metode-pembayaran");
+
+    await loadOwnerPaymentMethods();
+
+    if (String(selectedShop()?.id || "") !== shopId) return;
+
     setPaymentMessage(
       "Transfer Bank berhasil disimpan dan diaktifkan.",
       "payment-methods-message"
     );
 
-    showSettingsPanel("pengaturan-metode-pembayaran");
-
-    await loadOwnerPaymentMethods();
-
   } catch (error) {
     console.error("Gagal menyimpan Transfer Bank:", error);
 
-    setPaymentMessage(
-      "Gagal menyimpan Transfer Bank: " +
-      (error.message || "Terjadi kesalahan."),
-      "bank-transfer-form-message"
-    );
+    if (String(selectedShop()?.id || "") === shopId) {
+      setPaymentMessage(
+        "Gagal menyimpan Transfer Bank: " +
+        (error.message || "Terjadi kesalahan."),
+        "bank-transfer-form-message"
+      );
+    }
 
   } finally {
     paymentMethodSaveInProgress = false;
 
-    if (saveButton) saveButton.disabled = false;
+    if (String(selectedShop()?.id || "") === shopId) {
+      if (saveButton) saveButton.disabled = false;
+    }
   }
 }
 

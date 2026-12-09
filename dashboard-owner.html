@@ -13249,6 +13249,88 @@ if (logoutButton) {
 
 
 /* =========================================
+   NAVIGASI SUBMENU MANAJEMEN KARYAWAN
+========================================= */
+
+function openOwnerCashierMode(mode) {
+  const panel = $("manajemen-kasir");
+  const form = $("cashier-create-form");
+  const message = $("cashier-message");
+  const setupPanel = $("cashier-setup-panel");
+
+  const listHeading = document.querySelector(
+    "#page-cashiers .cashier-list-heading"
+  );
+
+  const listStatus = $("cashier-list-status");
+  const listContainer = $("cashier-list");
+  const ownerNote = document.querySelector(
+    "#page-cashiers .owner-only-note"
+  );
+
+  if (!panel || !form || !listContainer) return;
+
+  panel.hidden = false;
+
+  const showCreate = mode === "create";
+
+  // Formulir pembuatan identitas
+  form.hidden = !showCreate;
+
+  // Pesan formulir
+  if (message) {
+    message.hidden = !showCreate;
+  }
+
+  // Panel kode aktivasi
+  if (setupPanel && !showCreate) {
+    setupPanel.hidden = true;
+  }
+
+  // Bagian daftar karyawan
+  if (listHeading) {
+    listHeading.hidden = showCreate;
+  }
+
+  if (listStatus) {
+    listStatus.hidden = showCreate;
+  }
+
+  listContainer.hidden = showCreate;
+
+  if (ownerNote) {
+    ownerNote.hidden = showCreate;
+  }
+
+  // Arahkan tampilan ke bagian yang dipilih
+  if (showCreate) {
+    $("cashier-name")?.focus();
+    form.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  } else {
+    listContainer.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    // Gunakan fungsi pemuatan daftar yang sudah ada
+    loadCashierStaff();
+  }
+}
+
+/* KARTU NAVIGASI DI HALAMAN MANAJEMEN KARYAWAN */
+
+$("open-employee-create")?.addEventListener("click", () => {
+  openOwnerCashierMode("create");
+});
+
+$("open-employee-list")?.addEventListener("click", () => {
+  openOwnerCashierMode("list");
+});
+
+/* =========================================
    INTEGRASI GLOBAL HEADER — OWNER
    KOPIHUB HEADER v3.0.0
 ========================================= */
@@ -13358,12 +13440,32 @@ document.addEventListener("kopihub:navigate", event => {
       });
       break;
 
-     /* MANAJEMEN KARYAWAN */
-    case "cashiers":
-      navigateToPage("cashiers", {
-        navigationManaged: true
-      });
-      break;
+     
+/* HALAMAN UTAMA MANAJEMEN KARYAWAN */
+case "cashiers":
+  navigateToPage("cashiers", {
+    navigationManaged: true
+  });
+  break;
+
+/* TAMBAH KARYAWAN */
+case "employee-create":
+  navigateToPage("cashiers", {
+    navigationManaged: true
+  });
+
+  openOwnerCashierMode("create");
+  break;
+
+/* DAFTAR KARYAWAN */
+case "employee-list":
+  navigateToPage("cashiers", {
+    navigationManaged: true
+  });
+
+  openOwnerCashierMode("list");
+  break;
+
 
 /* PENGATURAN PEMBAYARAN */
 

@@ -1195,18 +1195,22 @@ textarea {
 
 /* =========================================
    KOPIHUB — RECEIPT SECURITY WATERMARK
-   Versi 2.0.0
+   Versi 2.1.0
    ========================================= */
 
 #receiptSection {
+  display: none;
+}
+
+#receiptCard {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   background-color: #FFFFFF;
 }
 
-/* Watermark memenuhi seluruh halaman */
-#receiptSection::before {
+/* Watermark berada di dalam kartu struk */
+#receiptCard::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1219,19 +1223,19 @@ textarea {
   background-size: 560px 360px;
 }
 
-/* Isi struk berada di depan watermark */
-#receiptSection > * {
+/* Semua isi struk berada di atas watermark */
+#receiptCard > * {
   position: relative;
   z-index: 1;
 }
 
-/* Dukungan hasil cetak */
 @media print {
-  #receiptSection {
+  #receiptCard {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 }
+
 
 /* =====================================================
    14. FOOTER
@@ -2872,15 +2876,9 @@ async function loadQuote() {
   }
 }
 
-/* =========================================
-   MUAT QUOTE
-========================================= */
-
-loadQuote();
-
 
 function applyReceiptWatermark() {
-  const receipt = document.getElementById("receiptSection");
+  const receipt = document.getElementById("receiptCard");
   const shopElement = document.getElementById("receiptShop");
 
   if (!receipt || !shopElement) return;
@@ -2891,7 +2889,7 @@ function applyReceiptWatermark() {
   const watermarkText = `KopiHub • ${shopName}`;
 
   const escapeXML = (value) =>
-    value.replace(/[<>&"']/g, (char) => ({
+    value.replace(/[<>&"']/g, char => ({
       "<": "&lt;",
       ">": "&gt;",
       "&": "&amp;",
@@ -2911,6 +2909,7 @@ function applyReceiptWatermark() {
          font-family="Arial, sans-serif"
          font-size="19"
          font-weight="700">
+
         <text x="-220" y="65">${safeText}</text>
         <text x="140" y="65">${safeText}</text>
         <text x="500" y="65">${safeText}</text>
@@ -2918,6 +2917,7 @@ function applyReceiptWatermark() {
         <text x="-220" y="245">${safeText}</text>
         <text x="140" y="245">${safeText}</text>
         <text x="500" y="245">${safeText}</text>
+
       </g>
     </svg>
   `;
@@ -2925,10 +2925,12 @@ function applyReceiptWatermark() {
   const watermarkURL =
     `url("data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}")`;
 
-  receipt.style.setProperty("--receipt-watermark", watermarkURL);
+  receipt.style.setProperty(
+    "--receipt-watermark",
+    watermarkURL
+  );
 }
 
-   
 /* =========================================
    TAMPILKAN BUKTI PESANAN
 ========================================= */

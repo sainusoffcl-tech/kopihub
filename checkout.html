@@ -1228,7 +1228,25 @@ textarea {
   position: relative;
   z-index: 1;
 }
+/* =========================================
+   WATERMARK STRUK — LATAR TRANSPARAN
+========================================= */
 
+#receiptCard .receipt-mark,
+#receiptCard .receipt-code,
+#receiptCard .receipt-status {
+  background-color:rgba(237,243,237,.72);
+}
+
+/* Dark mode */
+html[data-theme="dark"] #receiptCard .receipt-mark,
+html[data-theme="dark"] #receiptCard .receipt-code,
+html[data-theme="dark"] #receiptCard .receipt-status,
+body.dark-mode #receiptCard .receipt-mark,
+body.dark-mode #receiptCard .receipt-code,
+body.dark-mode #receiptCard .receipt-status {
+  background-color:rgba(32,60,43,.78);
+}
 @media print {
   #receiptCard {
     -webkit-print-color-adjust: exact;
@@ -3389,18 +3407,30 @@ form.addEventListener("submit", async event => {
       total: serverTotal
     };
 
-    /* 14. SIMPAN STRUK DAN TAMPILKAN */
+/* =========================================
+   14. SIMPAN STRUK DAN TAMPILKAN
+   KUNCI IDEMPOTENSI DIPERTAHANKAN
+   SAMPAI STRUK BERHASIL DITAMPILKAN
+========================================= */
 
-    sessionStorage.setItem(
-      "kopihubLastReceipt",
-      JSON.stringify(receiptData)
-    );
+sessionStorage.setItem(
+  "kopihubLastReceipt",
+  JSON.stringify(receiptData)
+);
 
-    sessionStorage.removeItem("kopihubCheckout");
-    sessionStorage.removeItem(IDEMPOTENCY_STORAGE_KEY);
+/*
+ * Tampilkan struk terlebih dahulu.
+ * Jika gagal, proses masuk catch dan
+ * kunci idempotensi tetap tersimpan.
+ */
+showReceipt(receiptData);
 
-    showReceipt(receiptData);
-
+/*
+ * Hapus data checkout dan kunci hanya
+ * setelah struk berhasil ditampilkan.
+ */
+sessionStorage.removeItem("kopihubCheckout");
+sessionStorage.removeItem(IDEMPOTENCY_STORAGE_KEY);
   } catch (error) {
     console.error("Checkout error:", error);
 

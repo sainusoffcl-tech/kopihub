@@ -4409,6 +4409,7 @@ function navigateToPage(pageName, options = {}) {
     showReportPanel("report-summary-panel", true, true);
   }
 
+
   /* PERBARUI LAPORAN */
   if (
     pageName === "laporan" &&
@@ -4417,7 +4418,12 @@ function navigateToPage(pageName, options = {}) {
   ) {
     updateReport();
   }
+
+  /* PERBARUI TOOLBAR SETELAH NAVIGASI */
+  updateOwnerStickyTitle();
+  updateGlobalBackButton();
 }
+
 
 
 function goBackPage() {

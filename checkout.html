@@ -2323,30 +2323,30 @@ let quoteReady = false;
 
 const paymentMethodConfig = {
   cash: {
-    title:"Tunai",
-    description:"Bayar tunai langsung kepada staf kedai.",
-    icon:"💵"
+    title: "Tunai",
+    description: "Bayar tunai langsung kepada staf kedai.",
+    icon: "💵"
   },
   qris: {
-    title:"QRIS",
-    description:"Bayar menggunakan QRIS kedai.",
-    icon:"▦"
+    title: "QRIS",
+    description: "Bayar menggunakan QRIS kedai.",
+    icon: "▦"
   },
   bank_transfer: {
-    title:"Transfer Bank",
-    description:"Transfer ke rekening kedai sesuai instruksi staf.",
-    icon:"🏦"
+    title: "Transfer Bank",
+    description: "Transfer ke rekening kedai sesuai instruksi staf.",
+    icon: "🏦"
   }
 };
 
 const paymentTimingConfig = {
   before: {
-    title:"Bayar di Awal",
-    description:"Pembayaran dilakukan sebelum pesanan diproses."
+    title: "Bayar di Awal",
+    description: "Pembayaran dilakukan sebelum pesanan diproses."
   },
   after: {
-    title:"Bayar di Akhir",
-    description:"Pembayaran dilakukan setelah pesanan diproses."
+    title: "Bayar di Akhir",
+    description: "Pembayaran dilakukan setelah pesanan diproses."
   }
 };
 
@@ -2410,17 +2410,17 @@ function renderPaymentOptions(
         <span class="payment-box">
           ${option.icon ? `
             <span class="payment-icon">
-              ${option.icon}
+              ${escapeHTML(option.icon)}
             </span>
           ` : ""}
 
           <span class="payment-content">
             <span class="payment-title">
-              ${option.title}
+              ${escapeHTML(option.title)}
             </span>
 
             <span class="payment-desc">
-              ${option.description}
+              ${escapeHTML(option.description)}
             </span>
           </span>
         </span>
@@ -2430,6 +2430,7 @@ function renderPaymentOptions(
 
   return true;
 }
+
 
 /* =========================================
    MUAT PENGATURAN PEMBAYARAN
@@ -2498,6 +2499,7 @@ function renderPaymentSettings(methods, timings) {
   return true;
 }
 
+
 /* =========================================
    INFORMASI KEBIJAKAN PEMBAYARAN
 ========================================= */
@@ -2530,6 +2532,11 @@ function renderPaymentNotice() {
     "Silakan pilih waktu pembayaran yang diinginkan.";
 }
 
+
+/* =========================================
+   RENDER RINGKASAN PESANAN
+========================================= */
+
 function renderOrder() {
   if (invalidCart || !items.length) {
     orderItemsEl.innerHTML = `
@@ -2551,7 +2558,7 @@ function renderOrder() {
   }
 
   subtotal = items.reduce(
-    (sum,item) => sum + item.price * item.qty,
+    (sum, item) => sum + item.price * item.qty,
     0
   );
 
@@ -2591,6 +2598,7 @@ function renderOrder() {
 
 renderOrder();
 
+
 /* =========================================
    KUNCI IDEMPOTENSI
 ========================================= */
@@ -2611,6 +2619,7 @@ function getIdempotencyKey(payloadFingerprint) {
 
   if (
     saved &&
+    typeof saved.key === "string" &&
     saved.key &&
     saved.fingerprint === payloadFingerprint
   ) {
@@ -2622,29 +2631,30 @@ function getIdempotencyKey(payloadFingerprint) {
   sessionStorage.setItem(
     IDEMPOTENCY_STORAGE_KEY,
     JSON.stringify({
-      key:newKey,
-      fingerprint:payloadFingerprint
+      key: newKey,
+      fingerprint: payloadFingerprint
     })
   );
 
   return newKey;
 }
 
+
 /* =========================================
    PANGGIL CREATE ORDER
 ========================================= */
 
 async function callCreateOrder(payload) {
-  const response = await fetch(FUNCTION_URL,{
-    method:"POST",
+  const response = await fetch(FUNCTION_URL, {
+    method: "POST",
 
-    headers:{
-      "Content-Type":"application/json",
-      "apikey":SUPABASE_PUBLISHABLE_KEY,
-      "Authorization":"Bearer " + SUPABASE_PUBLISHABLE_KEY
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
     },
 
-    body:JSON.stringify(payload)
+    body: JSON.stringify(payload)
   });
 
   let result = {};
@@ -2728,7 +2738,10 @@ async function loadQuote() {
       );
     }
 
-    updateOfficialShopName(officialShopName);
+    const verifiedShopName =
+      officialShopName.trim().slice(0, 150);
+
+    updateOfficialShopName(verifiedShopName);
 
     const serverSubtotal = validMoney(
       getResponseValue(result, ["subtotal"])
@@ -2806,7 +2819,7 @@ async function loadQuote() {
     /* SIMPAN QUOTE */
 
     quoteData = {
-      shopName: shopName,
+      shopName: verifiedShopName,
       subtotal: serverSubtotal,
       tax: serverTax,
       percent: serverPercent,
@@ -2834,7 +2847,7 @@ async function loadQuote() {
 
     console.log("[KopiHub Checkout] Quote berhasil:", {
       shopSlug,
-      shopName,
+      shopName: verifiedShopName,
       methods: availablePaymentMethods,
       timings: availablePaymentTimings,
       quoteData
@@ -2877,18 +2890,39 @@ async function loadQuote() {
 }
 
 
-function applyReceiptWatermark() {
-  const receipt = document.getElementById("receiptCard");
-  const shopElement = document.getElementById("receiptShop");
+/* =========================================
+   WATERMARK KEAMANAN STRUK
+========================================= */
 
-  if (!receipt || !shopElement) return;
+function applyReceiptWatermark() {
+  const receiptCard =
+    document.getElementById("receiptCard");
+
+  const shopElement =
+    document.getElementById("receiptShop");
+
+  if (!receiptCard || !shopElement) {
+    console.warn(
+      "[KopiHub Receipt] Elemen struk atau nama kedai tidak ditemukan."
+    );
+
+    return false;
+  }
 
   const shopName = shopElement.textContent.trim();
-  if (!shopName) return;
 
-  const watermarkText = `KopiHub • ${shopName}`;
+  if (!shopName) {
+    console.warn(
+      "[KopiHub Receipt] Nama kedai kosong."
+    );
 
-  const escapeXML = (value) =>
+    return false;
+  }
+
+  const watermarkText =
+    `KopiHub • ${shopName}`;
+
+  const escapeXML = value =>
     value.replace(/[<>&"']/g, char => ({
       "<": "&lt;",
       ">": "&gt;",
@@ -2901,8 +2935,10 @@ function applyReceiptWatermark() {
 
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg"
-         width="560" height="360"
+         width="560"
+         height="360"
          viewBox="0 0 560 360">
+
       <g transform="rotate(-28 280 180)"
          fill="#174C38"
          fill-opacity="0.14"
@@ -2925,22 +2961,44 @@ function applyReceiptWatermark() {
   const watermarkURL =
     `url("data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}")`;
 
-  receipt.style.setProperty(
+  receiptCard.style.setProperty(
     "--receipt-watermark",
     watermarkURL
   );
+
+  return true;
 }
+
 
 /* =========================================
    TAMPILKAN BUKTI PESANAN
 ========================================= */
 
 function showReceipt(data) {
-  document.getElementById("receiptShop").textContent =
-    data.shopName;
+  const receiptSection =
+    document.getElementById("receiptSection");
 
-  // Terapkan watermark sesuai nama kedai
-  applyReceiptWatermark();
+  const receiptCard =
+    document.getElementById("receiptCard");
+
+  if (!receiptSection || !receiptCard) {
+    throw new Error(
+      "Tampilan struk tidak ditemukan."
+    );
+  }
+
+  if (
+    !data ||
+    typeof data.shopName !== "string" ||
+    !data.shopName.trim()
+  ) {
+    throw new Error(
+      "Nama kedai pada struk tidak valid."
+    );
+  }
+
+  document.getElementById("receiptShop").textContent =
+    data.shopName.trim();
 
   document.getElementById("receiptOrderCode").textContent =
     data.orderCode;
@@ -3004,6 +3062,17 @@ function showReceipt(data) {
     "lacak-pesanan.html?kode=" +
     encodeURIComponent(data.orderCode);
 
+  /*
+   * Watermark dipasang setelah nama kedai
+   * dimasukkan ke elemen receiptShop.
+   */
+
+  if (!applyReceiptWatermark()) {
+    throw new Error(
+      "Watermark struk gagal diterapkan."
+    );
+  }
+
   document.getElementById("checkoutForm").style.display =
     "none";
 
@@ -3012,14 +3081,14 @@ function showReceipt(data) {
 
   statusBox.style.display = "none";
 
-  document.getElementById("receiptSection").style.display =
-    "block";
+  receiptSection.style.display = "block";
 
   window.scrollTo({
     top: 0,
     behavior: "smooth"
   });
 }
+
 
 /* =========================================
    KIRIM PESANAN
@@ -3036,6 +3105,7 @@ form.addEventListener("submit", async event => {
     showStatus(
       "Keranjang tidak valid. Kembali ke menu dan pilih produk kembali."
     );
+
     return;
   }
 
@@ -3045,6 +3115,7 @@ form.addEventListener("submit", async event => {
     showStatus(
       "Ringkasan pembayaran belum siap. Silakan tunggu sebentar."
     );
+
     return;
   }
 
@@ -3075,14 +3146,19 @@ form.addEventListener("submit", async event => {
 
   if (!customerName) {
     showStatus("Nama pelanggan wajib diisi.");
+
     document.getElementById("customerName").focus();
+
     return;
   }
 
   /* 5. VALIDASI NOMOR MEJA */
 
   if (!table) {
-    showStatus("Silakan pilih nomor meja terlebih dahulu.");
+    showStatus(
+      "Silakan pilih nomor meja terlebih dahulu."
+    );
+
     return;
   }
 
@@ -3100,6 +3176,7 @@ form.addEventListener("submit", async event => {
     showStatus(
       "Waktu pembayaran tidak diizinkan kedai. Silakan muat ulang Checkout."
     );
+
     return;
   }
 
@@ -3122,6 +3199,7 @@ form.addEventListener("submit", async event => {
     showStatus(
       "Metode pembayaran tidak tersedia. Silakan muat ulang Checkout."
     );
+
     return;
   }
 
@@ -3150,7 +3228,8 @@ form.addEventListener("submit", async event => {
     paymentTiming: timing.value
   };
 
-  const payloadFingerprint = JSON.stringify(payload);
+  const payloadFingerprint =
+    JSON.stringify(payload);
 
   let idempotencyKey;
 
@@ -3162,6 +3241,7 @@ form.addEventListener("submit", async event => {
     showStatus(
       error.message || "Gagal menyiapkan transaksi."
     );
+
     return;
   }
 
@@ -3228,6 +3308,17 @@ form.addEventListener("submit", async event => {
       );
     }
 
+    if (
+      serverSubtotal !== quoteData.subtotal ||
+      serverTax !== quoteData.tax ||
+      serverTotal !== quoteData.total ||
+      serverTaxPercent !== quoteData.percent
+    ) {
+      throw new Error(
+        "Rincian pembayaran akhir berbeda dari Quote. Periksa pesanan melalui dashboard kasir."
+      );
+    }
+
     /* 11. VALIDASI PEMBAYARAN DARI SERVER */
 
     const serverPaymentMethod = getResponseValue(result, [
@@ -3249,23 +3340,17 @@ form.addEventListener("submit", async event => {
       );
     }
 
-    /* 12. AMBIL NAMA RESMI KEDAI DARI RESPONS PESANAN */
+    /* 12. AMBIL NAMA RESMI KEDAI */
 
     const finalShopName = getResponseValue(result, [
       "shop_name",
       "shopName"
     ]);
 
-    /*
-     * Respons pesanan menjadi sumber utama.
-     * Jika server tidak mengirim ulang nama pada respons akhir,
-     * gunakan nama resmi yang sudah diterima dan divalidasi
-     * melalui respons Quote.
-     */
     const receiptShopName =
       typeof finalShopName === "string" &&
       finalShopName.trim()
-        ? finalShopName.trim().slice(0,150)
+        ? finalShopName.trim().slice(0, 150)
         : quoteData.shopName;
 
     if (
@@ -3330,15 +3415,17 @@ form.addEventListener("submit", async event => {
   }
 });
 
+
 /* =========================================
    SIMPAN SEBAGAI PDF
 ========================================= */
 
 document
   .getElementById("printReceiptBtn")
-  .addEventListener("click",() => {
+  .addEventListener("click", () => {
     window.print();
   });
+
 
 /* =========================================
    SIMPAN SEBAGAI FOTO
@@ -3347,8 +3434,8 @@ document
 const savePhotoBtn =
   document.getElementById("savePhotoBtn");
 
-function canvasToBlob(canvas,type,quality) {
-  return new Promise((resolve,reject) => {
+function canvasToBlob(canvas, type, quality) {
+  return new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
       if (blob) {
         resolve(blob);
@@ -3357,27 +3444,33 @@ function canvasToBlob(canvas,type,quality) {
           new Error("Gagal membuat file gambar.")
         );
       }
-    },type,quality);
+    }, type, quality);
   });
 }
 
 function safeFileName(value) {
   return String(value || "bukti-pesanan")
-    .replace(/[^a-z0-9_-]/gi,"-")
-    .replace(/-+/g,"-")
-    .slice(0,70);
+    .replace(/[^a-z0-9_-]/gi, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 70);
 }
 
-savePhotoBtn.addEventListener("click",async () => {
+savePhotoBtn.addEventListener("click", async () => {
   if (typeof window.html2canvas !== "function") {
     showStatus(
       "Fitur gambar belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman."
     );
+
     return;
   }
 
   const receiptCard =
     document.getElementById("receiptCard");
+
+  if (!receiptCard) {
+    showStatus("Elemen struk tidak ditemukan.");
+    return;
+  }
 
   const originalText = savePhotoBtn.textContent;
 
@@ -3387,25 +3480,25 @@ savePhotoBtn.addEventListener("click",async () => {
   try {
     const receiptWidth = Math.min(
       360,
-      Math.max(280,window.innerWidth - 32)
+      Math.max(280, window.innerWidth - 32)
     );
 
     const canvas = await window.html2canvas(
       receiptCard,
       {
-        scale:2,
-        backgroundColor:"#ffffff",
-        useCORS:true,
-        logging:false,
-        scrollX:0,
-        scrollY:0,
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        logging: false,
+        scrollX: 0,
+        scrollY: 0,
 
-        windowWidth:Math.max(
+        windowWidth: Math.max(
           document.documentElement.clientWidth,
           receiptCard.scrollWidth
         ),
 
-        onclone:clonedDocument => {
+        onclone: clonedDocument => {
           const clonedCard =
             clonedDocument.getElementById("receiptCard");
 
@@ -3569,23 +3662,23 @@ savePhotoBtn.addEventListener("click",async () => {
     const photoFile = new File(
       [blob],
       fileName,
-      {type:"image/jpeg"}
+      { type: "image/jpeg" }
     );
 
     if (
       navigator.share &&
       navigator.canShare &&
-      navigator.canShare({files:[photoFile]})
+      navigator.canShare({ files: [photoFile] })
     ) {
       await navigator.share({
-        files:[photoFile],
-        title:"Bukti Pesanan KopiHub",
-        text:"Bukti pesanan " + orderCode
+        files: [photoFile],
+        title: "Bukti Pesanan KopiHub",
+        text: "Bukti pesanan " + orderCode
       });
 
     } else {
       const imageUrl = URL.createObjectURL(blob);
-      const newWindow = window.open(imageUrl,"_blank");
+      const newWindow = window.open(imageUrl, "_blank");
 
       if (!newWindow) {
         const link = document.createElement("a");
@@ -3600,12 +3693,12 @@ savePhotoBtn.addEventListener("click",async () => {
 
       setTimeout(() => {
         URL.revokeObjectURL(imageUrl);
-      },60000);
+      }, 60000);
     }
 
   } catch (error) {
     if (error && error.name !== "AbortError") {
-      console.error("Save photo error:",error);
+      console.error("Save photo error:", error);
 
       showStatus(
         "Foto belum berhasil dibuat. Silakan coba kembali atau gunakan Simpan sebagai PDF."

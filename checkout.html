@@ -1192,8 +1192,10 @@ textarea {
   line-height:1.5;
 }
 
+
 /* =========================================
-   KOPIHUB — FULL RECEIPT SECURITY WATERMARK
+   KOPIHUB — RECEIPT SECURITY WATERMARK
+   Versi 2.0.0
    ========================================= */
 
 #receiptSection {
@@ -1203,7 +1205,7 @@ textarea {
   background-color: #FFFFFF;
 }
 
-/* Watermark memenuhi seluruh halaman struk */
+/* Watermark memenuhi seluruh halaman */
 #receiptSection::before {
   content: "";
   position: absolute;
@@ -1211,19 +1213,19 @@ textarea {
   z-index: 0;
   pointer-events: none;
 
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180'%3E%3Cg transform='rotate(-25 160 90)' fill='%23123B2C' fill-opacity='.10' font-family='Arial' font-size='13' font-weight='700' letter-spacing='1'%3E%3Ctext x='-50' y='35'%3EKOPIHUB %E2%80%A2 BUKTI PESANAN RESMI%3C/text%3E%3Ctext x='-50' y='95'%3EKOPIHUB %E2%80%A2 BUKTI PESANAN RESMI%3C/text%3E%3Ctext x='-50' y='155'%3EKOPIHUB %E2%80%A2 BUKTI PESANAN RESMI%3C/text%3E%3C/g%3E%3C/svg%3E");
-
+  background-image: var(--receipt-watermark, none);
   background-repeat: repeat;
-  background-size: 320px 180px;
+  background-position: center;
+  background-size: 560px 360px;
 }
 
-/* Seluruh isi struk berada di depan watermark */
+/* Isi struk berada di depan watermark */
 #receiptSection > * {
   position: relative;
   z-index: 1;
 }
 
-/* Watermark tetap ikut saat dicetak */
+/* Dukungan hasil cetak */
 @media print {
   #receiptSection {
     -webkit-print-color-adjust: exact;
@@ -2876,6 +2878,57 @@ async function loadQuote() {
 
 loadQuote();
 
+
+function applyReceiptWatermark() {
+  const receipt = document.getElementById("receiptSection");
+  const shopElement = document.getElementById("receiptShop");
+
+  if (!receipt || !shopElement) return;
+
+  const shopName = shopElement.textContent.trim();
+  if (!shopName) return;
+
+  const watermarkText = `KopiHub • ${shopName}`;
+
+  const escapeXML = (value) =>
+    value.replace(/[<>&"']/g, (char) => ({
+      "<": "&lt;",
+      ">": "&gt;",
+      "&": "&amp;",
+      '"': "&quot;",
+      "'": "&apos;"
+    })[char]);
+
+  const safeText = escapeXML(watermarkText);
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="560" height="360"
+         viewBox="0 0 560 360">
+      <g transform="rotate(-28 280 180)"
+         fill="#174C38"
+         fill-opacity="0.14"
+         font-family="Arial, sans-serif"
+         font-size="19"
+         font-weight="700">
+        <text x="-220" y="65">${safeText}</text>
+        <text x="140" y="65">${safeText}</text>
+        <text x="500" y="65">${safeText}</text>
+
+        <text x="-220" y="245">${safeText}</text>
+        <text x="140" y="245">${safeText}</text>
+        <text x="500" y="245">${safeText}</text>
+      </g>
+    </svg>
+  `;
+
+  const watermarkURL =
+    `url("data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}")`;
+
+  receipt.style.setProperty("--receipt-watermark", watermarkURL);
+}
+
+   
 /* =========================================
    TAMPILKAN BUKTI PESANAN
 ========================================= */
@@ -2883,6 +2936,9 @@ loadQuote();
 function showReceipt(data) {
   document.getElementById("receiptShop").textContent =
     data.shopName;
+
+  // Terapkan watermark sesuai nama kedai
+  applyReceiptWatermark();
 
   document.getElementById("receiptOrderCode").textContent =
     data.orderCode;
@@ -2958,11 +3014,10 @@ function showReceipt(data) {
     "block";
 
   window.scrollTo({
-    top:0,
-    behavior:"smooth"
+    top: 0,
+    behavior: "smooth"
   });
 }
-
 
 /* =========================================
    KIRIM PESANAN

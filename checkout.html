@@ -3228,11 +3228,12 @@ form.addEventListener("submit", async event => {
 
   /* 8. SIAPKAN DATA PESANAN */
 
-  const normalizedItems = items.map(item => ({
+const normalizedItems = items
+  .map(item => ({
     id: item.id,
     qty: item.qty
-  }));
-
+  }))
+  .sort((a, b) => a.id.localeCompare(b.id));
   const payload = {
     shopSlug,
     orderType: "dine_in",

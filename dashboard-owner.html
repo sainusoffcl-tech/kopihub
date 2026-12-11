@@ -9371,6 +9371,7 @@ $("menu-item-type").value =
   showMenuPanel("menu-form-panel", false);
 }
 
+
 // =========================================
 // SIMPAN MENU + FOTO PRODUK KOPIHUB
 // =========================================
@@ -9381,9 +9382,9 @@ $("menu-form")?.addEventListener("submit", async event => {
   const shop = selectedShop();
 
   const name = $("menu-name").value.trim();
-const categoryId = $("menu-category").value;
-const itemType = $("menu-item-type").value;
-const price = Number($("menu-price").value);
+  const categoryId = $("menu-category").value;
+  const itemType = $("menu-item-type").value;
+  const price = Number($("menu-price").value);
 
   const description =
     $("menu-description").value.trim();
@@ -9398,6 +9399,16 @@ const price = Number($("menu-price").value);
     return;
   }
 
+  // VALIDASI JENIS PRODUK
+  if (!["drink", "food", "other"].includes(itemType)) {
+    showMenuMessage(
+      "Pilih jenis produk yang valid.",
+      true
+    );
+    return;
+  }
+
+  // VALIDASI KATEGORI
   if (
     !categories.some(
       item => String(item.id) === String(categoryId)
@@ -9407,6 +9418,7 @@ const price = Number($("menu-price").value);
     return;
   }
 
+  // VALIDASI NAMA DAN HARGA
   if (
     !name ||
     name.length > 120 ||
@@ -9446,6 +9458,7 @@ const price = Number($("menu-price").value);
   const wasEditing = Boolean(editingProductId);
   const productId = editingProductId;
 
+  // VALIDASI PRODUK YANG DIEDIT
   if (wasEditing) {
     const existingProduct = products.find(item =>
       String(item.id) === String(productId) &&
@@ -9465,6 +9478,7 @@ const price = Number($("menu-price").value);
   showMenuMessage("Menyimpan menu...");
 
   try {
+    // DATA PRODUK
     const payload = {
       shop_id: shop.id,
       category_id: categoryId,
@@ -9473,11 +9487,12 @@ const price = Number($("menu-price").value);
       description: description || null,
       is_available:
         $("menu-available").value === "true",
-      item_type: "drink"
+      item_type: itemType
     };
 
     let result;
 
+    // UPDATE ATAU INSERT PRODUK
     if (wasEditing) {
       result = await client
         .from("kh_products")
@@ -9506,7 +9521,7 @@ const price = Number($("menu-price").value);
 
     const savedProductId = result.data.id;
 
-    // Pastikan kedai tidak berubah.
+    // PASTIKAN KEDAI TIDAK BERUBAH
     if (String(selectedShop()?.id) !== String(shop.id)) {
       throw new Error(
         "Pilihan kedai berubah. Silakan periksa kembali."
@@ -9572,12 +9587,14 @@ const price = Number($("menu-price").value);
       }
     }
 
+    // PASTIKAN KEDAI TIDAK BERUBAH
     if (String(selectedShop()?.id) !== String(shop.id)) {
       throw new Error(
         "Pilihan kedai berubah. Silakan muat ulang data menu."
       );
     }
 
+    // RESET DAN MUAT ULANG DATA
     resetMenuForm();
 
     await refreshMenu();
@@ -9617,7 +9634,6 @@ $("cancel-edit")?.addEventListener("click", () => {
 
   showMenuMessage("Formulir ditutup.");
 });
-
 
 // =========================================
 // HAPUS MENU

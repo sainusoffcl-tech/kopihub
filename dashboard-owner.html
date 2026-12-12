@@ -8328,7 +8328,6 @@ $("copy-cashier-code").addEventListener("click", async () => {
 ========================= */
 
 /* MUAT DATA KATEGORI DAN PRODUK */
-
 async function refreshMenu() {
   const shop = selectedShop();
   const version = ++requestVersion;
@@ -8345,7 +8344,7 @@ async function refreshMenu() {
     const [catResult, productResult] = await Promise.all([
       client
         .from("kh_categories")
-   .select("id,name,item_type,sort_order")
+        .select("id,name,item_type,sort_order")
         .eq("shop_id", shop.id)
         .eq("is_active", true)
         .order("sort_order"),
@@ -8370,34 +8369,13 @@ async function refreshMenu() {
     categories = catResult.data || [];
     products = productResult.data || [];
 
-    categorySelect.replaceChildren();
-
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = categories.length
-      ? "Pilih kategori"
-      : "Belum ada kategori aktif";
-
-    categorySelect.appendChild(placeholder);
-
-    categories.forEach(category => {
-      const option = document.createElement("option");
-
-      option.value = category.id;
-      option.textContent = category.name;
-
-      categorySelect.appendChild(option);
-    });
-
-    categorySelect.disabled = !categories.length;
+    updateMenuCategoryOptions();
 
     renderProducts();
-renderCategories();
-renderMenuAvailability();
+    renderCategories();
+    renderMenuAvailability();
 
-return true;
-    
-    
+    return true;
 
   } catch (error) {
     if (
@@ -8412,7 +8390,7 @@ return true;
     menuList.textContent =
       "Gagal memuat menu: " + error.message;
 
-    categorySelect.disabled = !categories.length;
+    categorySelect.disabled = true;
 
     showMenuMessage(
       "Gagal memuat kategori atau menu: " + error.message,
@@ -8422,7 +8400,6 @@ return true;
     return false;
   }
 }
-
 
 /* =========================================
    PENGELOLAAN KATEGORI
@@ -8437,7 +8414,51 @@ function showCategoryMessage(message, isError = false) {
   target.style.color = isError ? "#a72d2d" : "#21683a";
 }
 
+function updateMenuCategoryOptions(preferredCategoryId = "") {
+  const categorySelect = $("menu-category");
+  const itemTypeSelect = $("menu-item-type");
 
+  if (!categorySelect || !itemTypeSelect) return;
+
+  const selectedType = itemTypeSelect.value;
+
+  const filteredCategories = categories.filter(category =>
+    category.item_type === selectedType
+  );
+
+  categorySelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+
+  placeholder.textContent = filteredCategories.length
+    ? "Pilih kategori"
+    : "Belum ada kategori untuk jenis ini";
+
+  categorySelect.appendChild(placeholder);
+
+  filteredCategories.forEach(category => {
+    const option = document.createElement("option");
+
+    option.value = category.id;
+    option.textContent = category.name;
+
+    categorySelect.appendChild(option);
+  });
+
+  if (
+    preferredCategoryId &&
+    filteredCategories.some(category =>
+      String(category.id) === String(preferredCategoryId)
+    )
+  ) {
+    categorySelect.value = String(preferredCategoryId);
+  } else {
+    categorySelect.value = "";
+  }
+
+  categorySelect.disabled = filteredCategories.length === 0;
+}
 /* MEMBUAT TAMPILAN KATEGORI */
 
 function renderCategories() {
@@ -8457,42 +8478,46 @@ function renderCategories() {
   const form = document.createElement("form");
   form.id = "category-form";
 
-  const field = document.createElement("div");
-  field.className = "field";
+  const nameField = document.createElement("div");
+  nameField.className = "field";
 
-  const label = document.createElement("label");
-  label.htmlFor = "category-name";
-  label.textContent = "Nama Kategori";
+  const nameLabel = document.createElement("label");
+  nameLabel.htmlFor = "category-name";
+  nameLabel.textContent = "Nama Kategori";
 
-  const input = document.createElement("input");
-  input.id = "category-name";
-  input.type = "text";
-  input.maxLength = 80;
-  input.required = true;
-  input.placeholder = "Contoh: Kopi, Non-Kopi, Makanan";
-const typeField = document.createElement("div");
-typeField.className = "field";
+  const nameInput = document.createElement("input");
+  nameInput.id = "category-name";
+  nameInput.type = "text";
+  nameInput.maxLength = 80;
+  nameInput.required = true;
+  nameInput.placeholder = "Contoh: Kopi, Camilan, Makanan Berat";
 
-const typeLabel = document.createElement("label");
-typeLabel.htmlFor = "category-item-type";
-typeLabel.textContent = "Jenis Kategori";
+  nameField.append(nameLabel, nameInput);
 
-const typeSelect = document.createElement("select");
-typeSelect.id = "category-item-type";
-typeSelect.required = true;
+  const typeField = document.createElement("div");
+  typeField.className = "field";
 
-[
-  { value: "drink", label: "Minuman" },
-  { value: "food", label: "Makanan" },
-  { value: "other", label: "Lainnya" }
-].forEach(item => {
-  const option = document.createElement("option");
-  option.value = item.value;
-  option.textContent = item.label;
-  typeSelect.appendChild(option);
-});
+  const typeLabel = document.createElement("label");
+  typeLabel.htmlFor = "category-item-type";
+  typeLabel.textContent = "Jenis Kategori";
 
-typeField.append(typeLabel, typeSelect);
+  const typeSelect = document.createElement("select");
+  typeSelect.id = "category-item-type";
+  typeSelect.required = true;
+
+  [
+    { value: "drink", label: "Minuman" },
+    { value: "food", label: "Makanan" },
+    { value: "other", label: "Lainnya" }
+  ].forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.value;
+    option.textContent = item.label;
+    typeSelect.appendChild(option);
+  });
+
+  typeField.append(typeLabel, typeSelect);
+
   const saveButton = document.createElement("button");
   saveButton.type = "submit";
   saveButton.className = "primary";
@@ -8503,8 +8528,7 @@ typeField.append(typeLabel, typeSelect);
   message.className = "muted";
   message.setAttribute("role", "status");
 
-  field.append(label, input);
-form.append(field, typeField, saveButton);
+  form.append(nameField, typeField, saveButton);
 
   const listTitle = document.createElement("h3");
   listTitle.textContent = "Daftar Kategori";
@@ -8518,7 +8542,9 @@ form.append(field, typeField, saveButton);
   if (!categories.length) {
     const empty = document.createElement("p");
     empty.className = "muted";
-    empty.textContent = "Belum ada kategori. Tambahkan kategori pertama kedai Anda.";
+    empty.textContent =
+      "Belum ada kategori. Tambahkan kategori pertama kedai Anda.";
+
     list.appendChild(empty);
   } else {
     categories.forEach(category => {
@@ -8528,13 +8554,18 @@ form.append(field, typeField, saveButton);
       const name = document.createElement("strong");
       name.textContent = category.name;
 
+      const type = document.createElement("p");
+      type.className = "muted";
+      type.textContent =
+        "Jenis: " + getProductTypeLabel(category.item_type);
+
       const actions = document.createElement("div");
       actions.className = "menu-actions";
 
       const editButton = document.createElement("button");
       editButton.type = "button";
       editButton.className = "secondary";
-      editButton.textContent = "Ubah Nama";
+      editButton.textContent = "Ubah";
 
       editButton.addEventListener("click", () => {
         editCategory(category.id);
@@ -8550,7 +8581,8 @@ form.append(field, typeField, saveButton);
       });
 
       actions.append(editButton, deactivateButton);
-      card.append(name, actions);
+      card.append(name, type, actions);
+
       list.appendChild(card);
     });
   }
@@ -8559,7 +8591,8 @@ form.append(field, typeField, saveButton);
     event.preventDefault();
 
     const currentShop = selectedShop();
-    const categoryName = input.value.trim();
+    const categoryName = nameInput.value.trim();
+    const categoryType = typeSelect.value;
 
     if (!currentShop || !client) {
       showCategoryMessage(
@@ -8572,6 +8605,14 @@ form.append(field, typeField, saveButton);
     if (!categoryName || categoryName.length > 80) {
       showCategoryMessage(
         "Nama kategori wajib diisi dan maksimal 80 karakter.",
+        true
+      );
+      return;
+    }
+
+    if (!["drink", "food", "other"].includes(categoryType)) {
+      showCategoryMessage(
+        "Pilih jenis kategori yang valid.",
         true
       );
       return;
@@ -8605,6 +8646,7 @@ form.append(field, typeField, saveButton);
         .insert({
           shop_id: currentShop.id,
           name: categoryName,
+          item_type: categoryType,
           sort_order: nextSortOrder,
           is_active: true
         })
@@ -8621,7 +8663,9 @@ form.append(field, typeField, saveButton);
 
       await refreshMenu();
 
-      showCategoryMessage("Kategori berhasil ditambahkan.");
+      showCategoryMessage(
+        "Kategori " + categoryName + " berhasil ditambahkan."
+      );
 
     } catch (error) {
       console.error("Gagal menambahkan kategori:", error);
@@ -8636,8 +8680,6 @@ form.append(field, typeField, saveButton);
     }
   });
 }
-
-
 /* UBAH NAMA KATEGORI */
 
 async function editCategory(id) {
@@ -8685,11 +8727,66 @@ async function editCategory(id) {
     return;
   }
 
+  const typeChoice = prompt(
+    "Pilih jenis kategori:\n" +
+    "1. Minuman\n" +
+    "2. Makanan\n" +
+    "3. Lainnya\n\n" +
+    "Masukkan angka 1, 2, atau 3:",
+    category.item_type === "drink"
+      ? "1"
+      : category.item_type === "food"
+        ? "2"
+        : "3"
+  );
+
+  if (typeChoice === null) return;
+
+  const typeMap = {
+    "1": "drink",
+    "2": "food",
+    "3": "other"
+  };
+
+  const newType = typeMap[typeChoice.trim()];
+
+  if (!newType) {
+    showCategoryMessage(
+      "Pilihan jenis kategori tidak valid.",
+      true
+    );
+    return;
+  }
+
   try {
+    if (newType !== category.item_type) {
+      const { count, error: countError } = await client
+        .from("kh_products")
+        .select("id", {
+          count: "exact",
+          head: true
+        })
+        .eq("shop_id", shop.id)
+        .eq("category_id", category.id);
+
+      if (countError) throw countError;
+
+      if (count > 0) {
+        showCategoryMessage(
+          "Jenis kategori tidak dapat diubah karena masih digunakan oleh " +
+          count +
+          " produk. Pindahkan produk ke kategori lain terlebih dahulu.",
+          true
+        );
+        return;
+      }
+    }
+
     const { data, error } = await client
       .from("kh_categories")
       .update({
-        name
+        name,
+        item_type: newType
       })
       .eq("id", id)
       .eq("shop_id", shop.id)
@@ -8707,7 +8804,9 @@ async function editCategory(id) {
 
     await refreshMenu();
 
-    showCategoryMessage("Nama kategori berhasil diperbarui.");
+    showCategoryMessage(
+      "Nama dan jenis kategori berhasil diperbarui."
+    );
 
   } catch (error) {
     console.error("Gagal mengubah kategori:", error);
@@ -8718,8 +8817,6 @@ async function editCategory(id) {
     );
   }
 }
-
-
 /* NONAKTIFKAN KATEGORI */
 
 async function deactivateCategory(id) {
@@ -9317,7 +9414,7 @@ function resetMenuForm() {
   $("menu-form").reset();
 $("menu-item-type").value = "drink";
   clearMenuImagePreview();
-
+updateMenuCategoryOptions();
   $("save-menu").textContent = "Simpan Menu";
 
   $("menu-form-title").textContent = "Tambah Menu Baru";
@@ -9362,12 +9459,30 @@ function startEdit(id) {
   editingProductId = product.id;
 
   $("menu-name").value = product.name || "";
-$("menu-item-type").value =
-  ["drink", "food", "other"].includes(product.item_type)
-    ? product.item_type
-    : "drink";
-  $("menu-category").value = product.category_id;
+const productType = ["drink", "food", "other"].includes(
+  product.item_type
+)
+  ? product.item_type
+  : "drink";
 
+const productCategory = categories.find(item =>
+  String(item.id) === String(product.category_id)
+);
+
+if (
+  !productCategory ||
+  productCategory.item_type !== productType
+) {
+  showMenuMessage(
+    "Jenis produk tidak sesuai dengan jenis kategorinya. Periksa data produk ini terlebih dahulu.",
+    true
+  );
+  return;
+}
+
+$("menu-item-type").value = productType;
+
+updateMenuCategoryOptions(product.category_id);
   $("menu-price").value = product.price;
 
   $("menu-description").value =
@@ -9432,15 +9547,23 @@ $("menu-form")?.addEventListener("submit", async event => {
     return;
   }
 
-  // VALIDASI KATEGORI
-  if (
-    !categories.some(
-      item => String(item.id) === String(categoryId)
-    )
-  ) {
-    showMenuMessage("Pilih kategori yang valid.", true);
-    return;
-  }
+// VALIDASI KESESUAIAN JENIS PRODUK DAN KATEGORI
+const selectedCategory = categories.find(item =>
+  String(item.id) === String(categoryId)
+);
+
+if (!selectedCategory) {
+  showMenuMessage("Pilih kategori yang valid.", true);
+  return;
+}
+
+if (selectedCategory.item_type !== itemType) {
+  showMenuMessage(
+    "Jenis produk tidak sesuai dengan jenis kategori. Pilih kategori yang sesuai.",
+    true
+  );
+  return;
+}
 
   // VALIDASI NAMA DAN HARGA
   if (

@@ -8345,7 +8345,7 @@ async function refreshMenu() {
     const [catResult, productResult] = await Promise.all([
       client
         .from("kh_categories")
-        .select("id,name,sort_order")
+   .select("id,name,item_type,sort_order")
         .eq("shop_id", shop.id)
         .eq("is_active", true)
         .order("sort_order"),
@@ -8470,7 +8470,29 @@ function renderCategories() {
   input.maxLength = 80;
   input.required = true;
   input.placeholder = "Contoh: Kopi, Non-Kopi, Makanan";
+const typeField = document.createElement("div");
+typeField.className = "field";
 
+const typeLabel = document.createElement("label");
+typeLabel.htmlFor = "category-item-type";
+typeLabel.textContent = "Jenis Kategori";
+
+const typeSelect = document.createElement("select");
+typeSelect.id = "category-item-type";
+typeSelect.required = true;
+
+[
+  { value: "drink", label: "Minuman" },
+  { value: "food", label: "Makanan" },
+  { value: "other", label: "Lainnya" }
+].forEach(item => {
+  const option = document.createElement("option");
+  option.value = item.value;
+  option.textContent = item.label;
+  typeSelect.appendChild(option);
+});
+
+typeField.append(typeLabel, typeSelect);
   const saveButton = document.createElement("button");
   saveButton.type = "submit";
   saveButton.className = "primary";
@@ -8482,7 +8504,7 @@ function renderCategories() {
   message.setAttribute("role", "status");
 
   field.append(label, input);
-  form.append(field, saveButton);
+form.append(field, typeField, saveButton);
 
   const listTitle = document.createElement("h3");
   listTitle.textContent = "Daftar Kategori";

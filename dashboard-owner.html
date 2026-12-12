@@ -8931,8 +8931,10 @@ function renderMenuAvailability(
     const detail = document.createElement("div");
     detail.className = "availability-detail";
     detail.textContent =
-      (category ? category.name : "Kategori tidak tersedia") +
-      " · " + rupiah(product.price);
+  getProductTypeLabel(product.item_type) +
+  " · " +
+  (category ? category.name : "Kategori tidak tersedia") +
+  " · " + rupiah(product.price);
 
     const status = document.createElement("span");
     status.className = "availability-status " +

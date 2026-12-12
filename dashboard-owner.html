@@ -8459,7 +8459,14 @@ function updateMenuCategoryOptions(preferredCategoryId = "") {
 
   categorySelect.disabled = filteredCategories.length === 0;
 }
-/* MEMBUAT TAMPILAN KATEGORI */
+$("menu-item-type")?.addEventListener("change", () => {
+  updateMenuCategoryOptions();
+
+  showMenuMessage(
+    "Kategori telah disesuaikan dengan jenis produk."
+  );
+});
+   /* MEMBUAT TAMPILAN KATEGORI */
 
 function renderCategories() {
   const container = $("menu-category-content");

@@ -211,162 +211,199 @@
        OWNER
     ================================================= */
 
-    owner: {
-      identity: "",
-      tagline: "Management Coffee Shop",
-      label: "OWNER KEDAI",
-      title: "Menu Owner",
+owner: {
+  identity: "",
+  tagline: "Management Coffee Shop",
+  label: "OWNER KEDAI",
+  title: "Menu Owner",
 
-      items: [
+  items: [
+    {
+      id: "home",
+      label: "Dashboard",
+      icon: "layout-dashboard"
+    },
+
+    /* OPERASIONAL */
+
+    {
+      id: "group-owner-operations",
+      label: "Operasional",
+      icon: "store",
+
+      children: [
         {
-          id: "home",
-          label: "Dashboard",
-          icon: "layout-dashboard"
+          id: "transactions",
+          label: "Pesanan Masuk",
+          icon: "receipt-text"
         },
-
-        /* OPERASIONAL KEDAI */
-
         {
-          id: "group-owner-operations",
-          label: "Operasional Kedai",
-          icon: "store",
-
-          children: [
-            {
-              id: "transactions",
-              label: "Transaksi",
-              icon: "receipt-text"
-            },
-            {
-              id: "reports",
-              label: "Laporan Penjualan",
-              icon: "chart-no-axes-combined"
-            },
-            {
-              id: "menu",
-              label: "Manajemen Menu",
-              icon: "coffee"
-            }
-          ]
+          id: "menu-list",
+          label: "Daftar Menu",
+          icon: "coffee"
         },
-    /* MANAJEMEN KARYAWAN */
-
-{
-  id: "group-owner-employees",
-  label: "Manajemen Karyawan",
-  icon: "users",
-
-  children: [
-    {
-      id: "employee-create",
-      label: "Tambah Karyawan",
-      icon: "user-plus"
-    },
-    {
-      id: "employee-list",
-      label: "Daftar Karyawan",
-      icon: "users"
-    },
-    {
-      id: "employee-roles",
-      label: "Jabatan dan Hak Akses",
-      icon: "shield-check"
-    },
-    {
-      id: "employee-pin",
-      label: "Akun dan PIN",
-      icon: "lock-keyhole"
-    },
-    {
-      id: "employee-status",
-      label: "Status Karyawan",
-      icon: "user-check"
-    },
-    {
-      id: "employee-activity",
-      label: "Riwayat Aktivitas",
-      icon: "clipboard-list"
-    }
-  ]
-},
-        /* PENGATURAN KEDAI */
-
         {
-          id: "group-owner-shop-settings",
-          label: "Pengaturan Kedai",
-          icon: "store",
-
-          children: [
-            {
-              id: "identity",
-              label: "Informasi Kedai",
-              icon: "store"
-            },
-            {
-              id: "payment-settings",
-              label: "Pengaturan Pembayaran",
-              icon: "wallet"
-            },
-            {
-              id: "tax-service-fees",
-              label: "Pajak dan Biaya Layanan",
-              icon: "receipt"
-            },
-            {
-              id: "business-hours",
-              label: "Jam Operasional",
-              icon: "clock"
-            },
-            {
-              id: "shop-location",
-              label: "Lokasi Kedai",
-              icon: "map-pin"
-            }
-          ]
+          id: "menu-create",
+          label: "Tambah Menu",
+          icon: "plus-circle"
         },
-
-        /* PENGATURAN AKUN */
-
         {
-          id: "group-owner-account-settings",
-          label: "Pengaturan Akun",
-          icon: "user-round-cog",
-
-          children: [
-            {
-              id: "account-settings",
-              label: "Profil Pemilik",
-              icon: "user-round"
-            },
-            {
-              id: "account-security",
-              label: "Keamanan Akun",
-              icon: "shield-check"
-            },
-            {
-              id: "change-password",
-              label: "Ubah Kata Sandi",
-              icon: "lock"
-            },
-            {
-              id: "notification-preferences",
-              label: "Preferensi Notifikasi",
-              icon: "bell"
-            }
-          ]
-        },
-
-        /* KELUAR */
-
-        {
-          id: "logout",
-          label: "Keluar",
-          icon: "log-out",
-          danger: true
+          id: "qr-menu",
+          label: "QR Menu",
+          icon: "qr-code"
         }
       ]
     },
 
+    /* KEUANGAN KEDAI */
+
+    {
+      id: "group-owner-finance",
+      label: "Keuangan Kedai",
+      icon: "wallet",
+
+      children: [
+        {
+          id: "income",
+          label: "Pendapatan",
+          icon: "trending-up"
+        },
+        {
+          id: "expenses",
+          label: "Pengeluaran",
+          icon: "trending-down"
+        },
+        {
+          id: "cost-hpp",
+          label: "Biaya dan HPP",
+          icon: "calculator"
+        },
+        {
+          id: "profit-loss",
+          label: "Laporan Laba Rugi",
+          icon: "file-chart-column"
+        }
+      ]
+    },
+
+    /* MANAJEMEN KARYAWAN */
+
+    {
+      id: "group-owner-employees",
+      label: "Manajemen Karyawan",
+      icon: "users",
+
+      children: [
+        {
+          id: "employee-create",
+          label: "Tambah Karyawan",
+          icon: "user-plus"
+        },
+        {
+          id: "employee-list",
+          label: "Daftar Karyawan",
+          icon: "users"
+        },
+        {
+          id: "employee-roles",
+          label: "Jabatan dan Hak Akses",
+          icon: "shield-check"
+        },
+        {
+          id: "employee-pin",
+          label: "Akun dan PIN",
+          icon: "lock-keyhole"
+        },
+        {
+          id: "employee-status",
+          label: "Status Karyawan",
+          icon: "user-check"
+        },
+        {
+          id: "employee-activity",
+          label: "Riwayat Aktivitas",
+          icon: "clipboard-list"
+        }
+      ]
+    },
+
+    /* PENGATURAN KEDAI */
+
+    {
+      id: "group-owner-shop-settings",
+      label: "Pengaturan Kedai",
+      icon: "store",
+
+      children: [
+        {
+          id: "identity",
+          label: "Informasi Kedai",
+          icon: "store"
+        },
+        {
+          id: "payment-settings",
+          label: "Pengaturan Pembayaran",
+          icon: "wallet"
+        },
+        {
+          id: "tax-service-fees",
+          label: "Pajak dan Biaya Layanan",
+          icon: "receipt"
+        },
+        {
+          id: "business-hours",
+          label: "Jam Operasional",
+          icon: "clock"
+        },
+        {
+          id: "shop-location",
+          label: "Lokasi Kedai",
+          icon: "map-pin"
+        }
+      ]
+    },
+
+    /* PENGATURAN AKUN */
+
+    {
+      id: "group-owner-account-settings",
+      label: "Pengaturan Akun",
+      icon: "user-round-cog",
+
+      children: [
+        {
+          id: "account-settings",
+          label: "Profil Pemilik",
+          icon: "user-round"
+        },
+        {
+          id: "account-security",
+          label: "Keamanan Akun",
+          icon: "shield-check"
+        },
+        {
+          id: "change-password",
+          label: "Ubah Kata Sandi",
+          icon: "lock"
+        },
+        {
+          id: "notification-preferences",
+          label: "Preferensi Notifikasi",
+          icon: "bell"
+        }
+      ]
+    },
+
+    {
+      id: "logout",
+      label: "Keluar",
+      icon: "log-out",
+      danger: true
+    }
+  ]
+},
+
+    
     /* =================================================
        KASIR
     ================================================= */
@@ -529,18 +566,34 @@
         "Keluar dari akun Admin KopiHub"
     },
 
-    owner: {
+    
+owner: {
   home:
     "Lihat ringkasan aktivitas dan performa kedai",
 
   transactions:
-    "Pantau dan kelola transaksi kedai",
+    "Lihat daftar pesanan kedai yang telah selesai",
 
-  reports:
-    "Lihat laporan penjualan dan performa kedai",
+  "menu-list":
+    "Lihat dan kelola daftar menu kedai",
 
-  menu:
-    "Tambah, ubah, dan kelola daftar menu kedai",
+  "menu-create":
+    "Tambahkan produk atau menu baru",
+
+  "qr-menu":
+    "Buat dan bagikan QR Menu digital kedai",
+
+  income:
+    "Kelola pendapatan dari transaksi platform dan pendapatan lain-lain",
+
+  expenses:
+    "Catat dan pantau pengeluaran kedai",
+
+  "cost-hpp":
+    "Kelola biaya bahan baku dan harga pokok penjualan",
+
+  "profit-loss":
+    "Lihat laporan pendapatan, biaya, dan laba rugi kedai",
 
   "employee-create":
     "Tambah karyawan baru ke dalam tim kedai",

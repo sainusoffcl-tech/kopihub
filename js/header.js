@@ -720,29 +720,39 @@ owner: {
 
   const OWNER_PAGE_MAP = {
 
-    home: "home",
+  home: "home",
 
-    transactions: "transactions",
-    reports: "reports",
-    menu: "menu",
-    "employee-create": "cashiers",
-"employee-list": "cashiers",
-"employee-roles": "cashiers",
-"employee-pin": "cashiers",
-"employee-status": "cashiers",
-"employee-activity": "cashiers",
-    identity: "identity",
-    "payment-settings": "payment-settings",
-    "tax-service-fees": "tax-service-fees",
-    "business-hours": "business-hours",
-    "shop-location": "shop-location",
+  // Operasional
+  transactions: "transactions",
+  "menu-list": "menu",
+  "menu-create": "menu",
+  "qr-menu": "menu",
 
-    "account-settings": "account-settings",
-    "account-security": "account-security",
-    "change-password": "change-password",
-    "notification-preferences": "notification-preferences"
+  // Keuangan Kedai
+  // Belum dipetakan karena halaman keuangan belum dibuat.
 
-  };
+  // Manajemen Karyawan
+  "employee-create": "cashiers",
+  "employee-list": "cashiers",
+  "employee-roles": "cashiers",
+  "employee-pin": "cashiers",
+  "employee-status": "cashiers",
+  "employee-activity": "cashiers",
+
+  // Pengaturan Kedai
+  identity: "identity",
+  "payment-settings": "payment-settings",
+  "tax-service-fees": "tax-service-fees",
+  "business-hours": "business-hours",
+  "shop-location": "shop-location",
+
+  // Pengaturan Akun
+  "account-settings": "account-settings",
+  "account-security": "account-security",
+  "change-password": "change-password",
+  "notification-preferences": "notification-preferences"
+
+};
 
   /* =====================================================
      UTILITAS DASAR

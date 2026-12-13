@@ -1,0 +1,502 @@
+
+/* =========================================================
+   KOPIHUB — GLOBAL UI COMPONENTS
+   Versi: 1.0.0
+
+   Prinsip:
+   SATU IDENTITAS
+   SATU SISTEM
+   SATU DESAIN
+   BEDA PERAN
+
+   Digunakan oleh:
+   - Dashboard Admin
+   - Dashboard Owner
+   - Dashboard Kasir
+
+   Sumber token:
+   css/design-system.css
+
+   File ini hanya mengatur tampilan komponen bersama.
+   Tidak mengubah fungsi bisnis, database, autentikasi,
+   maupun hak akses.
+========================================================= */
+
+
+/* =========================================================
+   1. GLOBAL COMPONENT TOKENS
+========================================================= */
+
+:root {
+  --khc-card-radius: var(--kh-radius-lg, 16px);
+  --khc-card-padding: var(--kh-card-padding, 20px);
+  --khc-component-gap: var(--kh-card-gap, 16px);
+
+  --khc-panel-radius: var(--kh-radius-lg, 16px);
+  --khc-panel-background: var(--kh-color-surface, #FFFFFF);
+  --khc-panel-border: var(--kh-color-border, #E5E8DF);
+
+  --khc-button-height: var(--kh-control-height-md, 44px);
+  --khc-button-radius: var(--kh-radius-md, 12px);
+
+  --khc-overlay: var(--kh-color-overlay, rgba(10, 25, 17, .56));
+
+  --khc-modal-z: var(--kh-z-modal, 1200);
+  --khc-toast-z: var(--kh-z-toast, 1300);
+}
+
+
+/* =========================================================
+   2. GLOBAL CONTENT CONTAINER
+========================================================= */
+
+.khc-container {
+  width: 100%;
+  max-width: var(--kh-content-max-width, 1000px);
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.khc-section {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: var(--kh-space-6, 24px);
+}
+
+.khc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--khc-component-gap);
+  min-width: 0;
+}
+
+
+/* =========================================================
+   3. GLOBAL PAGE HEADING
+========================================================= */
+
+.khc-heading {
+  margin: 0 0 var(--kh-space-2, 8px);
+  color: var(--kh-color-text, #26372D);
+  font-family: var(--kh-font-family, inherit);
+  font-size: var(--kh-font-size-2xl, 24px);
+  font-weight: var(--kh-font-weight-bold, 700);
+  line-height: var(--kh-line-height-tight, 1.2);
+  overflow-wrap: anywhere;
+}
+
+.khc-description {
+  margin: 0;
+  color: var(--kh-color-text-secondary, #64756C);
+  font-size: var(--kh-font-size-sm, 13px);
+  line-height: var(--kh-line-height-relaxed, 1.7);
+}
+
+
+/* =========================================================
+   4. GLOBAL CARD
+========================================================= */
+
+.khc-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: var(--khc-card-padding);
+  border: 1px solid var(--khc-panel-border);
+  border-radius: var(--khc-card-radius);
+  background: var(--khc-panel-background);
+  color: var(--kh-color-text, #26372D);
+  box-shadow: var(--kh-shadow-sm);
+}
+
+.khc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kh-space-3, 12px);
+  min-width: 0;
+  margin-bottom: var(--kh-space-4, 16px);
+}
+
+.khc-card-title {
+  margin: 0;
+  color: var(--kh-color-text, #26372D);
+  font-size: var(--kh-font-size-lg, 17px);
+  font-weight: var(--kh-font-weight-bold, 700);
+  line-height: var(--kh-line-height-tight, 1.2);
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   5. GLOBAL PANEL
+========================================================= */
+
+.khc-panel {
+  width: 100%;
+  min-width: 0;
+  padding: var(--khc-card-padding);
+  border: 1px solid var(--khc-panel-border);
+  border-radius: var(--khc-panel-radius);
+  background: var(--khc-panel-background);
+  color: var(--kh-color-text, #26372D);
+  box-shadow: var(--kh-shadow-sm);
+}
+
+.khc-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kh-space-3, 12px);
+  margin-bottom: var(--kh-space-4, 16px);
+}
+
+.khc-panel-title {
+  margin: 0;
+  font-size: var(--kh-font-size-lg, 17px);
+  font-weight: var(--kh-font-weight-bold, 700);
+  color: var(--kh-color-text, #26372D);
+}
+
+
+/* =========================================================
+   6. GLOBAL BUTTON
+========================================================= */
+
+.khc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kh-space-2, 8px);
+  min-height: var(--khc-button-height);
+  max-width: 100%;
+  padding: 0 var(--kh-button-padding-x, 16px);
+  border: 1px solid transparent;
+  border-radius: var(--khc-button-radius);
+  font-family: var(--kh-font-family, inherit);
+  font-size: var(--kh-font-size-sm, 13px);
+  font-weight: var(--kh-font-weight-bold, 700);
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kh-transition-normal, .2s ease),
+    border-color var(--kh-transition-normal, .2s ease),
+    color var(--kh-transition-normal, .2s ease),
+    opacity var(--kh-transition-normal, .2s ease);
+}
+
+.khc-button-primary {
+  color: #FFFFFF;
+  background: var(--kh-color-primary, #123B2C);
+}
+
+.khc-button-secondary {
+  color: var(--kh-color-text, #26372D);
+  border-color: var(--kh-color-border, #E5E8DF);
+  background: var(--kh-color-surface, #FFFFFF);
+}
+
+.khc-button-accent {
+  color: #FFFFFF;
+  background: var(--kh-color-accent-dark, #CC7D2D);
+}
+
+.khc-button-danger {
+  color: #FFFFFF;
+  background: var(--kh-color-danger, #A52C2C);
+}
+
+.khc-button:disabled,
+.khc-button[aria-disabled="true"] {
+  opacity: var(--kh-opacity-disabled, .55);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   7. GLOBAL FORM CONTROLS
+========================================================= */
+
+.khc-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kh-space-2, 8px);
+  width: 100%;
+  min-width: 0;
+}
+
+.khc-label {
+  color: var(--kh-color-text, #26372D);
+  font-size: var(--kh-font-size-sm, 13px);
+  font-weight: var(--kh-font-weight-semibold, 600);
+}
+
+.khc-input,
+.khc-select,
+.khc-textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--kh-color-border-strong, #D5DCD1);
+  border-radius: var(--kh-radius-md, 12px);
+  outline: none;
+  color: var(--kh-color-text, #26372D);
+  background: var(--kh-color-surface, #FFFFFF);
+  font-family: var(--kh-font-family, inherit);
+  font-size: 16px;
+}
+
+.khc-input,
+.khc-select {
+  min-height: var(--khc-button-height);
+  padding: 0 var(--kh-space-3, 12px);
+}
+
+.khc-textarea {
+  min-height: 100px;
+  padding: var(--kh-space-3, 12px);
+  resize: vertical;
+}
+
+.khc-input:focus,
+.khc-select:focus,
+.khc-textarea:focus {
+  border-color: var(--kh-color-primary-light, #24543E);
+  box-shadow: var(--kh-focus-ring);
+}
+
+
+/* =========================================================
+   8. GLOBAL STATUS BADGE
+========================================================= */
+
+.khc-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 25px;
+  padding: 4px 10px;
+  border-radius: var(--kh-radius-pill, 999px);
+  font-size: var(--kh-font-size-xs, 11px);
+  font-weight: var(--kh-font-weight-bold, 700);
+  line-height: 1.4;
+}
+
+.khc-badge-success {
+  color: var(--kh-color-success);
+  background: var(--kh-color-success-bg);
+}
+
+.khc-badge-warning {
+  color: var(--kh-color-warning);
+  background: var(--kh-color-warning-bg);
+}
+
+.khc-badge-danger {
+  color: var(--kh-color-danger);
+  background: var(--kh-color-danger-bg);
+}
+
+.khc-badge-info {
+  color: var(--kh-color-info);
+  background: var(--kh-color-info-bg);
+}
+
+
+/* =========================================================
+   9. GLOBAL MODAL OVERLAY
+========================================================= */
+
+.khc-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--khc-modal-z);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    16px
+    max(16px, env(safe-area-inset-bottom, 0px));
+  background: var(--khc-overlay);
+  overscroll-behavior: contain;
+}
+
+.khc-modal-overlay[hidden] {
+  display: none !important;
+}
+
+.khc-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90dvh;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--kh-space-5, 20px);
+  border: 1px solid var(--kh-color-border);
+  border-radius: var(--kh-radius-lg, 16px);
+  background: var(--kh-color-surface);
+  color: var(--kh-color-text);
+  box-shadow: var(--kh-shadow-xl);
+  -webkit-overflow-scrolling: touch;
+}
+
+.khc-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kh-space-3, 12px);
+  margin-bottom: var(--kh-space-4, 16px);
+}
+
+.khc-modal-title {
+  margin: 0;
+  color: var(--kh-color-text);
+  font-size: var(--kh-font-size-lg, 17px);
+  font-weight: var(--kh-font-weight-bold, 700);
+}
+
+.khc-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kh-space-2, 8px);
+  margin-top: var(--kh-space-5, 20px);
+}
+
+
+/* =========================================================
+   10. GLOBAL BOTTOM SHEET
+========================================================= */
+
+.khc-modal-overlay.khc-bottom-sheet {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.khc-bottom-sheet .khc-modal {
+  width: 100%;
+  max-width: 760px;
+  max-height: 94dvh;
+  padding:
+    var(--kh-space-5, 20px)
+    var(--kh-space-4, 16px)
+    calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0;
+  border-bottom: 0;
+}
+
+
+/* =========================================================
+   11. GLOBAL TOAST CONTAINER
+========================================================= */
+
+.khc-toast-container {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: 16px;
+  right: 16px;
+  z-index: var(--khc-toast-z);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kh-space-2, 8px);
+  width: auto;
+  pointer-events: none;
+}
+
+.khc-toast {
+  width: min(100%, 440px);
+  padding: 13px 16px;
+  border: 1px solid var(--kh-color-border);
+  border-radius: var(--kh-radius-md, 12px);
+  color: var(--kh-color-text);
+  background: var(--kh-color-surface);
+  box-shadow: var(--kh-shadow-lg);
+  font-size: var(--kh-font-size-sm, 13px);
+  line-height: var(--kh-line-height-normal, 1.5);
+  pointer-events: auto;
+}
+
+.khc-toast-success {
+  border-left: 4px solid var(--kh-color-success);
+}
+
+.khc-toast-warning {
+  border-left: 4px solid var(--kh-color-warning);
+}
+
+.khc-toast-danger {
+  border-left: 4px solid var(--kh-color-danger);
+}
+
+.khc-toast-info {
+  border-left: 4px solid var(--kh-color-info);
+}
+
+
+/* =========================================================
+   12. ACCESSIBILITY
+========================================================= */
+
+.khc-button:focus-visible,
+.khc-input:focus-visible,
+.khc-select:focus-visible,
+.khc-textarea:focus-visible {
+  outline: 3px solid var(--kh-focus-color);
+  outline-offset: 2px;
+}
+
+
+/* =========================================================
+   13. RESPONSIVE — IPHONE
+========================================================= */
+
+@media (max-width: 600px) {
+  .khc-card,
+  .khc-panel {
+    padding: var(--kh-card-padding-mobile, 16px);
+    border-radius: var(--kh-radius-md, 12px);
+  }
+
+  .khc-heading {
+    font-size: var(--kh-font-size-xl, 20px);
+  }
+
+  .khc-modal-overlay:not(.khc-bottom-sheet) {
+    padding: 16px;
+  }
+
+  .khc-modal {
+    max-height: 88dvh;
+    padding: 16px;
+  }
+
+  .khc-modal-actions {
+    flex-direction: column;
+  }
+
+  .khc-modal-actions .khc-button {
+    width: 100%;
+  }
+}
+
+
+/* =========================================================
+   14. REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .khc-button,
+  .khc-card,
+  .khc-panel {
+    transition: none !important;
+  }
+}

@@ -13823,7 +13823,11 @@ document.addEventListener("kopihub:navigate", event => {
    NAVIGASI HALAMAN UTAMA OWNER
 ========================================= */
 
-/* PESANAN / RIWAYAT TRANSAKSI */
+
+/* =========================================
+   PESANAN / RIWAYAT TRANSAKSI
+   HEADER GLOBAL OWNER
+========================================= */
 
 if (
   action === "transactions" ||
@@ -13833,7 +13837,14 @@ if (
     navigationManaged: true
   });
 
-  showTransactionPanel("transaction-history-panel");
+  /* GANTI PANEL AWAL, JANGAN TAMBAH
+     HALAMAN TRANSAKSI LAMA KE RIWAYAT */
+  showTransactionPanel(
+    "transaction-history-panel",
+    true,
+    true
+  );
+
   renderOwnerOrderList();
 
   return;

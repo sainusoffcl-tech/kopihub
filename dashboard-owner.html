@@ -2304,10 +2304,24 @@ a,
 
       <section class="panel" id="transaction-history-panel" hidden>
         <h2>Riwayat Transaksi</h2>
-        <p class="muted">
-          Seluruh transaksi sejak kedai bergabung sebagai mitra KopiHub.
-        </p>
+<p class="muted">
+  Pantau seluruh pesanan kedai berdasarkan statusnya.
+  Owner memiliki akses lihat saja dan tidak dapat mengubah status pesanan.
+</p>
 
+<div class="field">
+  <label for="owner-order-status-filter">
+    Filter Status Pesanan
+  </label>
+
+  <select id="owner-order-status-filter">
+    <option value="all">Semua Status</option>
+    <option value="masuk">Masuk</option>
+    <option value="diproses">Diproses</option>
+    <option value="selesai">Selesai</option>
+    <option value="lainnya">Status Lainnya</option>
+  </select>
+</div>
         <div class="transaction-filters">
           <label for="transaction-start-date">Dari tanggal</label>
           <input type="date" id="transaction-start-date">

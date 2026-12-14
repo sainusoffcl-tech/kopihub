@@ -4245,6 +4245,7 @@ let settingsPanelHistory = [];
   menu: "Kelola Menu",
   transaksi: "Transaksi",
   laporan: "Laporan Penjualan",
+  keuangan: "Keuangan Kedai",
   lainnya: "Pengaturan Kedai",
   identity: "Informasi Kedai"
 };
@@ -4715,7 +4716,25 @@ function navigateToPage(pageName, options = {}) {
 
     showReportPanel("report-summary-panel", true, true);
   }
+/* MASUK KEUANGAN KEDAI */
+if (pageName === "keuangan" && previousPage !== "keuangan") {
+  financePanelHistory = [];
+  currentFinancePanel = "finance-summary-panel";
 
+  if (nav) {
+    nav.replacePanel(
+      "owner",
+      "owner-finance",
+      "finance-summary-panel"
+    );
+  }
+
+  showFinancePanel(
+    "finance-summary-panel",
+    true,
+    true
+  );
+}
 
   /* PERBARUI LAPORAN */
   if (
@@ -4912,11 +4931,12 @@ if (appScroll) {
   }
 
   const localHistories = {
-    menu: menuPanelHistory,
-    transaksi: transactionPanelHistory,
-    laporan: reportPanelHistory,
-    lainnya: settingsPanelHistory
-  };
+  menu: menuPanelHistory,
+  transaksi: transactionPanelHistory,
+  laporan: reportPanelHistory,
+  keuangan: financePanelHistory,
+  lainnya: settingsPanelHistory
+};
 
   const localHistory = localHistories[currentPage];
 
@@ -4924,14 +4944,20 @@ if (appScroll) {
     const previousPanel = localHistory.pop();
 
     if (currentPage === "menu") {
-      showMenuPanel(previousPanel, false, true);
-    } else if (currentPage === "transaksi") {
-      showTransactionPanel(previousPanel, true, true);
-    } else if (currentPage === "laporan") {
-      showReportPanel(previousPanel, true, true);
-    } else if (currentPage === "lainnya") {
-      showSettingsPanel(previousPanel, true, true);
-    }
+  showMenuPanel(previousPanel, false, true);
+
+} else if (currentPage === "transaksi") {
+  showTransactionPanel(previousPanel, true, true);
+
+} else if (currentPage === "laporan") {
+  showReportPanel(previousPanel, true, true);
+
+} else if (currentPage === "keuangan") {
+  showFinancePanel(previousPanel, true, true);
+
+} else if (currentPage === "lainnya") {
+  showSettingsPanel(previousPanel, true, true);
+}
 
     updateOwnerStickyTitle();
     updateGlobalBackButton();

@@ -14234,25 +14234,36 @@ if (mainPages[action]) {
      VALIDASI KEDAI
   ========================================= */
 
-  const shopRequiredActions = [
-    "identity",
-    "cashiers",
-"menu-list",
-"menu-create",
-"qr-menu",
-    "employee-create",
-    "employee-list",
-    "employee-roles",
-    "employee-pin",
-    "employee-status",
-    "employee-activity",
+  
+const shopRequiredActions = [
+  "identity",
+  "cashiers",
 
-    "payments",
-    "payment-settings",
-    "tax-service-fees",
-    "business-hours",
-    "shop-location"
-  ];
+  "menu-list",
+  "menu-create",
+  "qr-menu",
+
+  "employee-create",
+  "employee-list",
+  "employee-roles",
+  "employee-pin",
+  "employee-status",
+  "employee-activity",
+
+  "payments",
+  "payment-settings",
+  "tax-service-fees",
+  "business-hours",
+  "shop-location",
+
+  // KEUANGAN KEDAI
+  "keuangan",
+  "finance",
+  "income",
+  "expenses",
+  "cost-hpp",
+  "profit-loss"
+];
 
   if (
     shopRequiredActions.includes(action) &&
@@ -14261,6 +14272,46 @@ if (mainPages[action]) {
     alert("Silakan pilih kedai terlebih dahulu.");
     return;
   }
+
+/* =========================================
+   NAVIGASI KEUANGAN KEDAI
+   HEADER GLOBAL OWNER
+========================================= */
+
+const financeActionPanels = {
+  income: "finance-income-panel",
+  expenses: "finance-expense-panel",
+  "cost-hpp": "finance-hpp-panel",
+  "profit-loss": "finance-profit-loss-panel"
+};
+
+if (
+  action === "keuangan" ||
+  action === "finance" ||
+  Object.prototype.hasOwnProperty.call(
+    financeActionPanels,
+    action
+  )
+) {
+  // Buka halaman utama Keuangan Kedai.
+  navigateToPage("keuangan", {
+    navigationManaged: true
+  });
+
+  // Pilih panel berdasarkan submenu Header.
+  const targetPanel =
+    financeActionPanels[action] ||
+    "finance-summary-panel";
+
+  // Catat perpindahan panel agar tombol Kembali bekerja.
+  showFinancePanel(
+    targetPanel,
+    false,
+    true
+  );
+
+  return;
+}
 
 /* =========================================
    NAVIGASI SUBMENU MANAJEMEN MENU

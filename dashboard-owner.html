@@ -10200,28 +10200,41 @@ function renderOwnerOrderList() {
   const startDate = $("transaction-start-date").value;
   const endDate = $("transaction-end-date").value;
 
-  const visibleOrders = allOrders
-    .filter(order => {
-      const dateKey = getDateKey(order.created_at, formatter);
+  const selectedStatus =
+  $("owner-order-status-filter")?.value || "all";
 
-      if (!dateKey) return false;
-      if (startDate && dateKey < startDate) return false;
-      if (endDate && dateKey > endDate) return false;
+const visibleOrders = allOrders
+  .filter(order => {
+    const statusGroup = getOwnerOrderStatusGroup(order);
 
-      return true;
-    })
-    .sort((a, b) =>
-      new Date(b.created_at).getTime() -
-      new Date(a.created_at).getTime()
+    if (
+      selectedStatus !== "all" &&
+      statusGroup !== selectedStatus
+    ) {
+      return false;
+    }
+
+    const dateKey = getDateKey(
+      order.created_at,
+      formatter
     );
 
+    if (!dateKey) return false;
+    if (startDate && dateKey < startDate) return false;
+    if (endDate && dateKey > endDate) return false;
+
+    return true;
+  })
+  .sort((a, b) =>
+    new Date(b.created_at).getTime() -
+    new Date(a.created_at).getTime()
+  );
   container.replaceChildren();
 
-  resultCount.textContent =
-    visibleOrders.length + " dari " +
-    allOrders.length + " pesanan";
-
-  if (!visibleOrders.length) {
+resultCount.textContent =
+  visibleOrders.length + " pesanan ditampilkan";
+  
+   if (!visibleOrders.length) {
     const empty = document.createElement("div");
     empty.className = "owner-order-empty";
     empty.textContent = allOrders.length
@@ -10300,8 +10313,15 @@ function renderOwnerOrderList() {
       source.textContent = "Sumber pesanan tidak diketahui";
     }
 
-    card.append(top, dateTime, source);
-/* PETUNJUK BUKA DETAIL PESANAN */
+    const statusInfo = ownerOrderStatusInfo(order);
+
+const status = document.createElement("p");
+status.className = "owner-order-source";
+status.textContent = "Status: " + statusInfo.label;
+
+card.append(top, dateTime, source, status);
+
+     /* PETUNJUK BUKA DETAIL PESANAN */
 const detailHint = document.createElement("div");
 detailHint.className = "owner-order-detail-hint";
 detailHint.textContent = "Detail →";
@@ -10481,7 +10501,31 @@ function ownerOrderStatusInfo(order) {
       : (rawStatus || "Status belum tersedia")
   };
 }
+/* =====================================================
+   KELOMPOK STATUS PESANAN UNTUK PEMANTAUAN OWNER
+   OWNER HANYA MEMILIKI AKSES BACA
+===================================================== */
 
+function getOwnerOrderStatusGroup(order) {
+  const statusInfo = ownerOrderStatusInfo(order);
+
+  if (statusInfo.currentIndex === 0) {
+    return "masuk";
+  }
+
+  if (
+    statusInfo.currentIndex === 1 ||
+    statusInfo.currentIndex === 2
+  ) {
+    return "diproses";
+  }
+
+  if (statusInfo.currentIndex === 3) {
+    return "selesai";
+  }
+
+  return "lainnya";
+}
 function renderOwnerOrderDetail(order) {
   const content = $("owner-order-detail-content");
   const shop = selectedShop();

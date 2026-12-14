@@ -4620,14 +4620,19 @@ function goBackPage() {
     /* PERBARUI TOMBOL KEMBALI */
     updateGlobalBackButton();
 
-    /* KEMBALI KE BAGIAN ATAS HALAMAN */
-    if (appScroll) {
-      appScroll.scrollTo({
-        top: 0,
-        behavior: "instant"
-      });
-    }
+/* PULIHKAN POSISI DAFTAR PESANAN */
+if (appScroll) {
+  const restoreOrderListPosition =
+    result.group === "owner-transactions" &&
+    result.panel === "transaction-history-panel";
 
+  appScroll.scrollTo({
+    top: restoreOrderListPosition
+      ? ownerOrderListScrollTop
+      : 0,
+    behavior: "instant"
+  });
+}
     return;
   }
 

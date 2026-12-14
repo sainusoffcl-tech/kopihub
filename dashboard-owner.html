@@ -13818,22 +13818,44 @@ document.addEventListener("kopihub:navigate", event => {
      HALAMAN UTAMA
   ========================================= */
 
-  const mainPages = {
-    home: "home",
-    dashboard: "home",
-    menu: "menu",
-    transactions: "transaksi",
-    transaksi: "transaksi",
-    reports: "laporan",
-    laporan: "laporan"
-  };
 
-  if (mainPages[action]) {
-    navigateToPage(mainPages[action], {
-      navigationManaged: true
-    });
-    return;
-  }
+/* =========================================
+   NAVIGASI HALAMAN UTAMA OWNER
+========================================= */
+
+/* PESANAN / RIWAYAT TRANSAKSI */
+
+if (
+  action === "transactions" ||
+  action === "transaksi"
+) {
+  navigateToPage("transaksi", {
+    navigationManaged: true
+  });
+
+  showTransactionPanel("transaction-history-panel");
+  renderOwnerOrderList();
+
+  return;
+}
+
+/* HALAMAN UTAMA */
+
+const mainPages = {
+  home: "home",
+  dashboard: "home",
+  menu: "menu",
+  reports: "laporan",
+  laporan: "laporan"
+};
+
+if (mainPages[action]) {
+  navigateToPage(mainPages[action], {
+    navigationManaged: true
+  });
+
+  return;
+}
 
   /* =========================================
      VALIDASI KEDAI
@@ -13842,7 +13864,9 @@ document.addEventListener("kopihub:navigate", event => {
   const shopRequiredActions = [
     "identity",
     "cashiers",
-
+"menu-list",
+"menu-create",
+"qr-menu",
     "employee-create",
     "employee-list",
     "employee-roles",
@@ -13864,6 +13888,29 @@ document.addEventListener("kopihub:navigate", event => {
     alert("Silakan pilih kedai terlebih dahulu.");
     return;
   }
+
+/* =========================================
+   NAVIGASI SUBMENU MANAJEMEN MENU
+========================================= */
+
+if (
+  ["menu-list", "menu-create", "qr-menu"].includes(action)
+) {
+  navigateToPage("menu", {
+    navigationManaged: true
+  });
+
+  if (action === "menu-list") {
+    showMenuPanel("menu-list-panel");
+  } else if (action === "menu-create") {
+    resetMenuForm();
+    showMenuPanel("menu-form-panel");
+  } else if (action === "qr-menu") {
+    showMenuPanel("menu-qr-panel");
+  }
+
+  return;
+}
 
   /* =========================================
      PENGATURAN DAN MANAJEMEN KARYAWAN

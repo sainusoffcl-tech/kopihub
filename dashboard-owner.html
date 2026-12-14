@@ -4378,6 +4378,7 @@ else if (currentPage === "keuangan") {
         transactionPanelHistory.length > 0 ||
         reportPanelHistory.length > 0 ||
         settingsPanelHistory.length > 0
+        financePanelHistory.length > 0
       );
 
   if (headerBackButton) {
@@ -5065,7 +5066,90 @@ $("open-transaction-cashier")?.addEventListener(
     showTransactionPanel("transaction-cashier-panel");
   }
 );
-  /* AKTIFKAN TOMBOL KEMBALI HEADER */
+  
+/* =====================================================
+   NAVIGASI PANEL KEUANGAN KEDAI OWNER
+===================================================== */
+
+function showFinancePanel(
+  panelId,
+  fromBack = false,
+  skipScroll = false
+) {
+  const panels = [
+    "finance-summary-panel",
+    "finance-income-panel",
+    "finance-expense-panel",
+    "finance-hpp-panel",
+    "finance-profit-loss-panel"
+  ];
+
+  if (!panels.includes(panelId)) {
+    console.warn(
+      "Panel Keuangan tidak ditemukan:",
+      panelId
+    );
+    return;
+  }
+
+  const previousPanel =
+    currentFinancePanel || "finance-summary-panel";
+
+  const nav = window.KopiHubNavigation;
+
+  if (panelId !== previousPanel) {
+    if (nav) {
+      if (fromBack) {
+        nav.replacePanel(
+          "owner",
+          "owner-finance",
+          panelId
+        );
+      } else {
+        nav.navigatePanel(
+          "owner",
+          "owner-finance",
+          panelId
+        );
+      }
+    } else if (!fromBack) {
+      financePanelHistory.push(previousPanel);
+    }
+  }
+
+  currentFinancePanel = panelId;
+
+  panels.forEach(id => {
+    const panel = $(id);
+
+    if (panel) {
+      panel.hidden = id !== panelId;
+    }
+  });
+
+  updateOwnerStickyTitle();
+  updateGlobalBackButton();
+
+  if (!skipScroll && appScroll) {
+    appScroll.scrollTo({
+      top: 0,
+      behavior: "instant"
+    });
+  }
+}
+
+/* TOMBOL NAVIGASI PANEL KEUANGAN */
+document
+  .querySelectorAll("[data-finance-panel]")
+  .forEach(button => {
+    button.addEventListener("click", () => {
+      showFinancePanel(
+        button.dataset.financePanel
+      );
+    });
+  });
+
+   /* AKTIFKAN TOMBOL KEMBALI HEADER */
 
 if (headerBackButton) {
   headerBackButton.addEventListener(

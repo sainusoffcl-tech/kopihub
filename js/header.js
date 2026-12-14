@@ -728,8 +728,11 @@ owner: {
   "menu-create": "menu",
   "qr-menu": "menu",
 
-  // Keuangan Kedai
-  // Belum dipetakan karena halaman keuangan belum dibuat.
+// Keuangan Kedai
+income: "keuangan",
+expenses: "keuangan",
+"cost-hpp": "keuangan",
+"profit-loss": "keuangan",
 
   // Manajemen Karyawan
   "employee-create": "cashiers",

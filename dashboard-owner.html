@@ -2359,6 +2359,237 @@ a,
       </section>
     </section>
 
+<!-- =========================================
+     KEUANGAN KEDAI OWNER
+========================================= -->
+
+<section class="page" id="page-keuangan" hidden>
+
+  <h1 class="page-heading">Keuangan Kedai</h1>
+
+  <p class="page-description">
+    Kelola dan pantau pendapatan, pengeluaran,
+    biaya bahan baku, HPP, serta laba rugi kedai.
+  </p>
+
+  <!-- RINGKASAN KEUANGAN -->
+  <section class="panel" id="finance-summary-panel">
+
+    <h2>Ringkasan Keuangan</h2>
+
+    <p class="muted">
+      Ringkasan keuangan kedai berdasarkan periode yang dipilih.
+    </p>
+
+    <div class="field">
+      <label for="finance-summary-period">
+        Periode Keuangan
+      </label>
+      <select id="finance-summary-period">
+        <option value="month">Bulan Ini</option>
+        <option value="last-month">Bulan Sebelumnya</option>
+        <option value="year">Tahun Ini</option>
+        <option value="custom">Rentang Tanggal</option>
+      </select>
+    </div>
+
+    <div class="stats">
+
+      <div class="stat">
+        <div class="stat-label">Total Pendapatan</div>
+        <div class="stat-number" id="finance-summary-income">
+          Rp0
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Pengeluaran Operasional</div>
+        <div class="stat-number" id="finance-summary-expense">
+          Rp0
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Harga Pokok Penjualan</div>
+        <div class="stat-number" id="finance-summary-hpp">
+          Rp0
+        </div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Laba Bersih</div>
+        <div class="stat-number" id="finance-summary-profit">
+          Rp0
+        </div>
+      </div>
+
+    </div>
+
+    <h3>Pengelolaan Keuangan</h3>
+
+    <div class="kh-ui-nav-list">
+
+      <button
+        class="kh-ui-nav-card"
+        type="button"
+        data-finance-panel="finance-income-panel"
+      >
+        <span class="kh-ui-nav-icon">↗</span>
+        <span class="kh-ui-nav-content">
+          <span class="kh-ui-nav-title">Pendapatan</span>
+          <span class="kh-ui-nav-description">
+            Kelola pendapatan transaksi platform
+            dan pendapatan lain-lain.
+          </span>
+        </span>
+        <span class="kh-ui-nav-arrow">›</span>
+      </button>
+
+      <button
+        class="kh-ui-nav-card"
+        type="button"
+        data-finance-panel="finance-expense-panel"
+      >
+        <span class="kh-ui-nav-icon">↘</span>
+        <span class="kh-ui-nav-content">
+          <span class="kh-ui-nav-title">Pengeluaran</span>
+          <span class="kh-ui-nav-description">
+            Catat dan pantau pengeluaran kedai.
+          </span>
+        </span>
+        <span class="kh-ui-nav-arrow">›</span>
+      </button>
+
+      <button
+        class="kh-ui-nav-card"
+        type="button"
+        data-finance-panel="finance-hpp-panel"
+      >
+        <span class="kh-ui-nav-icon">▦</span>
+        <span class="kh-ui-nav-content">
+          <span class="kh-ui-nav-title">Biaya dan HPP</span>
+          <span class="kh-ui-nav-description">
+            Kelola bahan baku, resep, dan harga pokok penjualan.
+          </span>
+        </span>
+        <span class="kh-ui-nav-arrow">›</span>
+      </button>
+
+      <button
+        class="kh-ui-nav-card"
+        type="button"
+        data-finance-panel="finance-profit-loss-panel"
+      >
+        <span class="kh-ui-nav-icon">▤</span>
+        <span class="kh-ui-nav-content">
+          <span class="kh-ui-nav-title">Laporan Laba Rugi</span>
+          <span class="kh-ui-nav-description">
+            Lihat pendapatan, biaya, dan hasil usaha kedai.
+          </span>
+        </span>
+        <span class="kh-ui-nav-arrow">›</span>
+      </button>
+
+    </div>
+
+    <p
+      id="finance-summary-message"
+      class="muted"
+      role="status"
+      aria-live="polite"
+    >
+      Ringkasan keuangan akan ditampilkan setelah data tersedia.
+    </p>
+
+  </section>
+
+  <!-- PENDAPATAN -->
+  <section
+    class="panel"
+    id="finance-income-panel"
+    hidden
+  >
+    <h2>Pendapatan</h2>
+
+    <p class="muted">
+      Kelola pendapatan dari transaksi platform
+      dan pendapatan lain-lain.
+    </p>
+
+    <div id="finance-income-content">
+      <p class="muted">
+        Modul pencatatan pendapatan akan diintegrasikan
+        pada tahap berikutnya.
+      </p>
+    </div>
+  </section>
+
+  <!-- PENGELUARAN -->
+  <section
+    class="panel"
+    id="finance-expense-panel"
+    hidden
+  >
+    <h2>Pengeluaran</h2>
+
+    <p class="muted">
+      Catat dan pantau pengeluaran kedai berdasarkan
+      kategori dan tanggal transaksi.
+    </p>
+
+    <div id="finance-expense-content">
+      <p class="muted">
+        Modul pencatatan pengeluaran akan diintegrasikan
+        pada tahap berikutnya.
+      </p>
+    </div>
+  </section>
+
+  <!-- BIAYA DAN HPP -->
+  <section
+    class="panel"
+    id="finance-hpp-panel"
+    hidden
+  >
+    <h2>Biaya dan HPP</h2>
+
+    <p class="muted">
+      Kelola bahan baku, komposisi resep,
+      dan harga pokok penjualan.
+    </p>
+
+    <div id="finance-hpp-content">
+      <p class="muted">
+        Modul bahan baku dan perhitungan HPP akan
+        diintegrasikan pada tahap berikutnya.
+      </p>
+    </div>
+  </section>
+
+  <!-- LAPORAN LABA RUGI -->
+  <section
+    class="panel"
+    id="finance-profit-loss-panel"
+    hidden
+  >
+    <h2>Laporan Laba Rugi</h2>
+
+    <p class="muted">
+      Lihat laporan pendapatan, HPP,
+      beban operasional, dan laba rugi kedai.
+    </p>
+
+    <div id="finance-profit-loss-content">
+      <p class="muted">
+        Laporan laba rugi akan dihitung setelah
+        data keuangan terintegrasi.
+      </p>
+    </div>
+  </section>
+
+</section>
+<!-- PENUTUP KEUANGAN KEDAI -->
+
     <!-- LAPORAN -->
     <section class="page" id="page-laporan" hidden>
 
@@ -4000,6 +4231,10 @@ let transactionPanelHistory = [];
 let currentReportPanel = "report-home-panel";
 let reportPanelHistory = [];
 
+/* RIWAYAT PANEL KEUANGAN KEDAI */
+let currentFinancePanel = "finance-summary-panel";
+let financePanelHistory = [];
+
 /* RIWAYAT PANEL PENGATURAN */
 let currentSettingsPanel = null;
 let settingsPanelHistory = [];
@@ -4068,6 +4303,20 @@ function updateOwnerStickyTitle() {
 
     title = reportTitles[currentReportPanel] || "Laporan Penjualan";
   }
+
+else if (currentPage === "keuangan") {
+  const financeTitles = {
+    "finance-summary-panel": "Keuangan Kedai",
+    "finance-income-panel": "Pendapatan",
+    "finance-expense-panel": "Pengeluaran",
+    "finance-hpp-panel": "Biaya dan HPP",
+    "finance-profit-loss-panel": "Laporan Laba Rugi"
+  };
+
+  title =
+    financeTitles[currentFinancePanel] ||
+    "Keuangan Kedai";
+}
 
   else if (currentPage === "lainnya") {
   const settingsTitles = {
@@ -4595,6 +4844,13 @@ function goBackPage() {
             true
           );
           break;
+     case "owner-finance":
+       showFinancePanel(
+         result.panel,
+         true,
+         true
+         );
+         break;
       }
     }
 

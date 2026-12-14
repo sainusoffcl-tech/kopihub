@@ -10479,6 +10479,7 @@ function ownerOrderStatusInfo(order) {
   ).trim().toLowerCase();
 
   const statusMap = {
+    // Tahap 1
     accepted: {
       currentIndex: 0,
       label: "Diterima"
@@ -10487,20 +10488,27 @@ function ownerOrderStatusInfo(order) {
       currentIndex: 0,
       label: "Diterima"
     },
+
+    // Tahap 2
     processing: {
       currentIndex: 1,
       label: "Diproses"
     },
+
+    // Kompatibilitas data lama:
+    // ready_for_delivery tidak ditampilkan sebagai tahap tersendiri.
     ready_for_delivery: {
-      currentIndex: 2,
-      label: "Siap diantar"
+      currentIndex: 1,
+      label: "Diproses"
     },
+
+    // Tahap 3
     completed: {
-      currentIndex: 3,
+      currentIndex: 2,
       label: "Selesai"
     },
     complete: {
-      currentIndex: 3,
+      currentIndex: 2,
       label: "Selesai"
     }
   };
@@ -10527,14 +10535,11 @@ function getOwnerOrderStatusGroup(order) {
     return "masuk";
   }
 
-  if (
-    statusInfo.currentIndex === 1 ||
-    statusInfo.currentIndex === 2
-  ) {
+  if (statusInfo.currentIndex === 1) {
     return "diproses";
   }
 
-  if (statusInfo.currentIndex === 3) {
+  if (statusInfo.currentIndex === 2) {
     return "selesai";
   }
 
@@ -10860,10 +10865,14 @@ const sourceLabel = getOrderSourceLabel(order);
       );
 
   const processingTime = findActivityTime(activity =>
-    activity.action_type === "order_status_updated" &&
-    String(activity.details?.to || "").toLowerCase() === "processing"
-  );
-
+  activity.action_type === "order_status_updated" &&
+  [
+    "processing",
+    "ready_for_delivery"
+  ].includes(
+    String(activity.details?.to || "").toLowerCase()
+  )
+);
   const completedTime = findActivityTime(activity =>
     activity.action_type === "order_status_updated" &&
     String(activity.details?.to || "").toLowerCase() === "completed"

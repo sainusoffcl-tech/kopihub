@@ -10247,16 +10247,48 @@ const visibleOrders = allOrders
 resultCount.textContent =
   visibleOrders.length + " pesanan ditampilkan";
   
-   if (!visibleOrders.length) {
-    const empty = document.createElement("div");
-    empty.className = "owner-order-empty";
-    empty.textContent = allOrders.length
-      ? "Tidak ada pesanan pada rentang tanggal tersebut."
-      : "Belum ada pesanan.";
+   
+if (!visibleOrders.length) {
+  const empty = document.createElement("div");
+  empty.className = "owner-order-empty";
 
-    container.appendChild(empty);
-    return;
+  if (!allOrders.length) {
+    empty.textContent = "Belum ada pesanan.";
+  } else {
+    const statusLabels = {
+      all: "Semua Status",
+      masuk: "Diterima",
+      diproses: "Diproses",
+      selesai: "Selesai"
+    };
+
+    const selectedStatusLabel =
+      statusLabels[selectedStatus] || "Status yang dipilih";
+
+    const hasDateFilter = Boolean(startDate || endDate);
+
+    if (selectedStatus !== "all" && hasDateFilter) {
+      empty.textContent =
+        "Tidak ada pesanan berstatus " +
+        selectedStatusLabel +
+        " pada rentang tanggal yang dipilih.";
+    } else if (selectedStatus !== "all") {
+      empty.textContent =
+        "Tidak ada pesanan berstatus " +
+        selectedStatusLabel +
+        ".";
+    } else if (hasDateFilter) {
+      empty.textContent =
+        "Tidak ada pesanan pada rentang tanggal yang dipilih.";
+    } else {
+      empty.textContent =
+        "Tidak ada pesanan yang sesuai dengan filter.";
+    }
   }
+
+  container.appendChild(empty);
+  return;
+}
 
   const list = document.createElement("div");
   list.className = "owner-order-list";
@@ -10872,10 +10904,13 @@ const sourceLabel = getOrderSourceLabel(order);
     String(activity.details?.to || "").toLowerCase()
   )
 );
-  const completedTime = findActivityTime(activity =>
-    activity.action_type === "order_status_updated" &&
-    String(activity.details?.to || "").toLowerCase() === "completed"
-  );
+
+const completedTime = findActivityTime(activity =>
+  activity.action_type === "order_status_updated" &&
+  ["completed", "complete"].includes(
+    String(activity.details?.to || "").toLowerCase()
+  )
+);
 
   const statusInfo = ownerOrderStatusInfo(order);
 
@@ -11696,22 +11731,57 @@ $("report-end-date").addEventListener("change", () => {
   }
 });
 
-/* FILTER TANGGAL DAFTAR PESANAN */
-$("transaction-start-date").addEventListener("change", () => {
-  renderOwnerOrderList();
-});
 
-$("transaction-end-date").addEventListener("change", () => {
-  renderOwnerOrderList();
-});
+/* =====================================================
+   FILTER DAFTAR PESANAN OWNER
+   STATUS + RENTANG TANGGAL
+   ===================================================== */
 
-$("transaction-reset-filter").addEventListener("click", () => {
-  $("transaction-start-date").value = "";
-  $("transaction-end-date").value = "";
+$("owner-order-status-filter")?.addEventListener(
+  "change",
+  () => {
+    renderOwnerOrderList();
+  }
+);
 
-  renderOwnerOrderList();
-});
+$("transaction-start-date")?.addEventListener(
+  "change",
+  () => {
+    renderOwnerOrderList();
+  }
+);
 
+$("transaction-end-date")?.addEventListener(
+  "change",
+  () => {
+    renderOwnerOrderList();
+  }
+);
+
+/* RESET SELURUH FILTER */
+
+$("transaction-reset-filter")?.addEventListener(
+  "click",
+  () => {
+    const statusFilter = $("owner-order-status-filter");
+    const startDate = $("transaction-start-date");
+    const endDate = $("transaction-end-date");
+
+    if (statusFilter) {
+      statusFilter.value = "all";
+    }
+
+    if (startDate) {
+      startDate.value = "";
+    }
+
+    if (endDate) {
+      endDate.value = "";
+    }
+
+    renderOwnerOrderList();
+  }
+);
 
 /* DOWNLOAD LAPORAN EXCEL */
 $("download-report-excel").addEventListener("click", function () {

@@ -11068,6 +11068,8 @@ const completedTime = findActivityTime(activity =>
 
 
 /* BUKA DETAIL PESANAN OWNER */
+
+/* BUKA DETAIL PESANAN OWNER */
 function openOwnerOrderDetail(orderId) {
   const order = allOrders.find(item =>
     String(item.id) === String(orderId)
@@ -11076,37 +11078,26 @@ function openOwnerOrderDetail(orderId) {
   if (!order) return;
 
   const detailPanel = $("owner-order-detail-panel");
-
   if (!detailPanel) return;
 
   ownerSelectedOrderId = order.id;
 
+  // Simpan posisi daftar sebelum membuka detail.
   ownerOrderListScrollTop = appScroll
     ? appScroll.scrollTop
     : 0;
 
-  currentTransactionPanel = "owner-order-detail-panel";
+  // Gunakan navigasi panel global agar tombol
+  // Kembali dapat mengembalikan daftar pesanan.
+  showTransactionPanel(
+    "owner-order-detail-panel",
+    false,
+    true
+  );
 
-  [
-    "transaction-page-heading",
-    "transaction-page-description",
-    "transaction-home-panel",
-    "transaction-summary-panel",
-    "transaction-history-panel",
-    "transaction-cashier-panel"
-  ].forEach(id => {
-    const element = $(id);
-
-    if (element) {
-      element.hidden = true;
-    }
-  });
-
-  detailPanel.hidden = false;
-
-  updateGlobalBackButton();
   renderOwnerOrderDetail(order);
 
+  // Gulir detail ke bagian atas.
   if (appScroll) {
     appScroll.scrollTo({
       top: 0,
@@ -11114,7 +11105,6 @@ function openOwnerOrderDetail(orderId) {
     });
   }
 }
-
 
 /* TUTUP DETAIL PESANAN OWNER */
 function closeOwnerOrderDetail() {
@@ -13904,6 +13894,7 @@ if (mainPages[action]) {
    NAVIGASI SUBMENU MANAJEMEN MENU
 ========================================= */
 
+
 if (
   ["menu-list", "menu-create", "qr-menu"].includes(action)
 ) {
@@ -13912,12 +13903,27 @@ if (
   });
 
   if (action === "menu-list") {
-    showMenuPanel("menu-list-panel");
+    showMenuPanel(
+      "menu-list-panel",
+      true,
+      true
+    );
+
   } else if (action === "menu-create") {
     resetMenuForm();
-    showMenuPanel("menu-form-panel");
+
+    showMenuPanel(
+      "menu-form-panel",
+      true,
+      true
+    );
+
   } else if (action === "qr-menu") {
-    showMenuPanel("menu-qr-panel");
+    showMenuPanel(
+      "menu-qr-panel",
+      true,
+      true
+    );
   }
 
   return;

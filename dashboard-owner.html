@@ -10828,10 +10828,23 @@ function renderOwnerOrderList() {
   const selectedStatus =
   $("owner-order-status-filter")?.value || "all";
 
+
 const visibleOrders = allOrders
   .filter(order => {
     const statusGroup = getOwnerOrderStatusGroup(order);
 
+    // Owner hanya boleh melihat tiga tahap pesanan.
+    const allowedStatuses = [
+      "masuk",
+      "diproses",
+      "selesai"
+    ];
+
+    if (!allowedStatuses.includes(statusGroup)) {
+      return false;
+    }
+
+    // Filter status pilihan.
     if (
       selectedStatus !== "all" &&
       statusGroup !== selectedStatus
@@ -10839,6 +10852,7 @@ const visibleOrders = allOrders
       return false;
     }
 
+    // Filter rentang tanggal.
     const dateKey = getDateKey(
       order.created_at,
       formatter
@@ -10854,6 +10868,7 @@ const visibleOrders = allOrders
     new Date(b.created_at).getTime() -
     new Date(a.created_at).getTime()
   );
+
   container.replaceChildren();
 
 resultCount.textContent =

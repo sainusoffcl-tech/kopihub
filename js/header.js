@@ -255,36 +255,41 @@ owner: {
       ]
     },
 
-    /* KEUANGAN KEDAI */
-
+  
+/* KEUANGAN KEDAI */
+{
+  id: "group-owner-finance",
+  label: "Keuangan Kedai",
+  icon: "wallet",
+  children: [
     {
-      id: "group-owner-finance",
-      label: "Keuangan Kedai",
-      icon: "wallet",
-
-      children: [
-        {
-          id: "income",
-          label: "Pendapatan",
-          icon: "trending-up"
-        },
-        {
-          id: "expenses",
-          label: "Pengeluaran",
-          icon: "trending-down"
-        },
-        {
-          id: "cost-hpp",
-          label: "Biaya dan HPP",
-          icon: "calculator"
-        },
-        {
-          id: "profit-loss",
-          label: "Laporan Laba Rugi",
-          icon: "file-chart-column"
-        }
-      ]
+      id: "finance-summary",
+      label: "Ringkasan Keuangan",
+      icon: "chart-no-axes-combined"
     },
+    {
+      id: "income",
+      label: "Pendapatan",
+      icon: "trending-up"
+    },
+    {
+      id: "expenses",
+      label: "Pengeluaran",
+      icon: "trending-down"
+    },
+    {
+      id: "cost-hpp",
+      label: "Biaya dan HPP",
+      icon: "calculator"
+    },
+    {
+      id: "profit-loss",
+      label: "Laporan Laba Rugi",
+      icon: "file-chart-column"
+    }
+  ]
+},
+
 
     /* MANAJEMEN KARYAWAN */
 
@@ -729,11 +734,11 @@ owner: {
   "qr-menu": "menu",
 
 // Keuangan Kedai
+"finance-summary": "keuangan",
 income: "keuangan",
 expenses: "keuangan",
 "cost-hpp": "keuangan",
 "profit-loss": "keuangan",
-
   // Manajemen Karyawan
   "employee-create": "cashiers",
   "employee-list": "cashiers",

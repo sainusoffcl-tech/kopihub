@@ -575,7 +575,8 @@ owner: {
 owner: {
   home:
     "Lihat ringkasan aktivitas dan performa kedai",
-
+"finance-summary":
+  "Pantau ringkasan kondisi keuangan kedai",
   transactions:
     "Lihat daftar pesanan kedai yang telah selesai",
 

@@ -1893,6 +1893,165 @@ a,
   }
 }
 
+/* =========================================
+   RINGKASAN KEUANGAN OWNER
+========================================= */
+
+.finance-summary-heading {
+  margin-bottom: 18px;
+}
+
+.finance-summary-heading h2 {
+  margin-bottom: 6px;
+}
+
+.finance-date-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.finance-profit-hero {
+  padding: 22px 18px;
+  margin: 8px 0 16px;
+  border-radius: 14px;
+  background: var(--kh-color-primary);
+  color: #fff;
+}
+
+.finance-profit-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: rgba(255, 255, 255, .82);
+}
+
+.finance-profit-value {
+  margin-top: 8px;
+  font-size: clamp(27px, 7vw, 36px);
+  line-height: 1.2;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+  color: #fff;
+}
+
+.finance-profit-caption {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, .78);
+}
+
+.finance-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 22px;
+}
+
+.finance-metric-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--kh-color-surface);
+}
+
+.finance-metric-label {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.finance-metric-value {
+  margin-top: 8px;
+  color: var(--dark);
+  font-size: 17px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.finance-breakdown,
+.finance-recent-activity,
+.finance-shortcuts {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.finance-breakdown h3,
+.finance-recent-activity h3,
+.finance-shortcuts h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.finance-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.finance-breakdown-row span {
+  min-width: 0;
+  color: var(--muted);
+}
+
+.finance-breakdown-row strong {
+  max-width: 55%;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.finance-breakdown-total {
+  margin-top: 5px;
+  border-bottom: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.finance-breakdown-total span,
+.finance-breakdown-total strong {
+  color: var(--dark);
+}
+
+.finance-activity-list {
+  display: grid;
+  gap: 10px;
+}
+
+.finance-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.finance-shortcuts h3 {
+  grid-column: 1 / -1;
+}
+
+.finance-shortcuts button {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 360px) {
+  .finance-date-range {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .finance-metric-value {
+    font-size: 15px;
+  }
+}
+
 
 </style>
 
@@ -2372,69 +2531,174 @@ a,
     biaya bahan baku, HPP, serta laba rugi kedai.
   </p>
 
-  <!-- RINGKASAN KEUANGAN -->
-  <section class="panel" id="finance-summary-panel">
 
-    <h2>Ringkasan Keuangan</h2>
+<!-- =========================================
+     RINGKASAN KEUANGAN OWNER
+========================================= -->
+<section class="panel" id="finance-summary-panel">
 
-    <p class="muted">
-      Ringkasan keuangan kedai berdasarkan periode yang dipilih.
-    </p>
+  <div class="finance-summary-heading">
+    <div>
+      <h2>Ringkasan Keuangan</h2>
+      <p class="muted">
+        Pantau kondisi keuangan kedai berdasarkan periode.
+      </p>
+    </div>
+  </div>
 
+  <!-- FILTER PERIODE -->
+  <div class="field">
+    <label for="finance-summary-period">Periode Keuangan</label>
+    <select id="finance-summary-period">
+      <option value="month">Bulan Ini</option>
+      <option value="last-month">Bulan Sebelumnya</option>
+      <option value="year">Tahun Ini</option>
+      <option value="custom">Rentang Tanggal</option>
+    </select>
+  </div>
+
+  <div class="finance-date-range" id="finance-summary-date-range" hidden>
     <div class="field">
-      <label for="finance-summary-period">
-        Periode Keuangan
-      </label>
-      <select id="finance-summary-period">
-        <option value="month">Bulan Ini</option>
-        <option value="last-month">Bulan Sebelumnya</option>
-        <option value="year">Tahun Ini</option>
-        <option value="custom">Rentang Tanggal</option>
-      </select>
+      <label for="finance-summary-start">Dari Tanggal</label>
+      <input type="date" id="finance-summary-start">
+    </div>
+    <div class="field">
+      <label for="finance-summary-end">Sampai Tanggal</label>
+      <input type="date" id="finance-summary-end">
+    </div>
+  </div>
+
+  <!-- LABA BERSIH UTAMA -->
+  <section class="finance-profit-hero" aria-live="polite">
+    <div class="finance-profit-label">Laba Bersih</div>
+    <div
+      class="finance-profit-value"
+      id="finance-summary-profit"
+    >Rp0</div>
+    <p class="finance-profit-caption">
+      Hasil pendapatan bersih setelah dikurangi HPP dan beban operasional.
+    </p>
+  </section>
+
+  <!-- METRIK KEUANGAN -->
+  <div class="finance-summary-grid">
+
+    <article class="finance-metric-card">
+      <div class="finance-metric-label">Pendapatan Bersih</div>
+      <div class="finance-metric-value" id="finance-summary-income">
+        Rp0
+      </div>
+    </article>
+
+    <article class="finance-metric-card">
+      <div class="finance-metric-label">Harga Pokok Penjualan</div>
+      <div class="finance-metric-value" id="finance-summary-hpp">
+        Rp0
+      </div>
+    </article>
+
+    <article class="finance-metric-card">
+      <div class="finance-metric-label">Beban Operasional</div>
+      <div class="finance-metric-value" id="finance-summary-expense">
+        Rp0
+      </div>
+    </article>
+
+    <article class="finance-metric-card">
+      <div class="finance-metric-label">Nilai Persediaan</div>
+      <div class="finance-metric-value" id="finance-summary-inventory">
+        Rp0
+      </div>
+    </article>
+
+  </div>
+
+  <!-- RINCIAN PEMBENTUKAN LABA -->
+  <section class="finance-breakdown">
+    <h3>Rincian Keuangan</h3>
+
+    <div class="finance-breakdown-row">
+      <span>Pendapatan Bersih</span>
+      <strong id="finance-breakdown-income">Rp0</strong>
     </div>
 
-    <div class="stats">
-
-      <div class="stat">
-        <div class="stat-label">Total Pendapatan</div>
-        <div class="stat-number" id="finance-summary-income">
-          Rp0
-        </div>
-      </div>
-
-      <div class="stat">
-        <div class="stat-label">Pengeluaran Operasional</div>
-        <div class="stat-number" id="finance-summary-expense">
-          Rp0
-        </div>
-      </div>
-
-      <div class="stat">
-        <div class="stat-label">Harga Pokok Penjualan</div>
-        <div class="stat-number" id="finance-summary-hpp">
-          Rp0
-        </div>
-      </div>
-
-      <div class="stat">
-        <div class="stat-label">Laba Bersih</div>
-        <div class="stat-number" id="finance-summary-profit">
-          Rp0
-        </div>
-      </div>
-
+    <div class="finance-breakdown-row">
+      <span>Harga Pokok Penjualan</span>
+      <strong id="finance-breakdown-hpp">Rp0</strong>
     </div>
 
-    <p
-      id="finance-summary-message"
-      class="muted"
-      role="status"
+    <div class="finance-breakdown-row">
+      <span>Laba Kotor</span>
+      <strong id="finance-breakdown-gross-profit">Rp0</strong>
+    </div>
+
+    <div class="finance-breakdown-row">
+      <span>Beban Operasional</span>
+      <strong id="finance-breakdown-expense">Rp0</strong>
+    </div>
+
+    <div class="finance-breakdown-row finance-breakdown-total">
+      <span>Laba Bersih</span>
+      <strong id="finance-breakdown-net-profit">Rp0</strong>
+    </div>
+  </section>
+
+  <!-- AKTIVITAS KEUANGAN -->
+  <section class="finance-recent-activity">
+    <div class="finance-section-heading">
+      <h3>Aktivitas Keuangan Terbaru</h3>
+    </div>
+
+    <div
+      id="finance-summary-activities"
+      class="finance-activity-list"
       aria-live="polite"
     >
-      Ringkasan keuangan akan ditampilkan setelah data tersedia.
-    </p>
-
+      <p class="muted">
+        Aktivitas keuangan akan ditampilkan setelah data terintegrasi.
+      </p>
+    </div>
   </section>
+
+  <!-- AKSES CEPAT -->
+  <section class="finance-shortcuts">
+    <h3>Akses Cepat</h3>
+
+    <button
+      type="button"
+      class="secondary"
+      data-finance-panel="finance-income-panel"
+    >Pendapatan</button>
+
+    <button
+      type="button"
+      class="secondary"
+      data-finance-panel="finance-expense-panel"
+    >Pengeluaran</button>
+
+    <button
+      type="button"
+      class="secondary"
+      data-finance-panel="finance-hpp-panel"
+    >Biaya dan HPP</button>
+
+    <button
+      type="button"
+      class="secondary"
+      data-finance-panel="finance-profit-loss-panel"
+    >Laporan Laba Rugi</button>
+  </section>
+
+  <p
+    id="finance-summary-message"
+    class="muted"
+    role="status"
+    aria-live="polite"
+  >
+    Data ringkasan keuangan belum terhubung.
+  </p>
+
+</section>
 
   <!-- PENDAPATAN -->
   <section

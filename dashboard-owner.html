@@ -14514,6 +14514,7 @@ const shopRequiredActions = [
     return;
   }
 
+
 /* =========================================
    NAVIGASI KEUANGAN KEDAI
    HEADER GLOBAL OWNER
@@ -14535,20 +14536,33 @@ if (
     action
   )
 ) {
-  // Buka halaman utama Keuangan Kedai.
+  // Periksa apakah Owner sudah berada di Keuangan.
+  const wasAlreadyOnFinance =
+    currentPage === "keuangan";
+
+  // Buka halaman Keuangan.
   navigateToPage("keuangan", {
     navigationManaged: true
   });
 
-  // Pilih panel berdasarkan submenu Header.
+  // Tentukan panel tujuan dari submenu Header.
   const targetPanel =
     financeActionPanels[action] ||
     "finance-summary-panel";
 
-  // Catat perpindahan panel agar tombol Kembali bekerja.
+  /*
+    Jika baru masuk dari halaman lain:
+    ganti panel awal tanpa membuat riwayat
+    tambahan.
+
+    Jika sudah berada di Keuangan:
+    catat perpindahan panel agar tombol
+    Kembali dapat memulihkan panel sebelumnya.
+  */
+
   showFinancePanel(
     targetPanel,
-    false,
+    !wasAlreadyOnFinance,
     true
   );
 

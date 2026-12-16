@@ -5373,6 +5373,49 @@ document
     });
   });
 
+/* =========================================
+   FILTER RENTANG TANGGAL RINGKASAN KEUANGAN
+========================================= */
+
+function initFinanceSummaryDateFilter() {
+  const periodSelect = document.getElementById(
+    "finance-summary-period"
+  );
+
+  const dateRange = document.getElementById(
+    "finance-summary-date-range"
+  );
+
+  if (!periodSelect || !dateRange) {
+    console.warn(
+      "[KopiHub Finance] Elemen filter tanggal tidak ditemukan."
+    );
+    return;
+  }
+
+  function updateDateRangeVisibility() {
+    dateRange.hidden =
+      periodSelect.value !== "custom";
+  }
+
+  // Cegah pemasangan listener berulang.
+  if (
+    periodSelect.dataset.dateFilterInitialized !== "true"
+  ) {
+    periodSelect.addEventListener(
+      "change",
+      updateDateRangeVisibility
+    );
+
+    periodSelect.dataset.dateFilterInitialized = "true";
+  }
+
+  updateDateRangeVisibility();
+}
+
+// Inisialisasi filter tanggal.
+initFinanceSummaryDateFilter();
+
    /* AKTIFKAN TOMBOL KEMBALI HEADER */
 
 if (headerBackButton) {

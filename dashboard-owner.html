@@ -2721,6 +2721,7 @@ a,
     </div>
   </section>
 
+
   <!-- PENGELUARAN -->
   <section
     class="panel"
@@ -2735,12 +2736,114 @@ a,
     </p>
 
     <div id="finance-expense-content">
-      <p class="muted">
-        Modul pencatatan pengeluaran akan diintegrasikan
-        pada tahap berikutnya.
-      </p>
+
+      <!-- RINGKASAN -->
+      <div class="expense-summary">
+        <span class="muted">Total Pengeluaran Tercatat</span>
+        <h2 id="expense-grand-total">Rp0</h2>
+      </div>
+
+      <!-- KATEGORI PENGELUARAN -->
+      <h3>Pilih Kategori Pengeluaran</h3>
+
+      <div class="expense-category-grid">
+
+        <button type="button" class="expense-category"
+          data-category="inventory_purchase">
+          <span>📦</span>
+          <strong>Bahan Baku & Kemasan</strong>
+          <small>Pembelian bahan untuk membuat produk.</small>
+        </button>
+
+        <button type="button" class="expense-category"
+          data-category="operational">
+          <span>🧾</span>
+          <strong>Biaya Operasional</strong>
+          <small>Listrik, air, internet, sewa, dan lainnya.</small>
+        </button>
+
+        <button type="button" class="expense-category"
+          data-category="payroll">
+          <span>👥</span>
+          <strong>Gaji & Tunjangan</strong>
+          <small>Gaji, upah, bonus, dan tunjangan.</small>
+        </button>
+
+        <button type="button" class="expense-category"
+          data-category="asset">
+          <span>⚙️</span>
+          <strong>Aset & Peralatan</strong>
+          <small>Mesin kopi, blender, meja, dan peralatan.</small>
+        </button>
+
+        <button type="button" class="expense-category"
+          data-category="other">
+          <span>💰</span>
+          <strong>Pengeluaran Lainnya</strong>
+          <small>Pengeluaran di luar kategori lainnya.</small>
+        </button>
+
+      </div>
+
+      <!-- FORM PENGELUARAN -->
+      <div id="expense-form-area" hidden>
+
+        <h3 id="expense-form-title">Tambah Pengeluaran</h3>
+
+        <form id="expense-form">
+
+          <div id="expense-dynamic-fields"></div>
+
+          <div class="field">
+            <label for="expense-date">Tanggal Pengeluaran</label>
+            <input type="date" id="expense-date" required>
+          </div>
+
+          <div class="field">
+            <label for="expense-notes">Catatan (Opsional)</label>
+            <textarea
+              id="expense-notes"
+              rows="2"
+              placeholder="Tambahkan keterangan jika diperlukan"
+            ></textarea>
+          </div>
+
+          <div class="expense-total">
+            <span class="muted">Total Pengeluaran</span>
+            <strong id="expense-form-total">Rp0</strong>
+          </div>
+
+          <button type="submit" class="primary">
+            Tambah Pengeluaran
+          </button>
+
+          <button
+            type="button"
+            class="secondary"
+            id="expense-cancel"
+          >
+            Batal
+          </button>
+
+          <p id="expense-message" class="muted"></p>
+
+        </form>
+      </div>
+
+      <!-- RIWAYAT PENGELUARAN -->
+      <div class="expense-history">
+        <h3>Riwayat Pengeluaran</h3>
+
+        <div id="expense-history">
+          <p class="muted">
+            Belum ada pengeluaran.
+          </p>
+        </div>
+      </div>
+
     </div>
   </section>
+
 
   <!-- BIAYA DAN HPP -->
   <section

@@ -12400,7 +12400,11 @@ $("transaction-reset-filter")?.addEventListener(
   }
 );
 
-/* DOWNLOAD LAPORAN EXCEL */
+
+/* =========================================
+   DOWNLOAD LAPORAN EXCEL
+========================================= */
+
 $("download-report-excel").addEventListener("click", function () {
   if (!currentReport) {
     alert("Data laporan belum tersedia.");
@@ -12413,6 +12417,35 @@ $("download-report-excel").addEventListener("click", function () {
   }
 
   const report = currentReport;
+
+  // Validasi zona waktu laporan.
+  let orderDateFormatter;
+
+  try {
+    orderDateFormatter = new Intl.DateTimeFormat(
+      "id-ID",
+      {
+        timeZone: report.timezone || "Asia/Jayapura",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }
+    );
+  } catch (error) {
+    console.error(
+      "Zona waktu laporan tidak valid:",
+      error
+    );
+
+    alert(
+      "Zona waktu kedai tidak valid. Periksa pengaturan zona waktu."
+    );
+
+    return;
+  }
 
   const summaryRows = [
     ["LAPORAN PENJUALAN KOPIHUB"],
@@ -12449,7 +12482,11 @@ $("download-report-excel").addEventListener("click", function () {
       report.sourceSummary["Tidak diketahui"].paidValue
     ],
     [],
-    ["Catatan", "Omzet dihitung dari subtotal pesanan berstatus paid."]
+    [
+      "Catatan",
+      "Omzet dihitung dari subtotal pesanan berstatus paid. " +
+      "Rincian sumber pesanan Online dan Kasir tersedia pada laporan."
+    ]
   ];
 
   const orderRows = [
@@ -12463,24 +12500,39 @@ $("download-report-excel").addEventListener("click", function () {
       "Metode Pembayaran",
       "Subtotal"
     ],
-    ...report.orders.map(order => [
-      order.order_code || "Nomor pesanan belum tersedia",
-      order.created_at
-        ? new Date(order.created_at).toLocaleString("id-ID")
-        : "",
-      getOrderSourceLabel(order),
-      order.order_type || "",
-      order.order_status || order.status || "",
-      order.payment_status || "Tidak diketahui",
-      order.payment_method || "Tidak diketahui",
-      orderValue(order)
-    ])
+
+    ...report.orders.map(order => {
+      let formattedDate = "";
+
+      if (order.created_at) {
+        const date = new Date(order.created_at);
+
+        if (!Number.isNaN(date.getTime())) {
+          formattedDate =
+            orderDateFormatter.format(date);
+        }
+      }
+
+      return [
+        order.order_code || "Nomor pesanan belum tersedia",
+        formattedDate,
+        getOrderSourceLabel(order),
+        order.order_type || "",
+        order.order_status || order.status || "",
+        order.payment_status || "Tidak diketahui",
+        order.payment_method || "Tidak diketahui",
+        orderValue(order)
+      ];
+    })
   ];
 
   const workbook = XLSX.utils.book_new();
 
-  const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows);
-  const orderSheet = XLSX.utils.aoa_to_sheet(orderRows);
+  const summarySheet =
+    XLSX.utils.aoa_to_sheet(summaryRows);
+
+  const orderSheet =
+    XLSX.utils.aoa_to_sheet(orderRows);
 
   summarySheet["!cols"] = [
     { wch: 32 },
@@ -12512,8 +12564,9 @@ $("download-report-excel").addEventListener("click", function () {
     "Detail Pesanan"
   );
 
-  const safeName = String(report.shopSlug || "kedai")
-    .replace(/[^a-z0-9-]/gi, "-");
+  const safeName = String(
+    report.shopSlug || "kedai"
+  ).replace(/[^a-z0-9-]/gi, "-");
 
   XLSX.writeFile(
     workbook,
@@ -12594,10 +12647,11 @@ $("download-report-pdf").addEventListener("click", () => {
 
   const noteY = (doc.lastAutoTable?.finalY || productStart) + 10;
 
-  const note =
-    "Catatan: omzet dihitung dari subtotal pesanan berstatus paid. " +
-    "Rincian produk dihitung dari items pada pesanan lunas. " +
-    "Sumber pesanan Online/Kasir belum ditampilkan karena penanda sumber belum tersedia.";
+  
+const note =
+  "Catatan: omzet dihitung dari subtotal pesanan berstatus paid. " +
+  "Rincian produk dihitung dari pesanan lunas. " +
+  "Rincian sumber pesanan Online dan Kasir tersedia pada file Excel.";
 
   doc.setFontSize(8);
   doc.text(doc.splitTextToSize(note, 180), 14, noteY);

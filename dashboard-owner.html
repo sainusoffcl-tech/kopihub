@@ -2532,6 +2532,7 @@ a,
   </p>
 
 
+
 <!-- =========================================
      RINGKASAN KEUANGAN OWNER
 ========================================= -->
@@ -2660,35 +2661,6 @@ a,
     </div>
   </section>
 
-  <!-- AKSES CEPAT -->
-  <section class="finance-shortcuts">
-    <h3>Akses Cepat</h3>
-
-    <button
-      type="button"
-      class="secondary"
-      data-finance-panel="finance-income-panel"
-    >Pendapatan</button>
-
-    <button
-      type="button"
-      class="secondary"
-      data-finance-panel="finance-expense-panel"
-    >Pengeluaran</button>
-
-    <button
-      type="button"
-      class="secondary"
-      data-finance-panel="finance-hpp-panel"
-    >Biaya dan HPP</button>
-
-    <button
-      type="button"
-      class="secondary"
-      data-finance-panel="finance-profit-loss-panel"
-    >Laporan Laba Rugi</button>
-  </section>
-
   <p
     id="finance-summary-message"
     class="muted"
@@ -2714,13 +2686,118 @@ a,
     </p>
 
     <div id="finance-income-content">
-      <p class="muted">
-        Modul pencatatan pendapatan akan diintegrasikan
-        pada tahap berikutnya.
-      </p>
+
+      <!-- RINGKASAN -->
+      <div class="income-summary">
+        <span class="muted">Total Pendapatan Tercatat</span>
+        <h2 id="income-grand-total">Rp0</h2>
+      </div>
+
+      <!-- KATEGORI PENDAPATAN -->
+      <h3>Pilih Sumber Pendapatan</h3>
+
+      <div class="income-category-grid">
+
+        <button
+          type="button"
+          class="income-category"
+          data-category="platform"
+        >
+          <span>🛒</span>
+          <strong>Penjualan KopiHub</strong>
+          <small>
+            Pendapatan otomatis dari transaksi platform.
+          </small>
+        </button>
+
+        <button
+          type="button"
+          class="income-category"
+          data-category="whatsapp"
+        >
+          <span>💬</span>
+          <strong>Pesanan WhatsApp</strong>
+          <small>
+            Catat pendapatan dari pesanan WhatsApp.
+          </small>
+        </button>
+
+        <button
+          type="button"
+          class="income-category"
+          data-category="other"
+        >
+          <span>💰</span>
+          <strong>Pendapatan Lainnya</strong>
+          <small>
+            Catat pendapatan di luar penjualan utama.
+          </small>
+        </button>
+
+      </div>
+
+      <!-- FORM PENDAPATAN -->
+      <div id="income-form-area" hidden>
+
+        <h3 id="income-form-title">Tambah Pendapatan</h3>
+
+        <form id="income-form">
+
+          <div id="income-dynamic-fields"></div>
+
+          <div class="field">
+            <label for="income-date">Tanggal Pendapatan</label>
+            <input
+              type="date"
+              id="income-date"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="income-notes">Catatan (Opsional)</label>
+            <textarea
+              id="income-notes"
+              rows="2"
+              placeholder="Tambahkan keterangan jika diperlukan"
+            ></textarea>
+          </div>
+
+          <div class="income-total">
+            <span class="muted">Jumlah Pendapatan</span>
+            <strong id="income-form-total">Rp0</strong>
+          </div>
+
+          <button type="submit" class="primary">
+            Tambah Pendapatan
+          </button>
+
+          <button
+            type="button"
+            class="secondary"
+            id="income-cancel"
+          >
+            Batal
+          </button>
+
+          <p id="income-message" class="muted"></p>
+
+        </form>
+      </div>
+
+      <!-- RIWAYAT PENDAPATAN -->
+      <div class="income-history">
+        <h3>Riwayat Pendapatan</h3>
+
+        <div id="income-history">
+          <p class="muted">
+            Belum ada pendapatan.
+          </p>
+        </div>
+      </div>
+
     </div>
   </section>
-
 
   <!-- PENGELUARAN -->
   <section

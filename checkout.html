@@ -1938,8 +1938,15 @@ body.dark-mode .kh-header-menu-handle {
 const FUNCTION_URL =
   "https://ozcliasebeydgyvgluht.supabase.co/functions/v1/create-order";
 
+const PAYMENT_PROOF_URL =
+  FUNCTION_URL.replace(
+    "/create-order",
+    "/submit-order-payment-proof"
+  );
+
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_X3z6XFroL-eNdwB14y6dYw_81dvj1yN";
+
 
 const form = document.getElementById("checkoutForm");
 const submitBtn = document.getElementById("submitBtn");
@@ -2694,6 +2701,68 @@ async function callCreateOrder(payload) {
   return result;
 }
 
+
+/* =========================================
+   KIRIM BUKTI PEMBAYARAN
+========================================= */
+
+async function submitPaymentProof({
+  orderId,
+  paymentProofToken,
+  file
+}) {
+  if (!orderId || !paymentProofToken || !file) {
+    throw new Error(
+      "Data pesanan atau file bukti pembayaran belum lengkap."
+    );
+  }
+
+  const formData = new FormData();
+
+  formData.append("order_id", orderId);
+
+  formData.append(
+    "payment_proof_token",
+    paymentProofToken
+  );
+
+  formData.append(
+    "file",
+    file,
+    file.name
+  );
+
+  const response = await fetch(PAYMENT_PROOF_URL, {
+    method: "POST",
+
+    headers: {
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "Authorization":
+        "Bearer " + SUPABASE_PUBLISHABLE_KEY
+    },
+
+    body: formData
+  });
+
+  let result = {};
+
+  try {
+    result = await response.json();
+  } catch (_) {
+    throw new Error(
+      "Respons server upload tidak dapat dibaca."
+    );
+  }
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.error ||
+      "Bukti pembayaran gagal dikirim."
+    );
+  }
+
+  return result;
+}
 
 /* =========================================
    HITUNG QUOTE PBJT

@@ -1520,7 +1520,92 @@ body.dark-mode .kh-header-menu-handle {
     grid-template-columns:1fr 1fr;
   }
 }
+/* =====================================================
+   16A. UPLOAD BUKTI PEMBAYARAN
+===================================================== */
 
+.payment-proof-panel {
+  display:none;
+  margin:16px 0;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--green-light);
+}
+
+.payment-proof-panel h2 {
+  margin:0 0 7px;
+  font-size:15px;
+}
+
+.payment-proof-description {
+  margin:0 0 12px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.55;
+}
+
+.payment-proof-input {
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin:0 0 11px;
+  padding:10px;
+  border:1px dashed var(--green2);
+  border-radius:10px;
+  background:#fff;
+  color:var(--text);
+  font-size:12px;
+}
+
+.payment-proof-button {
+  display:block;
+  width:100%;
+  min-height:45px;
+  padding:11px 14px;
+  border:0;
+  border-radius:10px;
+  background:var(--green);
+  color:#fff;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.payment-proof-button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.payment-proof-feedback {
+  display:none;
+  margin:11px 0 0;
+  padding:10px 11px;
+  border-radius:9px;
+  background:#fff;
+  color:var(--green);
+  font-size:12px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.payment-proof-feedback.error {
+  display:block;
+  background:#fff0ed;
+  color:#a02b20;
+}
+
+.payment-proof-feedback.success {
+  display:block;
+  background:#fff;
+  color:var(--green);
+}
+
+@media print {
+  .payment-proof-panel {
+    display:none!important;
+  }
+}
 /* =====================================================
    17. REDUCED MOTION
 ===================================================== */
@@ -1870,7 +1955,39 @@ body.dark-mode .kh-header-menu-handle {
   </div>
 </div>
 
+<!-- UPLOAD BUKTI PEMBAYARAN ONLINE -->
+<section
+  id="paymentProofPanel"
+  class="payment-proof-panel no-print">
 
+  <h2>Upload Bukti Pembayaran</h2>
+
+  <p class="payment-proof-description">
+    Silakan unggah bukti pembayaran QRIS atau transfer.
+    Kasir akan memeriksa bukti pembayaran sebelum pesanan diproses.
+    Format JPG, PNG, atau WebP. Maksimal 5 MB.
+  </p>
+
+  <input
+    id="paymentProofFile"
+    class="payment-proof-input"
+    type="file"
+    accept="image/jpeg,image/png,image/webp">
+
+  <button
+    id="paymentProofSubmit"
+    class="payment-proof-button"
+    type="button">
+    Kirim Bukti Pembayaran
+  </button>
+
+  <p
+    id="paymentProofFeedback"
+    class="payment-proof-feedback"
+    role="status"
+    aria-live="polite">
+  </p>
+</section>
       <div class="receipt-status">
         <small>STATUS PESANAN</small>
         <strong id="receiptOrderStatus">
@@ -2763,7 +2880,170 @@ async function submitPaymentProof({
 
   return result;
 }
+/* =========================================
+   STATUS STRUK AKTIF
+========================================= */
 
+let activeReceiptData = null;
+
+
+/* =========================================
+   TAMPILKAN PESAN UPLOAD
+========================================= */
+
+function setPaymentProofFeedback(message, type = "") {
+  const feedback =
+    document.getElementById("paymentProofFeedback");
+
+  if (!feedback) return;
+
+  feedback.textContent = message;
+  feedback.className =
+    "payment-proof-feedback" +
+    (type ? " " + type : "");
+}
+
+
+/* =========================================
+   KIRIM BUKTI DARI STRUK
+========================================= */
+
+async function handlePaymentProofUpload() {
+  const fileInput =
+    document.getElementById("paymentProofFile");
+
+  const submitButton =
+    document.getElementById("paymentProofSubmit");
+
+  const file = fileInput?.files?.[0];
+
+  if (!activeReceiptData) {
+    setPaymentProofFeedback(
+      "Data struk tidak tersedia. Silakan periksa kembali pesanan.",
+      "error"
+    );
+    return;
+  }
+
+  if (!file) {
+    setPaymentProofFeedback(
+      "Pilih foto bukti pembayaran terlebih dahulu.",
+      "error"
+    );
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    setPaymentProofFeedback(
+      "Format file harus JPG, PNG, atau WebP.",
+      "error"
+    );
+    return;
+  }
+
+  if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+    setPaymentProofFeedback(
+      "Ukuran file harus lebih dari 0 dan maksimal 5 MB.",
+      "error"
+    );
+    return;
+  }
+
+  if (
+    !activeReceiptData.orderId ||
+    !activeReceiptData.paymentProofToken
+  ) {
+    setPaymentProofFeedback(
+      "Data keamanan pesanan tidak lengkap. Silakan hubungi kasir.",
+      "error"
+    );
+    return;
+  }
+
+  const expiry = Date.parse(
+    activeReceiptData.paymentProofTokenExpiresAt
+  );
+
+  if (
+    !Number.isFinite(expiry) ||
+    expiry <= Date.now()
+  ) {
+    setPaymentProofFeedback(
+      "Masa berlaku upload bukti pembayaran telah berakhir. Silakan hubungi kasir.",
+      "error"
+    );
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Mengirim Bukti...";
+
+  fileInput.disabled = true;
+
+  setPaymentProofFeedback(
+    "Sedang mengirim bukti pembayaran..."
+  );
+
+  try {
+    await submitPaymentProof({
+      orderId: activeReceiptData.orderId,
+      paymentProofToken:
+        activeReceiptData.paymentProofToken,
+      file
+    });
+
+    activeReceiptData.paymentProofSubmitted = true;
+
+    sessionStorage.setItem(
+      "kopihubLastReceipt",
+      JSON.stringify(activeReceiptData)
+    );
+
+    document.getElementById(
+      "receiptPaymentStatus"
+    ).textContent = "Menunggu verifikasi kasir";
+
+    setPaymentProofFeedback(
+      "Bukti pembayaran berhasil dikirim. Silakan tunggu pemeriksaan kasir. Jangan melakukan pembayaran ulang.",
+      "success"
+    );
+
+    submitButton.textContent = "Bukti Berhasil Dikirim";
+  } catch (error) {
+    console.error(
+      "[KopiHub Payment Proof]",
+      error
+    );
+
+    fileInput.disabled = false;
+    submitButton.disabled = false;
+    submitButton.textContent = "Kirim Ulang Bukti";
+
+    setPaymentProofFeedback(
+      error.message ||
+      "Bukti pembayaran gagal dikirim. Silakan coba kembali.",
+      "error"
+    );
+  }
+}
+
+
+/* =========================================
+   EVENT UPLOAD BUKTI
+========================================= */
+
+document
+  .getElementById("paymentProofSubmit")
+  .addEventListener(
+    "click",
+    handlePaymentProofUpload
+  );
 /* =========================================
    HITUNG QUOTE PBJT
 ========================================= */
@@ -3084,6 +3364,8 @@ function showReceipt(data) {
     );
   }
 
+  activeReceiptData = data;
+
   document.getElementById("receiptShop").textContent =
     data.shopName.trim();
 
@@ -3139,15 +3421,60 @@ function showReceipt(data) {
   document.getElementById("receiptPaymentTiming").textContent =
     paymentTimingConfig[data.paymentTiming]?.title || "-";
 
-  document.getElementById("receiptPaymentStatus").textContent =
-    "Menunggu konfirmasi kasir";
+  const isOnlinePayment =
+    data.paymentMethod === "qris" ||
+    data.paymentMethod === "bank_transfer";
+
+  const proofPanel =
+    document.getElementById("paymentProofPanel");
+
+  const proofFile =
+    document.getElementById("paymentProofFile");
+
+  const proofButton =
+    document.getElementById("paymentProofSubmit");
+
+  if (isOnlinePayment) {
+    proofPanel.style.display = "block";
+
+    proofFile.value = "";
+    proofFile.disabled = false;
+
+    proofButton.disabled = false;
+    proofButton.textContent = "Kirim Bukti Pembayaran";
+
+    if (data.paymentProofSubmitted === true) {
+      document.getElementById(
+        "receiptPaymentStatus"
+      ).textContent = "Menunggu verifikasi kasir";
+
+      setPaymentProofFeedback(
+        "Bukti pembayaran sudah dikirim. Silakan tunggu pemeriksaan kasir.",
+        "success"
+      );
+
+      proofFile.disabled = true;
+      proofButton.disabled = true;
+      proofButton.textContent = "Bukti Berhasil Dikirim";
+    } else {
+      document.getElementById(
+        "receiptPaymentStatus"
+      ).textContent = "Menunggu bukti pembayaran";
+
+      setPaymentProofFeedback(
+        "Silakan unggah bukti pembayaran untuk melanjutkan."
+      );
+    }
+  } else {
+    proofPanel.style.display = "none";
+
+    document.getElementById(
+      "receiptPaymentStatus"
+    ).textContent = "Menunggu konfirmasi kasir";
+  }
 
   document.getElementById("receiptOrderStatus").textContent =
     "Menunggu konfirmasi kedai";
-
-  document.getElementById("trackOrderBtn").href =
-    "lacak-pesanan.html?kode=" +
-    encodeURIComponent(data.orderCode);
 
   /*
    * Watermark dipasang setelah nama kedai
@@ -3175,7 +3502,6 @@ function showReceipt(data) {
     behavior: "smooth"
   });
 }
-
 
 /* =========================================
    KIRIM PESANAN

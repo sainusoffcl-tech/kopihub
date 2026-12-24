@@ -3452,30 +3452,113 @@ const normalizedItems = items
 
     updateOfficialShopName(receiptShopName);
 
-    /* 13. SIAPKAN STRUK */
+   
+/* =========================================
+   13. SIAPKAN STRUK
+   SIMPAN ID PESANAN DAN TOKEN PEMBAYARAN
+========================================= */
 
-    const serverDate = getResponseValue(result, [
-      "created_at",
-      "createdAt"
-    ]);
+const serverDate = getResponseValue(result, [
+  "created_at",
+  "createdAt"
+]);
 
-    const receiptData = {
-      orderCode: String(orderCode),
-      shopName: receiptShopName,
-      date: formatDate(serverDate),
-      customerName,
-      customerPhone,
-      tableNumber: table.value,
-      items,
+const receiptOrderId = getResponseValue(result, [
+  "order_id",
+  "orderId"
+]);
 
-      paymentMethod: serverPaymentMethod,
-      paymentTiming: serverPaymentTiming,
+const paymentProofToken = getResponseValue(result, [
+  "payment_proof_token",
+  "paymentProofToken"
+]);
 
-      subtotal: serverSubtotal,
-      tax: serverTax,
-      taxPercent: serverTaxPercent,
-      total: serverTotal
-    };
+const paymentProofTokenExpiresAt =
+  getResponseValue(result, [
+    "payment_proof_token_expires_at",
+    "paymentProofTokenExpiresAt"
+  ]);
+
+/* VALIDASI ID PESANAN */
+
+if (
+  typeof receiptOrderId !== "string" ||
+  !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    receiptOrderId
+  )
+) {
+  throw new Error(
+    "ID pesanan dari server tidak valid. Jangan membuat pesanan baru. Periksa pesanan melalui dashboard kasir."
+  );
+}
+
+/* VALIDASI TOKEN UNTUK QRIS DAN TRANSFER */
+
+const requiresPaymentProof =
+  serverPaymentMethod === "qris" ||
+  serverPaymentMethod === "bank_transfer";
+
+if (requiresPaymentProof) {
+  if (
+    typeof paymentProofToken !== "string" ||
+    !paymentProofToken.trim()
+  ) {
+    throw new Error(
+      "Token keamanan bukti pembayaran tidak diterima. Pesanan mungkin sudah tercatat. Periksa pesanan melalui dashboard kasir."
+    );
+  }
+
+  const tokenExpiryTime = Date.parse(
+    paymentProofTokenExpiresAt
+  );
+
+  if (
+    !paymentProofTokenExpiresAt ||
+    !Number.isFinite(tokenExpiryTime) ||
+    tokenExpiryTime <= Date.now()
+  ) {
+    throw new Error(
+      "Masa berlaku token bukti pembayaran tidak valid. Periksa pesanan melalui dashboard kasir."
+    );
+  }
+}
+
+/* SUSUN DATA STRUK */
+
+const receiptData = {
+  orderId: String(receiptOrderId),
+
+  orderCode: String(orderCode),
+
+  shopName: receiptShopName,
+
+  date: formatDate(serverDate),
+
+  customerName,
+  customerPhone,
+
+  tableNumber: table.value,
+
+  items,
+
+  paymentMethod: serverPaymentMethod,
+  paymentTiming: serverPaymentTiming,
+
+  subtotal: serverSubtotal,
+  tax: serverTax,
+  taxPercent: serverTaxPercent,
+  total: serverTotal,
+
+  paymentProofToken:
+    requiresPaymentProof
+      ? paymentProofToken.trim()
+      : null,
+
+  paymentProofTokenExpiresAt:
+    requiresPaymentProof
+      ? paymentProofTokenExpiresAt
+      : null
+};
 
 /* =========================================
    14. SIMPAN STRUK DAN TAMPILKAN

@@ -3715,7 +3715,55 @@ let posSubmitting = false;
 let posShopTaxPercent = null;
 
 const el = id => document.getElementById(id);
+/* POS PENDING TRANSACTION STORAGE */
+const POS_PENDING_STORAGE_KEY =
+  "kopihub_pos_pending_idempotency_v1";
 
+function readPosPendingRequest(){
+  try{
+    const saved = sessionStorage.getItem(
+      POS_PENDING_STORAGE_KEY
+    );
+
+    if(!saved) return null;
+
+    const data = JSON.parse(saved);
+
+    if(
+      !data ||
+      typeof data.key !== "string" ||
+      !/^[0-9a-f-]{36}$/i.test(data.key) ||
+      typeof data.fingerprint !== "string" ||
+      !Array.isArray(data.items) ||
+      !data.items.length ||
+      data.items.length > 30 ||
+      !["dine_in","takeaway"].includes(data.orderType)
+    ){
+      return null;
+    }
+
+    for(const item of data.items){
+      if(
+        typeof item.productId !== "string" ||
+        !Number.isInteger(item.qty) ||
+        item.qty < 1 ||
+        item.qty > 99
+      ){
+        return null;
+      }
+    }
+
+    return data;
+
+  }catch(error){
+    console.error(
+      "Gagal membaca transaksi POS tertunda:",
+      error
+    );
+
+    return null;
+  }
+}
 function escapeHTML(value){
   return String(value == null ? "" : value)
     .replace(/&/g,"&amp;")
@@ -6551,14 +6599,45 @@ async function loadPosProducts(){
       ? result.categories
       : [];
 
-    for(const [id] of posCart){
-      if(!posProducts.some(product=>
-        String(product.id) === String(id)
-      )){
-        posCart.delete(id);
-      }
+    const pending = readPosPendingRequest();
+
+if(pending){
+  posCart.clear();
+
+  let missingProducts = 0;
+
+  for(const item of pending.items){
+    const product = posProducts.find(product=>
+      String(product.id) === String(item.productId)
+    );
+
+    if(!product){
+      missingProducts++;
+      continue;
     }
 
+    posCart.set(String(product.id),{
+      product,
+      qty:item.qty
+    });
+  }
+
+  if(missingProducts > 0){
+    showPosNotice(
+      "Ada menu dari transaksi sebelumnya yang tidak tersedia. Transaksi belum boleh dibuat ulang.",
+      true
+    );
+  }
+
+}else{
+  for(const [id] of posCart){
+    if(!posProducts.some(product=>
+      String(product.id) === String(id)
+    )){
+      posCart.delete(id);
+    }
+  }
+}
     renderPosCategories();
     renderPosProducts();
     renderPosCart();

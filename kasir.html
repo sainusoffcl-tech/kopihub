@@ -3764,6 +3764,149 @@ async function loadPaymentVerification(){
 }
 
 /* =========================================
+   RENDER KARTU BUKTI PEMBAYARAN
+========================================= */
+
+function renderPaymentVerification(){
+
+  const list = el("payment-verification-list");
+  const count = el("payment-verification-count");
+
+  const proofs = Array.isArray(pendingPaymentProofs)
+    ? pendingPaymentProofs
+    : [];
+
+  count.textContent = proofs.length + " bukti";
+
+  if(proofs.length === 0){
+    list.innerHTML = `
+      <div class="empty">
+        Belum ada bukti pembayaran yang menunggu verifikasi.
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = proofs.map(proof => {
+
+    const order = proof.order || {};
+
+    const paymentMethod =
+      proof.payment_method === "qris"
+        ? "QRIS"
+        : "Transfer Bank";
+
+    const paymentTiming =
+      order.payment_timing === "after_preparation"
+        ? "Bayar setelah persiapan"
+        : "Bayar sebelum persiapan";
+
+    const amount = Number(order.total_amount || 0);
+
+    const formattedAmount = new Intl.NumberFormat(
+      "id-ID",
+      {
+        style:"currency",
+        currency:"IDR",
+        maximumFractionDigits:0
+      }
+    ).format(amount);
+
+    const createdAt = proof.created_at
+      ? new Date(proof.created_at).toLocaleString("id-ID")
+      : "-";
+
+    return `
+      <article
+        class="payment-proof-card"
+        data-proof-id="${escapeHTML(proof.id)}"
+      >
+
+        <div class="payment-proof-header">
+          <strong>
+            Pesanan ${escapeHTML(order.order_number || "-")}
+          </strong>
+
+          <span class="payment-proof-status">
+            Menunggu verifikasi
+          </span>
+        </div>
+
+        <div class="payment-proof-info">
+
+          <div>
+            <span>Nama pelanggan</span>
+            <strong>
+              ${escapeHTML(order.customer_name || "Pelanggan")}
+            </strong>
+          </div>
+
+          <div>
+            <span>Metode pembayaran</span>
+            <strong>${paymentMethod}</strong>
+          </div>
+
+          <div>
+            <span>Total pesanan</span>
+            <strong>${formattedAmount}</strong>
+          </div>
+
+          <div>
+            <span>Waktu pembayaran</span>
+            <strong>${paymentTiming}</strong>
+          </div>
+
+          <div>
+            <span>Waktu unggah bukti</span>
+            <strong>${escapeHTML(createdAt)}</strong>
+          </div>
+
+          <div>
+            <span>Nama file</span>
+            <strong>
+              ${escapeHTML(proof.file_name || "Bukti pembayaran")}
+            </strong>
+          </div>
+
+        </div>
+
+        <div class="payment-proof-image-area">
+          <button
+            type="button"
+            class="btn-secondary"
+            data-proof-image="${escapeHTML(proof.id)}"
+          >
+            Lihat bukti pembayaran
+          </button>
+        </div>
+
+        <div class="payment-proof-actions">
+
+          <button
+            type="button"
+            class="btn-primary"
+            data-proof-approve="${escapeHTML(proof.id)}"
+          >
+            Setujui
+          </button>
+
+          <button
+            type="button"
+            class="btn-secondary"
+            data-proof-reject="${escapeHTML(proof.id)}"
+          >
+            Tolak
+          </button>
+
+        </div>
+
+      </article>
+    `;
+
+  }).join("");
+}
+
+/* =========================================
    KOPIHUB PUSH NOTIFICATION
    Dashboard Kasir
    ========================================= */

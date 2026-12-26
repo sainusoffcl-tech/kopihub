@@ -6984,6 +6984,7 @@ function updatePosTypeUI(){
     posOrderType !== "dine_in";
 }
 
+
 /* SIMPAN TRANSAKSI POS */
 async function submitPosOrder(){
   if(!cashierSession || posSubmitting) return;
@@ -7012,7 +7013,6 @@ async function submitPosOrder(){
       "Nomor meja wajib diisi untuk pesanan Dine-in.",
       true
     );
-
     el("pos-table-number").focus();
     return;
   }
@@ -7035,60 +7035,125 @@ async function submitPosOrder(){
 
   let totals;
 
-try{
-  totals = calculatePosTotals();
-}catch(error){
-  showPosNotice(
-    error.message || "Perhitungan transaksi tidak valid.",
-    true
+  try{
+    totals = calculatePosTotals();
+  }catch(error){
+    showPosNotice(
+      error.message || "Perhitungan transaksi tidak valid.",
+      true
+    );
+    return;
+  }
+
+  const subtotal = totals.subtotal;
+
+  if(
+    !Number.isFinite(subtotal) ||
+    subtotal <= 0 ||
+    !Number.isFinite(totals.taxAmount) ||
+    !Number.isFinite(totals.total)
+  ){
+    showPosNotice(
+      "Total transaksi tidak valid.",
+      true
+    );
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "KONFIRMASI TRANSAKSI TUNAI\n\n" +
+
+    "Jenis: " +
+    (posOrderType === "dine_in" ? "Dine-in" : "Takeaway") +
+
+    "\n" +
+
+    (posOrderType === "dine_in"
+      ? "Meja: " + tableNumber + "\n"
+      : "") +
+
+    "Jumlah jenis menu: " + items.length +
+
+    "\n\nSubtotal: " + rupiah(totals.subtotal) +
+
+    "\nPBJT: " + rupiah(totals.taxAmount) +
+
+    "\nTOTAL PEMBAYARAN: " + rupiah(totals.total) +
+
+    "\n\nPastikan uang tunai sebesar " +
+    rupiah(totals.total) +
+    " dari pelanggan SUDAH DITERIMA." +
+
+    "\nSetelah disimpan, transaksi akan tercatat LUNAS." +
+
+    "\n\nLanjutkan?"
   );
-  return;
-}
 
-const subtotal = totals.subtotal;
-
-if(
-  !Number.isFinite(subtotal) ||
-  subtotal <= 0 ||
-  !Number.isFinite(totals.taxAmount) ||
-  !Number.isFinite(totals.total)
-){
-  showPosNotice(
-    "Total transaksi tidak valid.",
-    true
-  );
-  return;
-}
-
-const confirmed = window.confirm(
-  "KONFIRMASI TRANSAKSI TUNAI\n\n" +
-
-  "Jenis: " +
-  (posOrderType === "dine_in" ? "Dine-in" : "Takeaway") +
-
-  "\n" +
-
-  (posOrderType === "dine_in"
-    ? "Meja: " + tableNumber + "\n"
-    : "") +
-
-  "Jumlah jenis menu: " + items.length +
-
-  "\n\nSubtotal: " + rupiah(totals.subtotal) +
-
-  "\nPBJT: " + rupiah(totals.taxAmount) +
-
-  "\nTOTAL PEMBAYARAN: " + rupiah(totals.total) +
-
-  "\n\nPastikan uang tunai sebesar " +
-  rupiah(totals.total) +
-  " dari pelanggan SUDAH DITERIMA." +
-
-  "\nSetelah disimpan, transaksi akan tercatat LUNAS." +
-
-  "\n\nLanjutkan?"
-);
   if(!confirmed) return;
+
+  /*
+   * IDEMPOTENCY
+   * Kunci yang sama dipakai kembali jika permintaan
+   * dengan isi transaksi yang sama dicoba ulang.
+   */
+
+  const normalizedItems = items
+    .slice()
+    .sort((a,b)=>a.productId.localeCompare(b.productId));
+
+  const requestFingerprint = JSON.stringify({
+    orderType:posOrderType,
+    tableNumber:posOrderType === "dine_in" ? tableNumber : "",
+    orderNote:note,
+    items:normalizedItems,
+    subtotal
+  });
+
+  const storageKey =
+    "kopihub_pos_pending_idempotency_v1";
+
+  let pendingRequest = null;
+
+  try{
+    const saved = sessionStorage.getItem(storageKey);
+
+    if(saved){
+      const parsed = JSON.parse(saved);
+
+      if(
+        parsed &&
+        parsed.fingerprint === requestFingerprint &&
+        typeof parsed.key === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(parsed.key)
+      ){
+        pendingRequest = parsed;
+      }
+    }
+  }catch(error){
+    console.warn(
+      "Tidak dapat membaca kunci transaksi POS:",
+      error
+    );
+  }
+
+  if(!pendingRequest){
+    pendingRequest = {
+      fingerprint:requestFingerprint,
+      key:crypto.randomUUID()
+    };
+  }
+
+  try{
+    sessionStorage.setItem(
+      storageKey,
+      JSON.stringify(pendingRequest)
+    );
+  }catch(error){
+    console.warn(
+      "Tidak dapat menyimpan kunci transaksi POS:",
+      error
+    );
+  }
 
   posSubmitting = true;
 
@@ -7107,8 +7172,22 @@ const confirmed = window.confirm(
         : "",
       orderNote:note,
       items,
-      subtotal
+      subtotal,
+      idempotencyKey:pendingRequest.key
     });
+
+    /*
+     * Hapus kunci hanya setelah server berhasil
+     * mengembalikan hasil transaksi.
+     */
+    try{
+      sessionStorage.removeItem(storageKey);
+    }catch(error){
+      console.warn(
+        "Tidak dapat menghapus kunci transaksi POS:",
+        error
+      );
+    }
 
     posCart.clear();
 
@@ -7140,6 +7219,11 @@ const confirmed = window.confirm(
     activePage = "orders";
 
   }catch(error){
+    /*
+     * Jangan hapus kunci ketika gagal.
+     * Percobaan ulang dengan isi transaksi yang sama
+     * harus menggunakan kunci yang sama.
+     */
     showPosNotice(
       error.message ||
       "Gagal membuat transaksi. Periksa kembali menu dan stok.",

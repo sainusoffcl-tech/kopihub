@@ -1947,10 +1947,10 @@ body.cashier-dark .pos-error {
     font-size: 22px;
   }
 
-  .stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 9px;
-  }
+.stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
 
   .stat {
     min-height: 100px;
@@ -2766,6 +2766,20 @@ textarea:focus-visible {
               <div class="stat-hint">Lihat Riwayat →</div>
             </button>
 
+<button
+  class="stat"
+  id="open-payment-verification-btn"
+  type="button"
+>
+  <div class="stat-top">
+    <div class="stat-label">Verifikasi Pembayaran</div>
+    <div class="stat-icon">▣</div>
+  </div>
+  <div class="stat-value" id="stat-payment-verification">0</div>
+  <div class="stat-hint">Bukti QRIS dan transfer</div>
+  <div class="stat-hint">Periksa Pembayaran →</div>
+</button>
+
           </div>
         </section>
       </section>
@@ -2796,6 +2810,48 @@ textarea:focus-visible {
           <div class="empty">Pesanan akan ditampilkan di sini.</div>
         </section>
       </section>
+
+<!-- HALAMAN VERIFIKASI PEMBAYARAN -->
+<section
+  class="content-card kh-ui-card dashboard-subpage"
+  id="payment-verification-page"
+  hidden
+>
+  <button
+    class="auth-back"
+    id="payment-verification-back-btn"
+    type="button"
+  >
+    ← Kembali ke Dashboard
+  </button>
+
+  <div class="section-heading">
+    <h2 class="kh-ui-title">Verifikasi Pembayaran</h2>
+    <span id="payment-verification-count">0 bukti</span>
+  </div>
+
+  <p class="menu-availability-note">
+    Periksa bukti pembayaran QRIS dan transfer pelanggan
+    sebelum menyetujui atau menolak pembayaran.
+  </p>
+
+  <div
+    id="payment-verification-notice"
+    class="notice"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
+
+  <section
+    class="orders"
+    id="payment-verification-list"
+  >
+    <div class="empty">
+      Daftar bukti pembayaran akan ditampilkan di sini.
+    </div>
+  </section>
+</section>
 
 <!-- HALAMAN KETERSEDIAAN MENU -->
 <section
@@ -4519,7 +4575,7 @@ function openCashierProfile(){
   el("profile-page").hidden = false;
   el("settings-page").hidden = true;
   el("menu-availability-page").hidden = true;
-
+el("payment-verification-page").hidden = true;
   activePage = "profile";
 
   window.scrollTo({
@@ -4569,6 +4625,28 @@ function openMenuAvailability(){
 
   renderMenuAvailabilityFilters();
   loadMenuAvailability();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+/* =========================================
+   VERIFIKASI PEMBAYARAN ONLINE
+========================================= */
+
+function openPaymentVerification(){
+  if(!cashierSession) return;
+
+  el("dashboard-home-page").hidden = true;
+  el("order-list-panel").hidden = true;
+  el("profile-page").hidden = true;
+  el("settings-page").hidden = true;
+  el("menu-availability-page").hidden = true;
+  el("payment-verification-page").hidden = false;
+
+  activePage = "payment-verification";
 
   window.scrollTo({
     top: 0,
@@ -7053,6 +7131,20 @@ el("menu-availability-list").addEventListener(
 
     toggleMenuAvailability(button.dataset.menuToggle);
   }
+);
+
+/* =========================================
+   EVENT VERIFIKASI PEMBAYARAN
+========================================= */
+
+el("open-payment-verification-btn").addEventListener(
+  "click",
+  openPaymentVerification
+);
+
+el("payment-verification-back-btn").addEventListener(
+  "click",
+  returnToDashboardHome
 );
 
 /* =========================================

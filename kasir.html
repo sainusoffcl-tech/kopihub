@@ -3911,6 +3911,11 @@ function renderPaymentVerification(){
    MEMBUKA GAMBAR BUKTI PEMBAYARAN
 ========================================= */
 
+
+/* =========================================
+   MEMBUKA GAMBAR BUKTI PEMBAYARAN
+========================================= */
+
 async function openPaymentProofImage(proofId){
 
   if(!cashierSession || !proofId) return;
@@ -3921,6 +3926,20 @@ async function openPaymentProofImage(proofId){
 
   if(!proof || !proof.order || !proof.order.id){
     alert("Data bukti pembayaran tidak ditemukan.");
+    return;
+  }
+
+  // Buka tab saat interaksi klik masih berlangsung.
+  const imageWindow = window.open(
+    "about:blank",
+    "_blank"
+  );
+
+  if(!imageWindow){
+    alert(
+      "Browser memblokir jendela bukti pembayaran. " +
+      "Izinkan pop-up untuk KopiHub lalu coba kembali."
+    );
     return;
   }
 
@@ -3941,13 +3960,11 @@ async function openPaymentProofImage(proofId){
       );
     }
 
-    window.open(
-      result.signedUrl,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    imageWindow.location.replace(result.signedUrl);
 
   }catch(error){
+
+    imageWindow.close();
 
     console.error(
       "Gagal membuka bukti pembayaran:",

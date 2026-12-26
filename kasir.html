@@ -3718,7 +3718,48 @@ async function cashierAPI(action,payload={}){
 
   return result;
 }
+/* =========================================
+   MEMUAT DAFTAR BUKTI PEMBAYARAN
+========================================= */
 
+async function loadPaymentVerification(){
+
+  if(!cashierSession || paymentVerificationLoading){
+    return;
+  }
+
+  paymentVerificationLoading = true;
+
+  try{
+
+    const result = await cashierAPI(
+      "list_pending_payment_proofs",
+      {
+        session_id: cashierSession.sessionId,
+        shop_id: cashierSession.shopId,
+        cashier_id: cashierSession.cashierId
+      }
+    );
+
+    pendingPaymentProofs = Array.isArray(result.proofs)
+      ? result.proofs
+      : [];
+
+  }catch(error){
+
+    console.error(
+      "Gagal memuat bukti pembayaran:",
+      error
+    );
+
+    throw error;
+
+  }finally{
+
+    paymentVerificationLoading = false;
+
+  }
+}
 /* =========================================
    KOPIHUB PUSH NOTIFICATION
    Dashboard Kasir

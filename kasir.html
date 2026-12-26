@@ -6428,12 +6428,26 @@ function openPos(){
   el("pos-overlay").hidden = false;
   document.body.style.overflow = "hidden";
 
-  posCart.clear();
-  posCategoryFilter = "all";
-  posOrderType = "dine_in";
+  const pending = readPosPendingRequest();
 
-  el("pos-table-number").value = "";
-  el("pos-order-note").value = "";
+  if(pending){
+    posOrderType = pending.orderType;
+
+    el("pos-table-number").value =
+      pending.tableNumber || "";
+
+    el("pos-order-note").value =
+      pending.orderNote || "";
+
+  }else{
+    posCart.clear();
+
+    posCategoryFilter = "all";
+    posOrderType = "dine_in";
+
+    el("pos-table-number").value = "";
+    el("pos-order-note").value = "";
+  }
 
   updatePosTypeUI();
   renderPosCart();
@@ -6441,7 +6455,6 @@ function openPos(){
 
   loadPosProducts();
 }
-
 /* MENUTUP MODAL POS */
 function closePos(){
   if(el("pos-overlay")){

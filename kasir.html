@@ -3908,6 +3908,60 @@ function renderPaymentVerification(){
 }
 
 /* =========================================
+   MEMBUKA GAMBAR BUKTI PEMBAYARAN
+========================================= */
+
+async function openPaymentProofImage(proofId){
+
+  if(!cashierSession || !proofId) return;
+
+  const proof = pendingPaymentProofs.find(
+    item => item.id === proofId
+  );
+
+  if(!proof || !proof.order || !proof.order.id){
+    alert("Data bukti pembayaran tidak ditemukan.");
+    return;
+  }
+
+  try{
+
+    const result = await cashierAPI(
+      "get_payment_proof_url",
+      {
+        sessionToken:cashierSession.sessionToken,
+        proofId:proof.id,
+        orderId:proof.order.id
+      }
+    );
+
+    if(!result.signedUrl){
+      throw new Error(
+        "Tautan gambar bukti pembayaran tidak tersedia."
+      );
+    }
+
+    window.open(
+      result.signedUrl,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+  }catch(error){
+
+    console.error(
+      "Gagal membuka bukti pembayaran:",
+      error
+    );
+
+    alert(
+      error.message ||
+      "Gagal membuka bukti pembayaran."
+    );
+  }
+}
+
+/* =========================================
    KOPIHUB PUSH NOTIFICATION
    Dashboard Kasir
    ========================================= */

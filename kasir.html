@@ -3722,6 +3722,11 @@ async function cashierAPI(action,payload={}){
    MEMUAT DAFTAR BUKTI PEMBAYARAN
 ========================================= */
 
+
+/* =========================================
+   MEMUAT DAFTAR BUKTI PEMBAYARAN
+========================================= */
+
 async function loadPaymentVerification(){
 
   if(!cashierSession || paymentVerificationLoading){
@@ -3735,9 +3740,7 @@ async function loadPaymentVerification(){
     const result = await cashierAPI(
       "list_pending_payment_proofs",
       {
-        session_id: cashierSession.sessionId,
-        shop_id: cashierSession.shopId,
-        cashier_id: cashierSession.cashierId
+        sessionToken:cashierSession.sessionToken
       }
     );
 
@@ -3757,9 +3760,9 @@ async function loadPaymentVerification(){
   }finally{
 
     paymentVerificationLoading = false;
-
   }
 }
+
 /* =========================================
    KOPIHUB PUSH NOTIFICATION
    Dashboard Kasir

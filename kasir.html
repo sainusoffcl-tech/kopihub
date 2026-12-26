@@ -3870,40 +3870,41 @@ function renderPaymentVerification(){
 
         </div>
 
-        <div class="payment-proof-image-area">
-          <button
-            type="button"
-            class="btn-secondary"
-            data-proof-image="${escapeHTML(proof.id)}"
-          >
-            Lihat bukti pembayaran
-          </button>
-        </div>
+        
+<div class="payment-proof-image-area">
+  <button
+    type="button"
+    class="btn btn-light"
+    data-proof-image="${escapeHTML(proof.id)}"
+  >
+    Lihat bukti pembayaran
+  </button>
+</div>
 
-        <div class="payment-proof-actions">
+<div class="payment-proof-actions">
 
-          <button
-            type="button"
-            class="btn-primary"
-            data-proof-approve="${escapeHTML(proof.id)}"
-          >
-            Setujui
-          </button>
+  <button
+    type="button"
+    class="btn btn-green"
+    data-proof-approve="${escapeHTML(proof.id)}"
+  >
+    Setujui
+  </button>
 
-          <button
-            type="button"
-            class="btn-secondary"
-            data-proof-reject="${escapeHTML(proof.id)}"
-          >
-            Tolak
-          </button>
+  <button
+    type="button"
+    class="btn btn-danger"
+    data-proof-reject="${escapeHTML(proof.id)}"
+  >
+    Tolak
+  </button>
 
-        </div>
+</div>
 
-      </article>
-    `;
+</article>
+`;
 
-  }).join("");
+}).join("");
 }
 
 /* =========================================

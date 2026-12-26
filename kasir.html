@@ -6523,16 +6523,29 @@ async function handoverOrder(orderId){
   }
 }
 
-/* POS: MEMBUKA DAN MEMUAT PRODUK */
+
 function openPos(){
   if(!cashierSession) return;
+
+  const pendingState = readPosPendingRequest();
+
+  if(
+    pendingState.state === "invalid" ||
+    pendingState.state === "storage_error"
+  ){
+    showPosNotice(
+      "Data transaksi sebelumnya tidak dapat dipastikan. Jangan membuat pesanan baru. Periksa kembali penyimpanan transaksi POS.",
+      true
+    );
+    return;
+  }
 
   el("pos-overlay").hidden = false;
   document.body.style.overflow = "hidden";
 
-  const pending = readPosPendingRequest();
+  if(pendingState.state === "pending"){
+    const pending = pendingState.data;
 
-  if(pending){
     posOrderType = pending.orderType;
 
     el("pos-table-number").value =
@@ -6557,6 +6570,7 @@ function openPos(){
 
   loadPosProducts();
 }
+
 /* MENUTUP MODAL POS */
 function closePos(){
   if(el("pos-overlay")){
@@ -6571,6 +6585,7 @@ function closePos(){
     submitPosOrder() setelah request selesai.
   */
 }
+
 
 /* MEMUAT PRODUK POS */
 async function loadPosProducts(){
@@ -6653,45 +6668,57 @@ async function loadPosProducts(){
       ? result.categories
       : [];
 
-    const pending = readPosPendingRequest();
+    const pendingState = readPosPendingRequest();
 
-if(pending){
-  posCart.clear();
-
-  let missingProducts = 0;
-
-  for(const item of pending.items){
-    const product = posProducts.find(product=>
-      String(product.id) === String(item.productId)
-    );
-
-    if(!product){
-      missingProducts++;
-      continue;
+    if(
+      pendingState.state === "invalid" ||
+      pendingState.state === "storage_error"
+    ){
+      throw new Error(
+        "Data transaksi POS sebelumnya tidak dapat dipastikan. Jangan membuat transaksi baru."
+      );
     }
 
-    posCart.set(String(product.id),{
-      product,
-      qty:item.qty
-    });
-  }
+    if(pendingState.state === "pending"){
+      const pending = pendingState.data;
 
-  if(missingProducts > 0){
-    showPosNotice(
-      "Ada menu dari transaksi sebelumnya yang tidak tersedia. Transaksi belum boleh dibuat ulang.",
-      true
-    );
-  }
+      posCart.clear();
 
-}else{
-  for(const [id] of posCart){
-    if(!posProducts.some(product=>
-      String(product.id) === String(id)
-    )){
-      posCart.delete(id);
+      let missingProducts = 0;
+
+      for(const item of pending.items){
+        const product = posProducts.find(product=>
+          String(product.id) === String(item.productId)
+        );
+
+        if(!product){
+          missingProducts++;
+          continue;
+        }
+
+        posCart.set(String(product.id),{
+          product,
+          qty:item.qty
+        });
+      }
+
+      if(missingProducts > 0){
+        showPosNotice(
+          "Ada menu dari transaksi sebelumnya yang tidak tersedia. Jangan membuat pesanan baru. Data transaksi lama tetap dipertahankan.",
+          true
+        );
+      }
+
+    }else{
+      for(const [id] of posCart){
+        if(!posProducts.some(product=>
+          String(product.id) === String(id)
+        )){
+          posCart.delete(id);
+        }
+      }
     }
-  }
-}
+
     renderPosCategories();
     renderPosProducts();
     renderPosCart();
@@ -7137,129 +7164,166 @@ async function submitPosOrder(){
   if(!cashierSession || posSubmitting) return;
 
   const storageKey = POS_PENDING_STORAGE_KEY;
-  const existingPending = readPosPendingRequest();
+  const pendingState = readPosPendingRequest();
 
   /*
-   * TRANSAKSI LAMA BELUM DIPASTIKAN
-   * Jangan izinkan isi keranjang berubah menjadi transaksi baru.
+   * JANGAN MEMBUAT TRANSAKSI BARU JIKA
+   * STATUS PENYIMPANAN TIDAK DAPAT DIPASTIKAN.
    */
-  if(existingPending){
-    const currentItems = Array.from(posCart.entries())
+  if(
+    pendingState.state === "invalid" ||
+    pendingState.state === "storage_error"
+  ){
+    showPosNotice(
+      "Data transaksi sebelumnya tidak dapat dipastikan. Jangan membuat pesanan baru. Periksa kembali penyimpanan transaksi POS.",
+      true
+    );
+    return;
+  }
+
+  let pendingRequest = null;
+  let subtotal = 0;
+  let taxAmount = 0;
+  let totalAmount = 0;
+
+  /*
+   * JALUR 1: TRANSAKSI TERTUNDA
+   * Gunakan snapshot lama tanpa menghitung ulang
+   * harga, pajak, atau jumlah menu.
+   */
+  if(pendingState.state === "pending"){
+    pendingRequest = pendingState.data;
+
+    if(
+      !Number.isSafeInteger(pendingRequest.subtotal) ||
+      pendingRequest.subtotal <= 0 ||
+      !Number.isSafeInteger(pendingRequest.taxAmount) ||
+      pendingRequest.taxAmount < 0 ||
+      !Number.isSafeInteger(pendingRequest.totalAmount) ||
+      pendingRequest.totalAmount !==
+        pendingRequest.subtotal + pendingRequest.taxAmount
+    ){
+      showPosNotice(
+        "Snapshot transaksi sebelumnya tidak lengkap atau tidak valid. Transaksi tidak dikirim ulang.",
+        true
+      );
+      return;
+    }
+
+    subtotal = pendingRequest.subtotal;
+    taxAmount = pendingRequest.taxAmount;
+    totalAmount = pendingRequest.totalAmount;
+
+  }else{
+    /*
+     * JALUR 2: TRANSAKSI BARU
+     */
+    if(!posCart.size){
+      showPosNotice(
+        "Pilih minimal satu produk sebelum menyimpan pesanan.",
+        true
+      );
+      return;
+    }
+
+    if(posCart.size > 30){
+      showPosNotice(
+        "Maksimal 30 jenis menu dalam satu pesanan.",
+        true
+      );
+      return;
+    }
+
+    const tableNumber =
+      el("pos-table-number").value.trim();
+
+    if(posOrderType === "dine_in" && !tableNumber){
+      showPosNotice(
+        "Nomor meja wajib diisi untuk pesanan Dine-in.",
+        true
+      );
+      el("pos-table-number").focus();
+      return;
+    }
+
+    const note =
+      el("pos-order-note").value.trim();
+
+    if(note.length > 500){
+      showPosNotice(
+        "Catatan pesanan maksimal 500 karakter.",
+        true
+      );
+      return;
+    }
+
+    const items = Array.from(posCart.entries())
       .map(([id,item])=>({
         productId:String(id),
         qty:item.qty
       }))
       .sort((a,b)=>a.productId.localeCompare(b.productId));
 
-    const currentFingerprint = JSON.stringify({
-      orderType:posOrderType,
-      tableNumber:posOrderType === "dine_in"
-        ? el("pos-table-number").value.trim()
-        : "",
-      orderNote:el("pos-order-note").value.trim(),
-      items:currentItems
-    });
-
-    if(currentFingerprint !== existingPending.fingerprint){
+    if(
+      items.length < 1 ||
+      items.length > 30 ||
+      items.some(item=>
+        !Number.isInteger(item.qty) ||
+        item.qty < 1 ||
+        item.qty > 99
+      )
+    ){
       showPosNotice(
-        "Transaksi sebelumnya belum dipastikan. Pulihkan isi pesanan sebelumnya sebelum mencoba lagi.",
+        "Jumlah atau daftar menu transaksi tidak valid.",
         true
       );
       return;
     }
-  }
 
-  if(!posCart.size){
-    showPosNotice(
-      "Pilih minimal satu produk sebelum menyimpan pesanan.",
-      true
-    );
-    return;
-  }
+    let totals;
 
-  if(posCart.size > 30){
-    showPosNotice(
-      "Maksimal 30 jenis menu dalam satu pesanan.",
-      true
-    );
-    return;
-  }
+    try{
+      totals = calculatePosTotals();
+    }catch(error){
+      showPosNotice(
+        error.message || "Perhitungan transaksi tidak valid.",
+        true
+      );
+      return;
+    }
 
-  const tableNumber =
-    el("pos-table-number").value.trim();
+    subtotal = totals.subtotal;
+    taxAmount = totals.taxAmount;
+    totalAmount = totals.total;
 
-  if(posOrderType === "dine_in" && !tableNumber){
-    showPosNotice(
-      "Nomor meja wajib diisi untuk pesanan Dine-in.",
-      true
-    );
-    el("pos-table-number").focus();
-    return;
-  }
+    if(
+      !Number.isSafeInteger(subtotal) ||
+      subtotal <= 0 ||
+      !Number.isSafeInteger(taxAmount) ||
+      taxAmount < 0 ||
+      !Number.isSafeInteger(totalAmount) ||
+      totalAmount !== subtotal + taxAmount
+    ){
+      showPosNotice(
+        "Total transaksi tidak valid.",
+        true
+      );
+      return;
+    }
 
-  const items = Array.from(posCart.entries()).map(([id,item])=>({
-    productId:String(id),
-    qty:item.qty
-  }));
+    const requestFingerprint = JSON.stringify({
+      orderType:posOrderType,
+      tableNumber:posOrderType === "dine_in"
+        ? tableNumber
+        : "",
+      orderNote:note,
+      items
+    });
 
-  const note =
-    el("pos-order-note").value.trim();
-
-  if(note.length > 500){
-    showPosNotice(
-      "Catatan pesanan maksimal 500 karakter.",
-      true
-    );
-    return;
-  }
-
-  let totals;
-
-  try{
-    totals = calculatePosTotals();
-  }catch(error){
-    showPosNotice(
-      error.message || "Perhitungan transaksi tidak valid.",
-      true
-    );
-    return;
-  }
-
-  const subtotal = totals.subtotal;
-
-  if(
-    !Number.isFinite(subtotal) ||
-    subtotal <= 0 ||
-    !Number.isFinite(totals.taxAmount) ||
-    !Number.isFinite(totals.total)
-  ){
-    showPosNotice(
-      "Total transaksi tidak valid.",
-      true
-    );
-    return;
-  }
-
-  const normalizedItems = items
-    .slice()
-    .sort((a,b)=>a.productId.localeCompare(b.productId));
-
-  const requestFingerprint = JSON.stringify({
-    orderType:posOrderType,
-    tableNumber:posOrderType === "dine_in"
-      ? tableNumber
-      : "",
-    orderNote:note,
-    items:normalizedItems
-  });
-
-  let pendingRequest = existingPending;
-
-  /*
-   * BUAT KUNCI BARU HANYA JIKA TIDAK ADA
-   * TRANSAKSI TERTUNDA.
-   */
-  if(!pendingRequest){
+    /*
+     * SIMPAN SNAPSHOT LENGKAP SEBELUM
+     * PERMINTAAN DIKIRIM KE SERVER.
+     */
     try{
       pendingRequest = {
         version:1,
@@ -7270,7 +7334,10 @@ async function submitPosOrder(){
           ? tableNumber
           : "",
         orderNote:note,
-        items:normalizedItems,
+        items,
+        subtotal,
+        taxAmount,
+        totalAmount,
         createdAt:new Date().toISOString()
       };
 
@@ -7282,55 +7349,58 @@ async function submitPosOrder(){
       const verified = readPosPendingRequest();
 
       if(
-        !verified ||
-        verified.key !== pendingRequest.key ||
-        verified.fingerprint !== requestFingerprint
+        verified.state !== "pending" ||
+        verified.data.key !== pendingRequest.key ||
+        verified.data.fingerprint !== requestFingerprint ||
+        verified.data.subtotal !== subtotal
       ){
         throw new Error(
-          "Data transaksi belum berhasil disimpan."
+          "Verifikasi penyimpanan transaksi gagal."
         );
       }
 
     }catch(error){
+      console.error(
+        "Gagal menyimpan snapshot transaksi POS:",
+        error
+      );
+
       showPosNotice(
-        "Transaksi tidak dikirim karena penyimpanan pengaman gagal. Silakan coba lagi.",
+        "Transaksi tidak dikirim karena penyimpanan pengaman gagal.",
         true
       );
       return;
     }
-
-  }else if(
-    pendingRequest.fingerprint !== requestFingerprint
-  ){
-    showPosNotice(
-      "Isi transaksi tidak sesuai dengan transaksi tertunda.",
-      true
-    );
-    return;
   }
 
+  /*
+   * KONFIRMASI MENGGUNAKAN DATA SNAPSHOT.
+   */
   const confirmed = window.confirm(
     "KONFIRMASI TRANSAKSI TUNAI\n\n" +
 
     "Jenis: " +
-    (posOrderType === "dine_in" ? "Dine-in" : "Takeaway") +
+    (pendingRequest.orderType === "dine_in"
+      ? "Dine-in"
+      : "Takeaway") +
 
     "\n" +
 
-    (posOrderType === "dine_in"
-      ? "Meja: " + tableNumber + "\n"
+    (pendingRequest.orderType === "dine_in"
+      ? "Meja: " + pendingRequest.tableNumber + "\n"
       : "") +
 
-    "Jumlah jenis menu: " + items.length +
+    "Jumlah jenis menu: " +
+    pendingRequest.items.length +
 
-    "\n\nSubtotal: " + rupiah(totals.subtotal) +
+    "\n\nSubtotal: " + rupiah(subtotal) +
 
-    "\nPBJT: " + rupiah(totals.taxAmount) +
+    "\nPBJT: " + rupiah(taxAmount) +
 
-    "\nTOTAL PEMBAYARAN: " + rupiah(totals.total) +
+    "\nTOTAL PEMBAYARAN: " + rupiah(totalAmount) +
 
     "\n\nPastikan uang tunai sebesar " +
-    rupiah(totals.total) +
+    rupiah(totalAmount) +
     " dari pelanggan SUDAH DITERIMA." +
 
     "\nSetelah disimpan, transaksi akan tercatat LUNAS." +
@@ -7357,7 +7427,7 @@ async function submitPosOrder(){
       tableNumber:pendingRequest.tableNumber,
       orderNote:pendingRequest.orderNote,
       items:pendingRequest.items,
-      subtotal,
+      subtotal:pendingRequest.subtotal,
       idempotencyKey:pendingRequest.key
     });
 
@@ -7381,20 +7451,23 @@ async function submitPosOrder(){
     transactionConfirmed = true;
 
     /*
-     * HAPUS PENDING HANYA JIKA KUNCI YANG
-     * TERSIMPAN MASIH MILIK TRANSAKSI INI.
+     * HAPUS SNAPSHOT HANYA JIKA KUNCI
+     * MASIH SAMA DENGAN TRANSAKSI INI.
      */
-    try{
-      const latest = readPosPendingRequest();
+    const latest = readPosPendingRequest();
 
-      if(latest && latest.key === pendingRequest.key){
+    if(
+      latest.state === "pending" &&
+      latest.data.key === pendingRequest.key
+    ){
+      try{
         sessionStorage.removeItem(storageKey);
+      }catch(error){
+        console.error(
+          "Transaksi berhasil, tetapi snapshot belum dapat dibersihkan:",
+          error
+        );
       }
-    }catch(error){
-      console.error(
-        "Kunci transaksi berhasil tetapi pembersihan penyimpanan gagal:",
-        error
-      );
     }
 
     posCart.clear();
@@ -7417,8 +7490,8 @@ async function submitPosOrder(){
     );
 
     /*
-     * Kegagalan memuat daftar pesanan tidak boleh
-     * dianggap sebagai kegagalan menyimpan transaksi.
+     * KEGAGALAN REFRESH TIDAK BOLEH
+     * DIANGGAP KEGAGALAN TRANSAKSI.
      */
     try{
       await loadOrders(true);
@@ -7442,7 +7515,7 @@ async function submitPosOrder(){
     if(!transactionConfirmed){
       showPosNotice(
         error.message ||
-        "Hasil transaksi belum dapat dipastikan. Jangan membuat pesanan baru. Coba periksa kembali dengan transaksi yang sama.",
+        "Hasil transaksi belum dapat dipastikan. Jangan membuat pesanan baru. Coba kembali menggunakan transaksi yang sama.",
         true
       );
     }
@@ -7452,6 +7525,7 @@ async function submitPosOrder(){
     setBusy("submit-pos-btn",false);
   }
 }
+
 
 /* AKHIRI SHIFT */
 async function endShift(){

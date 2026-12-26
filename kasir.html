@@ -7546,6 +7546,7 @@ el("menu-availability-list").addEventListener(
   }
 );
 
+
 /* =========================================
    EVENT VERIFIKASI PEMBAYARAN
 ========================================= */
@@ -7559,21 +7560,46 @@ el("payment-verification-back-btn").addEventListener(
   "click",
   returnToDashboardHome
 );
+
 el("payment-verification-list").addEventListener(
   "click",
-  function(event){
+  async function(event){
 
-    const button = event.target.closest(
+    // 1. LIHAT BUKTI PEMBAYARAN
+    const imageButton = event.target.closest(
       "[data-proof-image]"
     );
 
-    if(!button) return;
+    if(imageButton){
+      openPaymentProofImage(
+        imageButton.dataset.proofImage
+      );
+      return;
+    }
 
-    openPaymentProofImage(
-      button.dataset.proofImage
+    // 2. SETUJUI PEMBAYARAN
+    const approveButton = event.target.closest(
+      "[data-proof-approve]"
     );
+
+    if(approveButton){
+      // Akan dihubungkan ke Action 21.
+      return;
+    }
+
+    // 3. TOLAK PEMBAYARAN
+    const rejectButton = event.target.closest(
+      "[data-proof-reject]"
+    );
+
+    if(rejectButton){
+      // Akan dihubungkan ke Action 22.
+      return;
+    }
+
   }
 );
+
 /* =========================================
    EVENT LOGOUT GLOBAL HEADER
 ========================================= */

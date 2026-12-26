@@ -7077,9 +7077,43 @@ function updatePosTypeUI(){
 }
 
 
+
 /* SIMPAN TRANSAKSI POS */
 async function submitPosOrder(){
   if(!cashierSession || posSubmitting) return;
+
+  const storageKey = POS_PENDING_STORAGE_KEY;
+  const existingPending = readPosPendingRequest();
+
+  /*
+   * TRANSAKSI LAMA BELUM DIPASTIKAN
+   * Jangan izinkan isi keranjang berubah menjadi transaksi baru.
+   */
+  if(existingPending){
+    const currentItems = Array.from(posCart.entries())
+      .map(([id,item])=>({
+        productId:String(id),
+        qty:item.qty
+      }))
+      .sort((a,b)=>a.productId.localeCompare(b.productId));
+
+    const currentFingerprint = JSON.stringify({
+      orderType:posOrderType,
+      tableNumber:posOrderType === "dine_in"
+        ? el("pos-table-number").value.trim()
+        : "",
+      orderNote:el("pos-order-note").value.trim(),
+      items:currentItems
+    });
+
+    if(currentFingerprint !== existingPending.fingerprint){
+      showPosNotice(
+        "Transaksi sebelumnya belum dipastikan. Pulihkan isi pesanan sebelumnya sebelum mencoba lagi.",
+        true
+      );
+      return;
+    }
+  }
 
   if(!posCart.size){
     showPosNotice(
@@ -7110,7 +7144,7 @@ async function submitPosOrder(){
   }
 
   const items = Array.from(posCart.entries()).map(([id,item])=>({
-    productId:id,
+    productId:String(id),
     qty:item.qty
   }));
 
@@ -7152,6 +7186,75 @@ async function submitPosOrder(){
     return;
   }
 
+  const normalizedItems = items
+    .slice()
+    .sort((a,b)=>a.productId.localeCompare(b.productId));
+
+  const requestFingerprint = JSON.stringify({
+    orderType:posOrderType,
+    tableNumber:posOrderType === "dine_in"
+      ? tableNumber
+      : "",
+    orderNote:note,
+    items:normalizedItems
+  });
+
+  let pendingRequest = existingPending;
+
+  /*
+   * BUAT KUNCI BARU HANYA JIKA TIDAK ADA
+   * TRANSAKSI TERTUNDA.
+   */
+  if(!pendingRequest){
+    try{
+      pendingRequest = {
+        version:1,
+        key:crypto.randomUUID(),
+        fingerprint:requestFingerprint,
+        orderType:posOrderType,
+        tableNumber:posOrderType === "dine_in"
+          ? tableNumber
+          : "",
+        orderNote:note,
+        items:normalizedItems,
+        createdAt:new Date().toISOString()
+      };
+
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify(pendingRequest)
+      );
+
+      const verified = readPosPendingRequest();
+
+      if(
+        !verified ||
+        verified.key !== pendingRequest.key ||
+        verified.fingerprint !== requestFingerprint
+      ){
+        throw new Error(
+          "Data transaksi belum berhasil disimpan."
+        );
+      }
+
+    }catch(error){
+      showPosNotice(
+        "Transaksi tidak dikirim karena penyimpanan pengaman gagal. Silakan coba lagi.",
+        true
+      );
+      return;
+    }
+
+  }else if(
+    pendingRequest.fingerprint !== requestFingerprint
+  ){
+    showPosNotice(
+      "Isi transaksi tidak sesuai dengan transaksi tertunda.",
+      true
+    );
+    return;
+  }
+
   const confirmed = window.confirm(
     "KONFIRMASI TRANSAKSI TUNAI\n\n" +
 
@@ -7183,69 +7286,6 @@ async function submitPosOrder(){
 
   if(!confirmed) return;
 
-  /*
-   * IDEMPOTENCY
-   * Kunci yang sama dipakai kembali jika permintaan
-   * dengan isi transaksi yang sama dicoba ulang.
-   */
-
-  const normalizedItems = items
-    .slice()
-    .sort((a,b)=>a.productId.localeCompare(b.productId));
-
-  const requestFingerprint = JSON.stringify({
-  orderType:posOrderType,
-  tableNumber:posOrderType === "dine_in" ? tableNumber : "",
-  orderNote:note,
-  items:normalizedItems
-});
-
-  const storageKey =
-    "kopihub_pos_pending_idempotency_v1";
-
-  let pendingRequest = null;
-
-  try{
-    const saved = sessionStorage.getItem(storageKey);
-
-    if(saved){
-      const parsed = JSON.parse(saved);
-
-      if(
-        parsed &&
-        parsed.fingerprint === requestFingerprint &&
-        typeof parsed.key === "string" &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(parsed.key)
-      ){
-        pendingRequest = parsed;
-      }
-    }
-  }catch(error){
-    console.warn(
-      "Tidak dapat membaca kunci transaksi POS:",
-      error
-    );
-  }
-
-  if(!pendingRequest){
-    pendingRequest = {
-      fingerprint:requestFingerprint,
-      key:crypto.randomUUID()
-    };
-  }
-
-  try{
-    sessionStorage.setItem(
-      storageKey,
-      JSON.stringify(pendingRequest)
-    );
-  }catch(error){
-    console.warn(
-      "Tidak dapat menyimpan kunci transaksi POS:",
-      error
-    );
-  }
-
   posSubmitting = true;
 
   setBusy(
@@ -7254,23 +7294,19 @@ async function submitPosOrder(){
     "Menyimpan transaksi..."
   );
 
+  let transactionConfirmed = false;
+
   try{
     const result = await cashierAPI("create_pos_order",{
       sessionToken:cashierSession.sessionToken,
-      orderType:posOrderType,
-      tableNumber:posOrderType === "dine_in"
-        ? tableNumber
-        : "",
-      orderNote:note,
-      items,
+      orderType:pendingRequest.orderType,
+      tableNumber:pendingRequest.tableNumber,
+      orderNote:pendingRequest.orderNote,
+      items:pendingRequest.items,
       subtotal,
       idempotencyKey:pendingRequest.key
     });
 
-    /*
-     * Pastikan server benar-benar mengonfirmasi
-     * transaksi sebelum kunci idempotensi dihapus.
-     */
     const orderId =
       result?.order?.id ||
       result?.order_id ||
@@ -7282,23 +7318,31 @@ async function submitPosOrder(){
       !orderId
     ){
       throw new Error(
+        result?.message ||
         result?.error ||
-        "Server belum mengonfirmasi penyimpanan transaksi. Jangan ulangi dengan pesanan baru."
+        "Server belum mengonfirmasi penyimpanan transaksi."
       );
     }
 
+    transactionConfirmed = true;
+
     /*
-     * Kunci hanya dihapus setelah transaksi
-     * benar-benar dikonfirmasi.
+     * HAPUS PENDING HANYA JIKA KUNCI YANG
+     * TERSIMPAN MASIH MILIK TRANSAKSI INI.
      */
     try{
-      sessionStorage.removeItem(storageKey);
+      const latest = readPosPendingRequest();
+
+      if(latest && latest.key === pendingRequest.key){
+        sessionStorage.removeItem(storageKey);
+      }
     }catch(error){
-      console.warn(
-        "Tidak dapat menghapus kunci transaksi POS:",
+      console.error(
+        "Kunci transaksi berhasil tetapi pembersihan penyimpanan gagal:",
         error
       );
     }
+
     posCart.clear();
 
     el("pos-table-number").value = "";
@@ -7310,35 +7354,44 @@ async function submitPosOrder(){
     const createdNumber =
       result.order?.order_number ||
       result.order_number ||
-      result.order?.id ||
-      result.order_id ||
-      "";
+      orderId;
 
     showNotice(
-      "Transaksi POS berhasil disimpan dan tercatat LUNAS" +
-      (createdNumber
-        ? " (#" + createdNumber + ")"
-        : "") +
-      ". Pesanan masuk ke tugas kamu."
+      "Transaksi POS berhasil disimpan dan tercatat LUNAS (#" +
+      createdNumber +
+      "). Pesanan masuk ke tugas kamu."
     );
 
-    await loadOrders(true);
+    /*
+     * Kegagalan memuat daftar pesanan tidak boleh
+     * dianggap sebagai kegagalan menyimpan transaksi.
+     */
+    try{
+      await loadOrders(true);
 
-    activeFilter = "processing";
-    openOrderGroup("processing");
-    activePage = "orders";
+      activeFilter = "processing";
+      openOrderGroup("processing");
+      activePage = "orders";
+
+    }catch(refreshError){
+      console.error(
+        "Transaksi berhasil, tetapi daftar pesanan gagal diperbarui:",
+        refreshError
+      );
+
+      showNotice(
+        "Transaksi berhasil disimpan. Daftar pesanan belum berhasil diperbarui. Silakan muat ulang halaman."
+      );
+    }
 
   }catch(error){
-    /*
-     * Jangan hapus kunci ketika gagal.
-     * Percobaan ulang dengan isi transaksi yang sama
-     * harus menggunakan kunci yang sama.
-     */
-    showPosNotice(
-      error.message ||
-      "Gagal membuat transaksi. Periksa kembali menu dan stok.",
-      true
-    );
+    if(!transactionConfirmed){
+      showPosNotice(
+        error.message ||
+        "Hasil transaksi belum dapat dipastikan. Jangan membuat pesanan baru. Coba periksa kembali dengan transaksi yang sama.",
+        true
+      );
+    }
 
   }finally{
     posSubmitting = false;

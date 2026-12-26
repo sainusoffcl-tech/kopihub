@@ -4681,7 +4681,8 @@ el("payment-verification-page").hidden = true;
    VERIFIKASI PEMBAYARAN ONLINE
 ========================================= */
 
-function openPaymentVerification(){
+
+async function openPaymentVerification(){
   if(!cashierSession) return;
 
   el("dashboard-home-page").hidden = true;
@@ -4693,10 +4694,45 @@ function openPaymentVerification(){
 
   activePage = "payment-verification";
 
+  const notice = el("payment-verification-notice");
+  const list = el("payment-verification-list");
+  const count = el("payment-verification-count");
+
+  notice.hidden = true;
+
+  list.innerHTML =
+    '<div class="empty">Memuat bukti pembayaran...</div>';
+
+  count.textContent = "Memuat...";
+
   window.scrollTo({
     top: 0,
     behavior: "smooth"
   });
+
+  try{
+    await loadPaymentVerification();
+
+    count.textContent =
+      pendingPaymentProofs.length + " bukti";
+
+  }catch(error){
+
+    count.textContent = "Gagal dimuat";
+
+    notice.hidden = false;
+    notice.textContent =
+      error.message ||
+      "Gagal memuat daftar bukti pembayaran.";
+
+    notice.className = "notice error";
+
+    list.innerHTML =
+      '<div class="empty">' +
+      'Daftar bukti pembayaran gagal dimuat. ' +
+      'Silakan coba buka kembali halaman ini.' +
+      '</div>';
+  }
 }
 
 function showMenuAvailabilityNotice(message, isError = false){

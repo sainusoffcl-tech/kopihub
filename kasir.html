@@ -7423,7 +7423,21 @@ el("payment-verification-back-btn").addEventListener(
   "click",
   returnToDashboardHome
 );
+el("payment-verification-list").addEventListener(
+  "click",
+  function(event){
 
+    const button = event.target.closest(
+      "[data-proof-image]"
+    );
+
+    if(!button) return;
+
+    openPaymentProofImage(
+      button.dataset.proofImage
+    );
+  }
+);
 /* =========================================
    EVENT LOGOUT GLOBAL HEADER
 ========================================= */

@@ -7102,12 +7102,11 @@ async function submitPosOrder(){
     .sort((a,b)=>a.productId.localeCompare(b.productId));
 
   const requestFingerprint = JSON.stringify({
-    orderType:posOrderType,
-    tableNumber:posOrderType === "dine_in" ? tableNumber : "",
-    orderNote:note,
-    items:normalizedItems,
-    subtotal
-  });
+  orderType:posOrderType,
+  tableNumber:posOrderType === "dine_in" ? tableNumber : "",
+  orderNote:note,
+  items:normalizedItems
+});
 
   const storageKey =
     "kopihub_pos_pending_idempotency_v1";

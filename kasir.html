@@ -7547,6 +7547,7 @@ el("menu-availability-list").addEventListener(
 );
 
 
+
 /* =========================================
    EVENT VERIFIKASI PEMBAYARAN
 ========================================= */
@@ -7577,24 +7578,183 @@ el("payment-verification-list").addEventListener(
       return;
     }
 
-    // 2. SETUJUI PEMBAYARAN
+    // 2. CARI TOMBOL SETUJUI
     const approveButton = event.target.closest(
       "[data-proof-approve]"
     );
 
-    if(approveButton){
-      // Akan dihubungkan ke Action 21.
-      return;
-    }
-
-    // 3. TOLAK PEMBAYARAN
+    // 3. CARI TOMBOL TOLAK
     const rejectButton = event.target.closest(
       "[data-proof-reject]"
     );
 
-    if(rejectButton){
-      // Akan dihubungkan ke Action 22.
+    if(!approveButton && !rejectButton) return;
+
+    const button = approveButton || rejectButton;
+    const proofId = button.dataset.proofApprove ||
+      button.dataset.proofReject;
+
+    const proof = pendingPaymentProofs.find(
+      item => item.id === proofId
+    );
+
+    if(
+      !proof ||
+      !proof.order ||
+      !proof.order.id
+    ){
+      alert("Data bukti pembayaran tidak ditemukan.");
       return;
+    }
+
+    if(!cashierSession || !cashierSession.sessionToken){
+      alert("Sesi kasir tidak tersedia. Silakan login kembali.");
+      return;
+    }
+
+    const orderId = proof.order.id;
+    const orderNumber = proof.order.order_number || "-";
+
+    const notice = el("payment-verification-notice");
+    const card = button.closest(".payment-proof-card");
+
+    // KONFIRMASI SETUJUI
+    if(approveButton){
+
+      const confirmed = window.confirm(
+        "Setujui pembayaran pesanan #" +
+        orderNumber +
+        "?\n\nPastikan bukti pembayaran sudah diperiksa."
+      );
+
+      if(!confirmed) return;
+    }
+
+    // MINTA ALASAN PENOLAKAN
+    let note = "";
+
+    if(rejectButton){
+
+      const input = window.prompt(
+        "Masukkan alasan penolakan bukti pembayaran:"
+      );
+
+      if(input === null) return;
+
+      note = input.trim();
+
+      if(note.length < 3){
+        alert("Alasan penolakan minimal 3 karakter.");
+        return;
+      }
+
+      if(note.length > 500){
+        alert("Alasan penolakan maksimal 500 karakter.");
+        return;
+      }
+    }
+
+    // CEGAH KLIK GANDA
+    if(card){
+      card.querySelectorAll("button").forEach(item => {
+        item.disabled = true;
+      });
+    }
+
+    if(notice){
+      notice.hidden = true;
+      notice.textContent = "";
+    }
+
+    try{
+
+      if(approveButton){
+
+        // ACTION 21: VERIFY ONLINE PAYMENT
+        await cashierAPI(
+          "verify_online_payment",
+          {
+            sessionToken: cashierSession.sessionToken,
+            orderId: orderId,
+            proofId: proofId
+          }
+        );
+
+      }else{
+
+        // ACTION 22: REJECT ONLINE PAYMENT
+        await cashierAPI(
+          "reject_online_payment",
+          {
+            sessionToken: cashierSession.sessionToken,
+            orderId: orderId,
+            proofId: proofId,
+            note: note
+          }
+        );
+      }
+
+      // HAPUS BUKTI YANG SUDAH DIPROSES
+      pendingPaymentProofs =
+        pendingPaymentProofs.filter(
+          item => item.id !== proofId
+        );
+
+      renderPaymentVerification();
+
+      if(notice){
+        notice.hidden = false;
+        notice.className = "notice";
+        notice.textContent = approveButton
+          ? "Pembayaran pesanan #" + orderNumber +
+            " berhasil diverifikasi."
+          : "Bukti pembayaran pesanan #" + orderNumber +
+            " berhasil ditolak.";
+      }
+
+      // MUAT ULANG DAFTAR DARI SERVER
+      try{
+
+        await loadPaymentVerification();
+        renderPaymentVerification();
+
+      }catch(refreshError){
+
+        console.error(
+          "Gagal memperbarui daftar bukti:",
+          refreshError
+        );
+
+        if(notice){
+          notice.hidden = false;
+          notice.className = "notice";
+          notice.textContent =
+            "Keputusan berhasil disimpan, tetapi daftar belum " +
+            "berhasil diperbarui. Silakan buka ulang halaman verifikasi.";
+        }
+      }
+
+    }catch(error){
+
+      if(notice){
+        notice.hidden = false;
+        notice.className = "notice error";
+        notice.textContent =
+          error.message ||
+          "Keputusan pembayaran gagal diproses.";
+      }else{
+        alert(
+          error.message ||
+          "Keputusan pembayaran gagal diproses."
+        );
+      }
+
+      // KEMBALIKAN TOMBOL JIKA GAGAL
+      if(card){
+        card.querySelectorAll("button").forEach(item => {
+          item.disabled = false;
+        });
+      }
     }
 
   }

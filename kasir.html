@@ -7176,8 +7176,28 @@ async function submitPosOrder(){
     });
 
     /*
-     * Hapus kunci hanya setelah server berhasil
-     * mengembalikan hasil transaksi.
+     * Pastikan server benar-benar mengonfirmasi
+     * transaksi sebelum kunci idempotensi dihapus.
+     */
+    const orderId =
+      result?.order?.id ||
+      result?.order_id ||
+      result?.result?.order_id;
+
+    if(
+      !result ||
+      result.success !== true ||
+      !orderId
+    ){
+      throw new Error(
+        result?.error ||
+        "Server belum mengonfirmasi penyimpanan transaksi. Jangan ulangi dengan pesanan baru."
+      );
+    }
+
+    /*
+     * Kunci hanya dihapus setelah transaksi
+     * benar-benar dikonfirmasi.
      */
     try{
       sessionStorage.removeItem(storageKey);
@@ -7187,7 +7207,6 @@ async function submitPosOrder(){
         error
       );
     }
-
     posCart.clear();
 
     el("pos-table-number").value = "";

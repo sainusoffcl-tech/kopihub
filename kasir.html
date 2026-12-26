@@ -2457,6 +2457,125 @@ textarea:focus-visible {
   }
 }
 
+/* =====================================================
+   KARTU VERIFIKASI PEMBAYARAN
+   ===================================================== */
+
+#payment-verification-page .payment-proof-card {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--cashier-border);
+  border-radius: var(--cashier-radius);
+  background: var(--cashier-surface);
+  box-shadow: var(--cashier-shadow);
+}
+
+#payment-verification-page .payment-proof-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--cashier-border);
+}
+
+#payment-verification-page .payment-proof-header strong {
+  min-width: 0;
+  color: var(--cashier-text);
+  font-size: 15px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+#payment-verification-page .payment-proof-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: var(--kh-radius-pill, 999px);
+  background: var(--kh-color-status-warning-bg, #FFF4E3);
+  color: var(--kh-color-status-warning, #A96818);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#payment-verification-page .payment-proof-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+
+#payment-verification-page .payment-proof-info > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+#payment-verification-page .payment-proof-info span {
+  color: var(--cashier-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+#payment-verification-page .payment-proof-info strong {
+  color: var(--cashier-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#payment-verification-page .payment-proof-info > div:nth-child(3) strong {
+  color: var(--cashier-primary);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#payment-verification-page .payment-proof-image-area {
+  padding-top: 13px;
+  border-top: 1px solid var(--cashier-border);
+}
+
+#payment-verification-page .payment-proof-image-area .btn {
+  width: 100%;
+}
+
+#payment-verification-page .payment-proof-actions {
+  display: flex;
+  gap: 9px;
+}
+
+#payment-verification-page .payment-proof-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* PENYESUAIAN IPHONE LAYAR KECIL */
+
+@media (max-width: 390px) {
+
+  #payment-verification-page .payment-proof-card {
+    padding: 13px;
+    gap: 13px;
+  }
+
+  #payment-verification-page .payment-proof-info {
+    gap: 12px 9px;
+  }
+
+  #payment-verification-page .payment-proof-actions {
+    flex-direction: column;
+  }
+
+  #payment-verification-page .payment-proof-actions .btn {
+    width: 100%;
+  }
+}
+
 </style>
 
 

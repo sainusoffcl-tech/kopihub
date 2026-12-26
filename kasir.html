@@ -4856,9 +4856,7 @@ async function openPaymentVerification(){
   try{
     await loadPaymentVerification();
 
-    count.textContent =
-      pendingPaymentProofs.length + " bukti";
-
+renderPaymentVerification();
   }catch(error){
 
     count.textContent = "Gagal dimuat";

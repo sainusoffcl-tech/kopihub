@@ -3715,55 +3715,109 @@ let posSubmitting = false;
 let posShopTaxPercent = null;
 
 const el = id => document.getElementById(id);
+
 /* POS PENDING TRANSACTION STORAGE */
 const POS_PENDING_STORAGE_KEY =
   "kopihub_pos_pending_idempotency_v1";
 
 function readPosPendingRequest(){
+  let saved;
+
   try{
-    const saved = sessionStorage.getItem(
+    saved = sessionStorage.getItem(
       POS_PENDING_STORAGE_KEY
     );
-
-    if(!saved) return null;
-
-    const data = JSON.parse(saved);
-
-    if(
-      !data ||
-      typeof data.key !== "string" ||
-      !/^[0-9a-f-]{36}$/i.test(data.key) ||
-      typeof data.fingerprint !== "string" ||
-      !Array.isArray(data.items) ||
-      !data.items.length ||
-      data.items.length > 30 ||
-      !["dine_in","takeaway"].includes(data.orderType)
-    ){
-      return null;
-    }
-
-    for(const item of data.items){
-      if(
-        typeof item.productId !== "string" ||
-        !Number.isInteger(item.qty) ||
-        item.qty < 1 ||
-        item.qty > 99
-      ){
-        return null;
-      }
-    }
-
-    return data;
-
   }catch(error){
     console.error(
-      "Gagal membaca transaksi POS tertunda:",
+      "Gagal mengakses penyimpanan transaksi POS:",
       error
     );
 
-    return null;
+    return {
+      state:"storage_error",
+      data:null
+    };
   }
+
+  if(saved === null){
+    return {
+      state:"empty",
+      data:null
+    };
+  }
+
+  let data;
+
+  try{
+    data = JSON.parse(saved);
+  }catch(error){
+    console.error(
+      "Data transaksi POS tertunda tidak dapat dibaca:",
+      error
+    );
+
+    return {
+      state:"invalid",
+      data:null
+    };
+  }
+
+  const validKey =
+    data &&
+    typeof data.key === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.key);
+
+  const validFingerprint =
+    data &&
+    typeof data.fingerprint === "string" &&
+    data.fingerprint.length > 0;
+
+  const validItems =
+    data &&
+    Array.isArray(data.items) &&
+    data.items.length >= 1 &&
+    data.items.length <= 30 &&
+    data.items.every(item =>
+      item &&
+      typeof item.productId === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.productId) &&
+      Number.isInteger(item.qty) &&
+      item.qty >= 1 &&
+      item.qty <= 99
+    );
+
+  const validOrderType =
+    data &&
+    ["dine_in","takeaway"].includes(data.orderType);
+
+  const validSubtotal =
+    data &&
+    Number.isSafeInteger(data.subtotal) &&
+    data.subtotal > 0;
+
+  if(
+    !validKey ||
+    !validFingerprint ||
+    !validItems ||
+    !validOrderType ||
+    !validSubtotal
+  ){
+    console.error(
+      "Transaksi POS tertunda memiliki struktur tidak valid."
+    );
+
+    return {
+      state:"invalid",
+      data:null
+    };
+  }
+
+  return {
+    state:"pending",
+    data
+  };
 }
+
 function escapeHTML(value){
   return String(value == null ? "" : value)
     .replace(/&/g,"&amp;")
